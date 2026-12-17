@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ארץ עיר</title>
+<meta name="claude:search" content="משחק ארץ עיר בעברית נגד בוטים או אונליין נגד חברים. יש הוראות, אות אקראית, קטגוריות וכפתור סיימתי. תשובות הבוטים נסתרות עד שמישהו מסיים, ואז משווים וסופרים ניקוד. דומה למשחק Scattergories.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--tx:#22252b;--mut:#6a6f7a;--ac:#e0662b;--ac2:#2b7de0;--ok:#2e9e5b;--bd:#ddd8cc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181c;--card:#23252b;--tx:#eceef2;--mut:#9aa0ab;--bd:#383b44;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Heebo,"Segoe UI",Arial,sans-serif;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:18px}
+h1{text-align:center;font-size:2.2rem;margin:.3em 0;color:var(--ac)}
+h2{margin:.2em 0 .5em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 18px;background:var(--ac);color:#fff;font-weight:700}
+button.sec{background:var(--ac2)}
+button.pick{background:var(--mut)}
+button.pick.on{background:var(--ac2)}
+button.big{width:100%;font-size:1.2rem;padding:14px}
+input{font:inherit;width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+ol li{margin:.4em 0}
+.letter{font-size:5rem;font-weight:800;text-align:center;color:var(--ac);line-height:1}
+.row{display:flex;gap:10px;align-items:center;margin:8px 0}
+.row label{min-width:70px;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--bd);padding:8px;text-align:center}
+td.sc button{min-width:54px;background:var(--mut)}
+td.sc button.s5{background:var(--ac2)}
+td.sc button.s10{background:var(--ok)}
+td.sc button.bad{background:#d93025}
+.win{font-size:1.3rem;text-align:center;font-weight:800;color:var(--ok)}
+.bar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac2);transition:width 1s linear}
+.hide{display:none}
+.mut{color:var(--mut)}
+.bots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bots .card{margin:0}
+.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.roster button{padding:12px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mode{font-size:1.8rem;padding:38px 10px;line-height:1.5}
+.gear{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:40;width:46px;height:46px;padding:0;font-size:1.3rem;border-radius:50%;background:var(--card);border:1px solid var(--bd)}
+.gear.hide,.modal.hide{display:none}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .card{width:100%;max-width:380px;margin:0;background:var(--card)!important;color:var(--tx)!important;border:1px solid var(--bd)!important}
+.modal h2{color:var(--tx)!important}
+.tbadge{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:40;background:#ffd600;color:#0a2585;font-weight:800;border-radius:23px;padding:10px 14px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tbadge.hide{display:none}
+.rb{display:flex;flex-direction:column;gap:6px}
+.rb .pick{width:100%}
+.bet{display:flex;align-items:center;gap:6px}
+.bet input{width:70px;padding:6px}
+td.sc button:disabled{cursor:default;opacity:1;color:#fff}
+.wheel{position:relative;height:84px;margin:6px auto 10px;max-width:420px;overflow:hidden;border-radius:14px;background:linear-gradient(#0b2a6b,#14449b);border:3px solid #ffd600;box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+.strip{display:flex;height:100%;align-items:center;will-change:transform}
+.strip i{flex:none;width:64px;text-align:center;font-style:normal;font-size:2.6rem;font-weight:800;color:#fff}
+.arrow{position:absolute;top:0;left:50%;transform:translateX(-50%);color:#ffd600;font-size:1.5rem;z-index:3;line-height:1;text-shadow:0 2px 0 #000}
+.mark{position:absolute;top:0;bottom:0;left:50%;width:64px;margin-left:-32px;border:3px solid #ffd600;border-radius:10px;box-shadow:0 0 14px #ffd600;pointer-events:none;z-index:2}
+.open{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#12308f 0%,#050a26 60%,#000 100%);overflow:hidden;color:#fff;text-align:center;padding:20px}
+.open.hide{display:none}
+.open>*:not(.beams){position:relative}
+.beams{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,214,0,.16) 0 6deg,transparent 6deg 24deg);animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ticket{background:#0b3bd6;border:5px solid #ffd600;border-radius:14px;padding:22px 42px;transform:scale(.2);opacity:0;animation:pop 1.4s .5s cubic-bezier(.2,1.4,.4,1) forwards;box-shadow:0 0 60px rgba(255,214,0,.55)}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:#050a26;border:5px solid #ffd600}
+.ticket::before{right:-18px}
+.ticket::after{left:-18px}
+.ticket h2{margin:0;font-size:clamp(3rem,16vw,5.5rem);color:#ffd600;letter-spacing:2px;text-shadow:0 4px 0 #8a6d00}
+@keyframes pop{to{transform:scale(1);opacity:1}}
+@keyframes fade{to{opacity:1}}
+.pre,.tag,.enter{opacity:0;animation:fade 1s forwards}
+.pre{animation-delay:.1s;letter-spacing:6px;color:#ffd600;font-weight:700}
+.tag{animation-delay:1.6s;font-size:1.1rem}
+.enter{animation-delay:2.3s;background:#ffd600;color:#0b3bd6;font-size:1.3rem;padding:14px 36px}
+body.blue{background:linear-gradient(160deg,#0a2585,#1546d6 55%,#0a1c66) fixed;color:#fff}
+body.blue h1{color:#ffd600;text-shadow:0 3px 0 #8a6d00}
+body.blue .card{background:rgba(255,255,255,.1);border:2px solid #ffd600;color:#fff}
+body.blue h2{color:#ffd600;font-size:1.6rem}
+body.blue ol{list-style:none;padding:0;counter-reset:st}
+body.blue ol li{counter-increment:st;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;margin:10px 0;background:#2b7de0;color:#fff;font-weight:500;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+body.blue ol li::before{content:counter(st);flex:none;width:34px;height:34px;border-radius:50%;background:#fff;color:#0a2585;display:flex;align-items:center;justify-content:center;font-weight:800}
+body.blue ol li:nth-child(1){background:#e0662b}
+body.blue ol li:nth-child(2){background:#2e9e5b}
+body.blue ol li:nth-child(3){background:#8e44ad}
+body.blue ol li:nth-child(4){background:#00a0c6}
+body.blue ol li:nth-child(5){background:#d93025}
+body.blue ol li:nth-child(6){background:#c47f00}
+body.blue ol li:nth-child(7){background:#2b7de0}
+body.blue button.big{background:#ffd600;color:#0a2585;font-size:1.3rem}
+body.sea{background:linear-gradient(#77ccf5,#d9f3ff 45%,#0b5f9e 50%,#064e8a) fixed}
+body.sea::before{content:"";position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2377ccf5'/><stop offset='1' stop-color='%23d9f3ff'/></linearGradient><linearGradient id='w' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2335b5e0'/><stop offset='1' stop-color='%23064e8a'/></linearGradient></defs><rect width='800' height='600' fill='url(%23s)'/><circle cx='640' cy='120' r='58' fill='%23ffe066'/><g fill='%23fff' opacity='.9'><ellipse cx='160' cy='110' rx='70' ry='22'/><ellipse cx='210' cy='95' rx='45' ry='22'/><ellipse cx='450' cy='170' rx='60' ry='18'/></g><rect y='300' width='800' height='300' fill='url(%23w)'/><g transform='translate(130 235)'><path d='M0 40H110L90 70H20Z' fill='%23b5651d'/><rect x='54' y='-20' width='4' height='60' fill='%23553'/><path d='M58 -18L100 32H58Z' fill='%23fff'/><path d='M52 -8L20 32H52Z' fill='%23ff6b6b'/></g><path d='M0 330Q50 310 100 330T200 330T300 330T400 330T500 330T600 330T700 330T800 330V360H0Z' fill='%2360c7ec' opacity='.6'/><path d='M0 410Q60 390 120 410T240 410T360 410T480 410T600 410T720 410T840 410V440H0Z' fill='%232b9fd4' opacity='.6'/><path d='M0 500Q70 480 140 500T280 500T420 500T560 500T700 500T840 500V540H0Z' fill='%231477b5' opacity='.6'/></svg>") center/cover no-repeat}
+body.sea h1{color:#fff;text-shadow:0 3px 8px rgba(0,40,90,.6)}
+body.sea .card{background:color-mix(in srgb,var(--card) 90%,transparent)}
+body.sea{background:linear-gradient(#283a8c,#ff9a6b 52%,#123e78 58%,#0a2f5c) fixed}
+body.sea::before{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='k' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23232f7e'/><stop offset='.35' stop-color='%237a4fa0'/><stop offset='.7' stop-color='%23ff7e5f'/><stop offset='1' stop-color='%23ffd194'/></linearGradient><linearGradient id='m' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23f0875f'/><stop offset='.25' stop-color='%23805b9c'/><stop offset='.6' stop-color='%231e5a9c'/><stop offset='1' stop-color='%230a2f5c'/></linearGradient><radialGradient id='g'><stop offset='0' stop-color='%23fff3b0'/><stop offset='.35' stop-color='%23ffb36b' stop-opacity='.55'/><stop offset='1' stop-color='%23ff7e5f' stop-opacity='0'/></radialGradient></defs><rect width='800' height='340' fill='url(%23k)'/><g fill='%23fff' opacity='.75'><circle cx='70' cy='40' r='1.6'/><circle cx='190' cy='80' r='1.2'/><circle cx='330' cy='30' r='1.5'/><circle cx='520' cy='55' r='1.3'/><circle cx='700' cy='35' r='1.6'/><circle cx='640' cy='95' r='1.1'/></g><circle cx='400' cy='330' r='260' fill='url(%23g)'><animate attributeName='r' values='250;275;250' dur='6s' repeatCount='indefinite'/></circle><circle cx='400' cy='330' r='62' fill='%23fff6c8'/><g fill='%23ffc0b0' opacity='.7'><ellipse cx='150' cy='210' rx='90' ry='16'><animateTransform attributeName='transform' type='translate' values='0 0;40 0;0 0' dur='30s' repeatCount='indefinite'/></ellipse><ellipse cx='210' cy='195' rx='55' ry='14'/><ellipse cx='600' cy='170' rx='100' ry='16'><animateTransform attributeName='transform' type='translate' values='0 0;-50 0;0 0' dur='36s' repeatCount='indefinite'/></ellipse><ellipse cx='540' cy='158' rx='50' ry='12'/></g><rect y='330' width='800' height='270' fill='url(%23m)'/><g fill='%23ffe9a8' opacity='.55'><ellipse cx='400' cy='345' rx='70' ry='3'/><ellipse cx='400' cy='368' rx='52' ry='3'/><ellipse cx='400' cy='394' rx='40' ry='3'/><ellipse cx='400' cy='424' rx='30' ry='3'/><ellipse cx='400' cy='460' rx='22' ry='3'/><ellipse cx='400' cy='505' rx='15' ry='3'/></g><g><path d='M600 318h50l-8 14h-34z' fill='%23231a2e'/><path d='M625 278v40' stroke='%23231a2e' stroke-width='2'/><path d='M627 282l24 32h-24z' fill='%23ffe3c8'/><path d='M622 290l-20 24h20z' fill='%23ffc9a8'/><animateTransform attributeName='transform' type='translate' values='0 0;0 3;0 0' dur='4s' repeatCount='indefinite'/></g><path d='M0 350Q50 338 100 350T200 350T300 350T400 350T500 350T600 350T700 350T800 350T900 350T1000 350T1100 350T1200 350V600H0Z' fill='%23f28b6e' opacity='.35'><animateTransform attributeName='transform' type='translate' from='0 0' to='-200 0' dur='14s' repeatCount='indefinite'/></path><path d='M0 415Q50 398 100 415T200 415T300 415T400 415T500 415T600 415T700 415T800 415T900 415T1000 415T1100 415T1200 415V600H0Z' fill='%234b6fb0' opacity='.5'><animateTransform attributeName='transform' type='translate' from='-200 0' to='0 0' dur='11s' repeatCount='indefinite'/></path><path d='M0 475Q50 455 100 475T200 475T300 475T400 475T500 475T600 475T700 475T800 475T900 475T1000 475T1100 475T1200 475V600H0Z' fill='%231e5a9c' opacity='.65'><animateTransform attributeName='transform' type='translate' from='0 0' to='-200 0' dur='9s' repeatCount='indefinite'/></path><path d='M0 545Q50 522 100 545T200 545T300 545T400 545T500 545T600 545T700 545T800 545T900 545T1000 545T1100 545T1200 545V600H0Z' fill='%230b3a73' opacity='.85'><animateTransform attributeName='transform' type='translate' from='-200 0' to='0 0' dur='7s' repeatCount='indefinite'/></path><g stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'><path d='M0 0q10 -12 20 0q10 -12 20 0'><animateTransform attributeName='transform' type='translate' values='-60 130;860 90' dur='24s' repeatCount='indefinite'/></path><path d='M0 0q8 -9 16 0q8 -9 16 0'><animateTransform attributeName='transform' type='translate' values='860 190;-60 150' dur='30s' repeatCount='indefinite'/></path></g></svg>") center/cover no-repeat}
+</style>
+</head>
+<body>
+<main>
+<h1>ארץ עיר</h1>
+
+<section id="s-open" class="open"><div class="beams"></div><div class="ticket"><h2>ארץ עיר</h2></div><div class="tag">המשחק הכי גדול של העונה</div><button class="enter" onclick="show(myName?'s-intro':'s-name')">להתחיל</button></section>
+
+<section id="s-intro" class="hide">
+ <div class="card">
+  <h2>📜 איך משחקים?</h2>
+  <ol>
+   <li>אפשר לשחק נגד בוטים (לכל בוט רמת קושי משלו) או אונליין נגד חבר.</li>
+   <li>בתחילת כל סיבוב מוגרלת אות.</li>
+   <li>ממלאים בכל קטגוריה מילה שמתחילה באות שהוגרלה: ארץ, עיר, חי, צומח, דומם, שם ומקצוע.</li>
+   <li>תשובות הבוטים מוסתרות, ואתה לא יודע כמה הם כבר כתבו.</li>
+   <li>מי שמסיים ראשון לוחץ על "סיימתי!", ואם בוט מסיים לפניך הסיבוב נעצר מיד.</li>
+   <li>אחר כך משווים תשובות: מילה ייחודית מקבלת 10 נקודות, מילה זהה לשחקן אחר מקבלת 5, ותשובה חסרה או שלא מתאימה לקטגוריה מקבלת 0, ואפס של תשובה שגויה מסומן באדום.</li>
+   <li>מי שצבר הכי הרבה נקודות מנצח.</li>
+  </ol>
+  <button class="big" onclick="show('s-mode')">יאללה, מתחילים</button>
+ </div>
+</section>
+
+<section id="s-name" class="hide"><div class="card"><h2>בחירת שם</h2><p class="mut">איך יקראו לך במשחק?</p><input id="nm" maxlength="16" placeholder="השם שלך"><div id="nmmsg" style="margin-top:8px;color:#d93025;font-weight:700"></div><div id="nmsug" class="row" style="flex-wrap:wrap"></div><button class="big" style="margin-top:12px" onclick="saveName()">המשך</button></div></section>
+
+<section id="s-mode" class="hide"><div class="card"><h2>איך תרצה לשחק?</h2><div class="modes"><button class="mode" onclick="goOnline()">🌍<br>אונליין</button><button class="mode sec" onclick="show('s-setup')">🤖<br>בוט</button><button class="mode" style="grid-column:1/-1;background:#8e44ad" onclick="goTrain()">🎓<br>אימון</button><button class="mode" style="grid-column:1/-1;background:#d98a00" onclick="goTour()">🏆<br>תחרויות</button></div></div></section>
+
+<section id="s-online" class="hide"><div class="card"><h2>🌍 משחק אונליין</h2><p>השם שלך: <b id="omy"></b></p><p class="mut" id="oconn">מתחבר...</p><div class="row" id="ochips" style="flex-wrap:wrap"></div><p><b>כמה גביעים להמר?</b> <span class="mut">(שני השחקנים צריכים להסכים)</span></p><input id="obet" type="number" min="0" value="0" style="max-width:120px" oninput="var m=Math.max(0,tro+50);if(parseInt(this.value)>m)this.value=m"><p><b>עם מי תשחק?</b></p><div class="row"><input id="oname" maxlength="16" placeholder="שם החבר"><button onclick="sendInv()">צירוף</button></div><p id="ost" class="mut"></p></div></section>
+
+<section id="s-train" class="hide"><div class="card"><h2 id="thead"></h2><div class="wheel" id="twheel" dir="ltr"><div class="arrow">▼</div><div class="strip" id="tstrip"></div><div class="mark"></div></div><div class="letter" id="tletter">?</div><div id="tstep"></div></div></section>
+
+<section id="s-tour" class="hide"><div class="card"><h2 id="tourh"></h2><p class="mut" id="tourp"></p><div id="tlist"></div></div></section>
+
+<section id="s-tres" class="hide"><div class="card"><h2 id="trh"></h2><div class="scroll"><table id="trt"></table></div><p id="tmine" class="mut" style="margin-top:10px"></p></div><div class="card"><div class="row"><button class="big" id="trnext"></button><button class="big sec" id="trmenu" onclick="trMenu()"></button></div></div></section>
+
+<section id="s-setup" class="hide">
+ <div class="card">
+  <h2>בחירת בוט</h2>
+  
+  <p><b>נגד מי תשחק? (אפשר לבחור עד שלושה)</b></p>
+  <div class="roster" id="nb"></div><p id="nobet" class="hide" style="color:#d93025;font-weight:700"></p>
+  <button class="big" onclick="startGame()">התחל משחק</button>
+ </div>
+</section>
+
+<section id="s-game" class="hide">
+ <div class="card"><div class="mut" style="text-align:center">סיבוב <span id="rnd"></span> - האות היא</div><div class="wheel" id="wheel" dir="ltr"><div class="arrow">▼</div><div class="strip" id="strip"></div><div class="mark"></div></div><div class="letter" id="letter"></div><div class="mut" style="text-align:center">זמן: <span id="clock">0</span> שניות</div></div>
+ <div class="bots" id="bots"></div>
+ <div class="card"><h2 id="myname"></h2><div id="mine"></div><button class="big" id="fbtn" onclick="mode=='on'?onFinish():finish(0)">סיימתי!</button></div>
+</section>
+
+<section id="s-score" class="hide">
+ <div class="card">
+  <h2>משווים תשובות</h2>
+  <p class="mut"><b id="who"></b> סיים ראשון. אפס באדום אומר שהתשובה לא מתאימה לקטגוריה או לאות.</p>
+  <div class="scroll"><table id="tbl"></table></div>
+ </div>
+ <div class="card"><div class="win" id="roundwin"></div><div class="win" id="trores" style="font-size:1.1rem"></div><div id="totals" style="text-align:center"></div>
+  <div class="row"><button class="big" onclick="mode=='on'?onNext():nextRound()">סיבוב הבא</button><button class="big sec" onclick="show('s-mode')">חזרה לתפריט</button></div>
+ </div>
+</section>
+</main>
+<button id="gear" class="gear hide" onclick="gearOpen()" aria-label="הגדרות">⚙️</button>
+<div id="tbadge" class="tbadge hide">🏆 <b id="tn">50</b></div>
+<div id="gearm" class="modal hide"><div class="card"><h2>⚙️ הגדרות</h2><p>השם שלך: <b id="sn"></b></p><button class="big" onclick="gearGo('s-name')">✏️ החלפת שם</button><div class="row" style="margin-top:10px"><button class="big sec" onclick="setLang('he')">עברית</button><button class="big sec" onclick="setLang('en')">English</button></div><p class="mut" style="font-size:.85rem;margin:10px 0 0">❗ מי שיורד למינוס 50 גביעים לא יכול יותר לשחק על גביעים!</p><div class="row" style="margin-top:10px"><button class="big sec" onclick="gearGo('s-open')">מסך פתיחה</button><button class="big sec" onclick="gearGo('s-intro')">איך משחקים</button></div><button class="big sec" style="margin-top:10px" onclick="gearGo('s-mode')">🎮 בחירת סוג משחק</button><button class="big" style="margin-top:10px;background:var(--mut)" onclick="$('gearm').classList.add('hide')">סגור</button></div></div>
+<div id="invm" class="modal hide"><div class="card"><h2 id="invt"></h2><div class="row"><button class="big" id="invy" onclick="invYes()">אישור</button><button class="big" style="background:var(--mut)" onclick="invNo()">דחייה</button></div></div></div>
+
+<script>
+var CATS=["ארץ","עיר","חי","צומח","דומם","שם","מקצוע"];
+var LETTERS="אבגדהזחטיכלמנסעפצקרשת".split("");
+var BANK={
+"ארץ":"אוסטרליה,אפגניסטן,אקוודור,אתיופיה,אסטוניה,אנגולה,איסלנד,ארמניה,אלבניה,אורוגוואי,אוזבקיסטן,אוקראינה,אריתראה,בוליביה,בחריין,בנגלדש,בלארוס,בורמה,בוסניה,גבון,גינאה,גיאנה,גואטמלה,גמביה,דרום אפריקה,דרום קוריאה,דרום סודן,הונדורס,האיטי,ונצואלה,וייטנאם,זמביה,זימבבואה,טנזניה,טוגו,ישראל,כף ורדה,קוסטה ריקה,קמבודיה,קזחסטן,קמרון,קונגו,קרואטיה,קולומביה,קוריאה,לטביה,לוקסמבורג,לאוס,לוב,ליבריה,לסוטו,מלזיה,מונגוליה,מלטה,מולדובה,מונקו,מוזמביק,מיאנמר,מקדוניה,מאוריטניה,מדגסקר,מאלי,מלאווי,נורבגיה,ניו זילנד,ניקרגואה,נמיביה,ניגר,סרביה,סלובקיה,סלובניה,סינגפור,סומליה,סנגל,סעודיה,סרי לנקה,סורינאם,סיירה לאונה,ערב הסעודית,פקיסטן,פנמה,פרגוואי,פלסטין,צכיה,רואנדה,שוויץ,שבדיה,תורכיה,אלסלוודור,גרוזיה,אוגנדה,אירלנד,אוסטריה,איטליה,ארגנטינה,אנגליה,אוגנדה,איראן,אירלנד,בלגיה,ברזיל,בולגריה,גרמניה,גאנה,גאורגיה,דנמרק,הודו,הונגריה,הולנד,זימבבווה,טורקיה,טאיוואן,יפן,יוון,ירדן,כווית,לבנון,ליטא,מצרים,מרוקו,מקסיקו,נורווגיה,ניגריה,נפאל,סין,ספרד,סוריה,סודן,עיראק,עומאן,פורטוגל,פולין,פרו,פינלנד,פיליפינים,צרפת,קנדה,קפריסין,קניה,קובה,קטאר,רוסיה,רומניה,שוודיה,שווייץ,תאילנד,תוניסיה,תימן",
+"עיר":"אופקים,אור יהודה,אור עקיבא,אריאל,אלעד,אום אל פחם,ביתר עילית,בית שמש,בית שאן,גבעת שמואל,גן יבנה,הוד השרון,זכרון יעקב,חצור,חריש,טייבה,טירה,טמרה,יהוד,יקנעם,ירוחם,כפר יונה,כפר קאסם,כפר תבור,מבשרת ציון,מגדל העמק,מעלות,מעלה אדומים,מצפה רמון,מטולה,נס ציונה,נשר,נוף הגליל,עראבה,ערד,עתלית,פרדס חנה,קלנסווה,קצרין,קרית אתא,קרית גת,קרית ביאליק,קרית מוצקין,קרית ים,קרית אונו,קרית מלאכי,קרית שמונה,ראש העין,ראש פינה,רהט,רמת גן,רמת השרון,שפרעם,שוהם,תל מונד,אוסלו,אנקרה,אדינבורו,עמאן,אוסקה,בייג'ינג,בוסטון,בוגוטה,בואנוס איירס,בגדד,ביירות,בוקרשט,בריסל,ברן,בנגקוק,גנבה,גלזגו,דובאי,דמשק,דלהי,האג,הלסינקי,ונציה,וינה,ורשה,וושינגטון,וונקובר,זגרב,טהרן,טורונטו,טשקנט,טאיפיי,יוהנסבורג,כיוטו,לוס אנג'לס,ליסבון,ליברפול,לייפציג,מילאנו,מינכן,מיאמי,מלבורן,מקסיקו סיטי,מרסיי,מונטריאול,מומבאי,ניס,נאפולי,סיאול,סן פרנסיסקו,סטוקהולם,סופיה,סינגפור,סיאטל,פירנצה,פנמה,פורטו,צוריך,קופנהגן,קייב,קייפטאון,קזבלנקה,קראקוב,קולון,רוטרדם,רבאט,ריגה,שיקגו,שנגחאי,תסלוניקי,אילת,אשדוד,אשקלון,אמסטרדם,אתונה,באר שבע,בני ברק,בת ים,ברלין,בודפשט,ברצלונה,גדרה,גבעתיים,דימונה,דבלין,הרצליה,הוד השרון,חיפה,חדרה,חולון,טבריה,טוקיו,טירת כרמל,ירושלים,יבנה,יפו,כפר סבא,כרמיאל,לונדון,לוד,מודיעין,מדריד,מוסקבה,נתניה,נצרת,נהריה,ניו יורק,נתיבות,סידני,סאו פאולו,עכו,עפולה,פריז,פתח תקווה,פראג,צפת,קיסריה,קהיר,קריית שמונה,רמלה,רחובות,רעננה,רומא,ראשון לציון,שדרות,תל אביב",
+"חי":"אייל,איל,אנקונדה,אוריקס,אורנגאוטן,אווז,אפרוח,ארבה,אנטילופה,בואש,ברבור,בקר,גור,דוב,דרור,דוכיפת,דיונון,היפופוטם,זבוב,זרזיר,זיקית,זחל,חולד,חסידה,חרק,חיפושית,חרגול,חלזון,חסילון,טרמיט,טוקן,טפיר,יתוש,יעל,ינשוף,יענה,יחמור,כבשה,כלבלב,כנרית,כלב ים,כפיר,לוטרה,נחליאלי,נמלה,נמייה,נץ,נקר,נברן,סלמנדרה,סוס ים,סנונית,סרדין,עטלף,עכביש,עקרב,עכברוש,עגל,עיט,עוף,פרפר,פרעוש,פנדה,פיתון,פורל,פסיון,צבי,צרעה,צרצר,קוקיה,קרפדה,קובראה,קאקדו,קרפיון,רחמן,שלדג,שממית,שחף,שפירית,שפמנון,תחש,תמנון,תרנגולת,תולעת,תנשמת,ארנב,אריה,אפעה,בז,ברווז,גמל,גורילה,ג'ירפה,דב,דולפין,דבורה,דג,זאב,זברה,חתול,חמור,חזיר,טווס,טלה,יען,יונה,כלב,כבש,כריש,לטאה,לוויתן,מקק,נמר,נחש,נשר,סוס,סנאי,סרטן,עכבר,עז,עורב,פיל,פרה,פינגווין,פלמינגו,צפרדע,צב,ציפור,קוף,קנגורו,קיפוד,קרנף,רקון,שועל,שפן,תנין,תרנגול,תן,תוכי",
+"צומח":"אורן,אלון,אשל,אקליפטוס,אלה,אפרסמון,אננס,ארטישוק,אספרגוס,אגוז,אפונה,אוכמניות,בזיליקום,בוטנים,ברוש,בצל ירוק,גרניום,גויאבה,דפנה,דשא,דוחן,דומדמניות,הדס,הל,היביסקוס,הרדוף,זעתר,זנגביל,זוקיני,חרוב,חצב,חיטה,חומוס,חרדל,חזרת,טבק,טוליפ,טרגון,כוסברה,כרישה,כורכום,כמון,כלנית,כותנה,לבנדר,לוף,לוביה,לימונית,לוטם,לענה,מנדרינה,מלון,מרווה,מישמש,מרגנית,סלרי,סרפד,סביון,סחלב,סיגלית,סורגום,עדשים,ענב,ערבה,עולש,פומלה,פפאיה,פקאן,פיסטוק,פול,פטריה,פיקוס,פעמונית,צנוברים,צלף,צמר גפן,צפצפה,צבעוני,קינמון,קפה,קקאו,קלמנטינה,קשיו,קטניות,קוקוס,קייל,קנה,קמומיל,רוקט,רקפת,שעורה,שיבולת שועל,שקמה,שמיר,שום,שעועית,שזיף,שיטה,שושן,שושנה,תאנה,תירס,תלתן,תפוח אדמה,תפוח עץ,תה,תות שדה,תאנים,אבטיח,אגס,אפרסק,אבוקדו,בצל,בננה,ברוקולי,בטטה,גזר,גפן,דובדבן,דלעת,דקל,זית,חסה,חציל,חמניה,טימין,יסמין,כרוב,כרובית,לימון,לפת,מלפפון,מנגו,נענע,נרקיס,סלק,סברס,ענבים,עגבנייה,פלפל,פטרוזיליה,פרג,פטל,צבר,צנון,קיווי,קישוא,קקטוס,רימון,רוזמרין,שקד,שומשום,שסק,תפוז,תפוח,תות,תמר",
+"דומם":"אוהל,אופניים,ארנק,אנטנה,אמבטיה,אוזניות,אספלט,בגד,בלון,בובה,בריכה,בורג,בטון,בגד ים,בלוק,גג,גדר,גלגל,גיר,גליל,גפרור,דלי,דוד,דיסק,דלפק,דוכן,דרך,הגה,הילוך,זרקור,חבל,חוט,חומה,חגורה,חליפה,חצאית,חותם,חבית,טוסטר,טיל,טרקטור,טנק,טבלה,טאבלט,יתד,ידית,ילקוט,כרית,כפפה,כפתור,כוורת,כדור,כנור,כבל,כרטיס,לבנה,לגו,לוח שנה,לפיד,מגירה,מטאטא,מנעול,מסך,מספריים,מזוודה,מחשבון,מראה,מקלדת,מעיל,מדחום,מצלמה,מזרן,מגבת,מגש,מחק,מרפסת,מטבע,מצית,מיטה,מדרגות,מגדל,מעלית,מנורה,נורה,נעליים,נברשת,נייד,סולם,סירה,סרט,סבון,סלסלה,סל,סוללה,ספינה,סמרטוט,סנדל,סדין,סרגל,עגלה,עוגן,עיפרון,עדשה,עגילים,עיתון,פסל,פיג'מה,פלסטלינה,פרוטה,פלטה,פטיש,פנקס,פלאפון,פאזל,צעצוע,צמיג,צמיד,צנצנת,צבע,קלמר,קופסה,קערה,קומקום,קרש,קובייה,קלף,קסדה,קורה,קלסר,רמזור,רכב,רחוב,רצפה,רשת,שמשיה,שמלה,שרוול,שטיח,שרוך,שסתום,שפופרת,שער,שלט,שק,שקית,תליון,תקרה,תיבה,תעלה,תבנית,תכשיט,תריס,תקליט,תרמיל,תמרור,אבן,אוטו,ארון,אגרטל,בקבוק,בית,ברז,גשר,גרב,גיטרה,דלת,דף,דגל,הר,וילון,זכוכית,חולצה,חלון,חרב,טלפון,טלוויזיה,טבעת,יהלום,כיסא,כוס,כפית,כובע,לוח,לפטופ,מחשב,מקרר,מטרייה,מפתח,נעל,נייר,נר,סכין,ספר,ספה,סיר,עט,עגיל,עמוד,פעמון,פנס,פח,צלחת,צינור,קיר,קרח,רדיו,רכבת,שולחן,שעון,שמיכה,שרשרת,תיק,תנור,תמונה",
+"שם":"אביגיל,אביב,אבישי,אברהם,אדם,אהרון,אור,אורן,אורית,אושר,איתי,איתן,איריס,אלה,אלי,אליהו,אלינור,אמיר,אמית,אנה,אסף,אפרת,ארז,אריאל,אריה,אשר,בועז,בנימין,בתיה,גבריאל,גלעד,גל,גילה,גדעון,גיא,גאיה,דור,דורית,דניאל,דניאלה,דינה,דקלה,דורון,דליה,הגר,הראל,הלל,הדס,ורד,זאב,זיווה,זוהר,זכריה,זהבה,חגית,חגי,חן,חיה,חנן,חוה,חמוטל,טוביה,טובה,טליה,טום,טומי,יאיר,יובל,יגאל,ידידיה,יהונתן,יהודה,יהודית,יהושע,יוני,יונתן,יוסף,יעקב,יצחק,ירדן,ישראל,יפעת,כפיר,כרמלה,כנרת,לביא,לוי,לירז,ליאת,ליהי,לילך,לימור,מורן,מיכאל,מרים,מור,מוטי,מתן,מירב,מיכה,מאור,מעיין,מרגלית,נטע,נחמן,נתן,נתנאל,נעמי,נעם,נילי,נינה,נוי,נועם,נסים,סהר,סיוון,סמדר,סימה,ספיר,עמית,עמוס,עופר,עוז,עירית,עדן,עינב,עידן,עמנואל,עליזה,פיני,פלג,פרי,צבי,צליל,צוף,ציון,צופית,קורל,קרלה,קורן,קשת,רפאל,רן,רינת,רוני,רוית,רחל,רביטל,רבקה,ראובן,רז,רום,שמעון,שמואל,שלמה,שלום,שי,שגיא,שחר,שלומית,שני,שלי,שירן,שמחה,שרון,תהילה,תום,תבור,תכלת,תהל,תאיר,תקווה,אבי,אורי,אילן,אסתר,אלון,בן,בר,ברק,גיל,גלית,גדי,דנה,דוד,דן,דפנה,הדר,הילה,ויקי,זיו,זהר,חנה,חיים,טל,טלי,יוסי,יעל,יואב,כרמל,כרמית,לירון,ליאור,לאה,מיכל,משה,מאיה,נועה,נדב,ניר,סיגל,סתיו,עומר,עדי,עידו,ענת,פנינה,פז,צחי,קרן,קובי,רועי,רונית,רותם,שרה,שקד,שירה,תמר,תומר,תמיר",
+"מקצוע":"אוצר,אורולוג,אופטיקאי,אקטואר,אסטרונאוט,אסטרונום,אמן,אורטופד,אנליסט,אנימטור,אב בית,בלן,בנקאי,בורסאי,ביולוג,בלשן,בוחן,גיאולוג,גרפיקאי,גזבר,גיאוגרף,גבאי,דוור,דייל,דיין,דרמטולוג,דוגמן,דיילת,דקן,דיפלומט,הובלן,היסטוריון,זבן,זגג,חשב,חבלן,חצרן,חלבן,חייט,חזן,חוקר,טכנאי,טלפן,יזם,יחצן,כלכלן,כימאי,כורה,כומר,כדורגלן,כוריאוגרף,כדורסלן,לבלר,לוגיסטיקאי,לבורנט,לוחם אש,מאמן,מזכיר,מנהל,מוכר,מלצר,מתרגם,מוסיקאי,מנחה,מדריך,מנקה,מעצב,מאפר,מציל,מתקין,מתכנת,מורה דרך,מזכירה,מפיק,מפעיל,מנצח,מוזיקאי,נוטריון,נשיא,נהג מונית,נהג אוטובוס,נציג,נפח,נגן,נווט,סוציולוג,סוכן ביטוח,סייר,סבל,סדרן,סטייליסט,סוחר,סייעת,סגן,סנגור,עובד,עורך,עוזר,עסקן,פרמדיק,פילוסוף,פיזיקאי,פיסיקאי,פעיל,פוליטיקאי,פרופסור,פרקליט,פסנתרן,פועל,פסל,צייד,צורף,צלף,צלמת,קבלן,קוסמטיקאית,קופאי,קברן,קריין,קלינאי תקשורת,קונדיטור,קצינה,קפטן,רופא שיניים,רופא ילדים,רב סרן,רקדן,רפתן,רואה חשבון,רדיולוג,רב חובל,רופא עיניים,שדרן,שופט,שליח,שומר,שגריר,שחיין,שמאי,שומר ראש,שרטט,שיפוצניק,שוער,שר,שחקנית,תסריטאי,תזונאי,תוכניתן,תעשיין,תקציבאי,תרפיסט,אחות,אדריכל,אופה,אינסטלטור,בנאי,בלש,גנן,דייג,דובר,הנדסאי,וטרינר,זמר,חשמלאי,חייל,חקלאי,טייס,טבח,יועץ,כבאי,כתב,לוחם,מורה,מהנדס,מנתח,נהג,נגר,סופר,סוכן,סנדלר,עורך דין,עיתונאי,עובד סוציאלי,פסיכולוג,פיזיותרפיסט,פקיד,צלם,צייר,קצין,קצב,קוסם,רופא,רוקח,רב,שוטר,שחקן,שף,שרברב,תופר,תקליטן"
+};
+var BOTN=["דני","נועה","איתי"];
+var BOTS=[{n:"דני",lv:"מתחיל",e:"🐣",miss:0.55,t0:60,dt:50},{n:"נועה",lv:"בינוני",e:"🙂",miss:0.3,t0:40,dt:40},{n:"איתי",lv:"קשה",e:"😎",miss:0.12,t0:28,dt:27},{n:"רובוט-אקס",lv:"מאסטר",e:"🤖",miss:0.02,t0:18,dt:20}],sel=[0,1],bi=[],wrong=[],names=[],total=[],round=0,answers=[],scores=[],lastL="",tm=null,sec=0,tfin=[],over=true,pend=false;
+function $(i){return document.getElementById(i)}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function show(id){document.body.className=id==="s-intro"?"blue":"sea";$("gear").classList.toggle("hide",id==="s-open");$("tbadge").classList.toggle("hide",id==="s-open");if(id==="s-name"){$("nm").value=myName||"";$("nmmsg").textContent="";$("nmsug").textContent=""}if(id==="s-game")$("fbtn").classList.toggle("hide",mode==="tour");if(mode==="on"&&["s-game","s-score","s-online"].indexOf(id)<0)leaveOnline();if(mode==="tour"&&["s-game","s-tres","s-tour"].indexOf(id)<0){clearInterval(ttm);mode=""}["s-open","s-name","s-intro","s-mode","s-setup","s-game","s-score","s-online","s-train","s-tour","s-tres"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});if(id==="s-setup"){bets=[0,0,0,0];drawNb();stop()}}
+function stop(){clearInterval(tm);over=true}
+function drawNb(){$("nb").innerHTML=BOTS.map(function(b,i){var on=sel.indexOf(i)>-1;return '<div class="rb"><button class="pick'+(on?' on':'')+'" onclick="tgl('+i+')">'+b.e+' '+bn(i)+'<br><small>'+blv(i)+'</small></button><label class="bet"><small>כמה גביעים לשים?</small><input type="number" min="0" max="'+cap()+'" value="'+bets[i]+'"'+(cap()?'':' disabled')+' oninput="setBet('+i+',this.value,this)" onchange="this.value=bets['+i+']"></label></div>'}).join("");$("nobet").textContent=cap()?"":tx("❗ ירדת למינוס 50, אי אפשר לשחק על גביעים.","❗ You're at -50 trophies, so you can't bet right now.");$("nobet").classList.toggle("hide",!!cap())}
+function cap(){return Math.min(20,Math.max(0,tro+50))}
+function setBet(i,v,el){var n=Math.max(0,Math.min(cap(),parseInt(v)||0));bets[i]=n;if(el&&v!==""&&String(n)!==String(v))el.value=n}
+function tgl(i){var k=sel.indexOf(i);if(k>-1){if(sel.length>1)sel.splice(k,1)}else if(sel.length<3)sel.push(i);sel.sort();drawNb()}
+function startGame(){
+  var n=myName||"אני";mode="bot";
+  bi=sel.slice().sort();names=[n].concat(bi.map(bn));bb=[0].concat(bi.map(function(i){return Math.max(0,Math.min(bets[i],20,tro+50))}));
+  total=names.map(function(){return 0});round=0;pend=false;nextRound();
+}
+function nextRound(){
+  if(pend){var rs=roundTotals();total=total.map(function(t,i){return t+rs[i]});pend=false}
+  round++;
+  var L;do{L=LETTERS[Math.floor(Math.random()*LETTERS.length)]}while(L===lastL);lastL=L;
+  $("letter").textContent="?";$("rnd").textContent=round;$("myname").textContent=names[0];
+  var h="";CATS.forEach(function(c,k){h+='<div class="row"><label>'+c+'</label><input id="a'+k+'" autocomplete="off"></div>'});
+  $("mine").innerHTML=h;
+  // bots decide answers privately; the user never sees them until scoring
+  window._bot=[];tfin=[];
+  var bh="";
+  for(var b=1;b<names.length;b++){
+    window._bot[b]=CATS.map(function(c){
+      if(Math.random()<BOTS[bi[b-1]].miss)return"";
+      var m=BANK[c].split(",").filter(function(w){return w.charAt(0)===L});
+      return m.length?m[Math.floor(Math.random()*m.length)]:"";
+    });
+    tfin[b]=BOTS[bi[b-1]].t0+Math.floor(Math.random()*BOTS[bi[b-1]].dt);
+    bh+='<div class="card"><b>'+BOTS[bi[b-1]].e+' '+esc(names[b])+'</b><div class="mut">כותב...</div></div>';
+  }
+  $("bots").innerHTML=bh;
+  sec=0;$("clock").textContent=0;over=true;clearInterval(tm);show("s-game");window.scrollTo(0,0);spin(L,function(){over=false;sec=0;tm=setInterval(tick,1000)});
+}
+function tick(){
+  if(over)return;
+  sec++;$("clock").textContent=sec;
+  var first=-1,best=1e9;
+  for(var b=1;b<names.length;b++){
+    
+    if(sec>=tfin[b]&&tfin[b]<best){best=tfin[b];first=b}
+  }
+  if(first>0)finish(first);
+}
+async function finish(p){
+  if(over)return;
+  stop();
+  answers=[CATS.map(function(c,k){return $("a"+k).value.trim()})];
+  for(var b=1;b<names.length;b++)answers[b]=window._bot[b];
+  document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});
+  if(p===0){var rem=0;for(var b2=1;b2<names.length;b2++)rem=Math.max(rem,(tfin[b2]||0)-sec);if(rem>0){document.querySelectorAll("#bots .mut").forEach(function(e){e.textContent=tx("מסיים לכתוב...","Finishing up...")});await new Promise(function(r){setTimeout(r,Math.min(rem,4)*1000)});if($("s-game").classList.contains("hide"))return}}
+  $("who").textContent=names[p];
+  var L=$("letter").textContent;
+  scores=names.map(function(){return CATS.map(function(){return 0})});
+  wrong=names.map(function(){return CATS.map(function(){return false})});
+  await vcheck(answers[0],L);
+  function okw(c,a){return !!a&&a.charAt(0).toUpperCase()===L&&okWord(c,a)}
+  CATS.forEach(function(c,k){
+    answers.forEach(function(row,i){
+      var a=row[k];
+      if(!a)return;
+      if(!okw(c,a)){wrong[i][k]=true;return}
+      var same=answers.some(function(r2,j){return j!==i&&nrm(r2[k])===nrm(a)});
+      scores[i][k]=same?5:10;
+    });
+  });
+  pend=true;settle(bb);drawScore();show("s-score");window.scrollTo(0,0);
+}
+function drawScore(){
+  var h="<tr><th></th>"+names.map(function(n){return"<th>"+esc(n)+"</th>"}).join("")+"</tr>";
+  CATS.forEach(function(c,k){
+    h+="<tr><th>"+c+"</th>";
+    names.forEach(function(n,p){var a=answers[p][k];h+="<td>"+(a?esc(a):'<span class="mut">-</span>')+"</td>"});
+    h+='</tr><tr><td class="mut">ניקוד</td>';
+    names.forEach(function(n,p){h+='<td class="sc"><button class="s'+scores[p][k]+(wrong[p][k]?' bad':'')+'" disabled>'+scores[p][k]+'</button></td>'});
+    h+="</tr>";
+  });
+  $("tbl").innerHTML=h;summ();
+}
+function cyc(p,k){var v=scores[p][k],nv=v===0?5:v===5?10:0;if(mode==="on"){if(gr)gr.emit("sc",{rnd:round,n:names[p],k:k,v:nv}).catch(function(){});return}wrong[p][k]=false;scores[p][k]=nv;drawScore()}
+function roundTotals(){return scores.map(function(r){return r.reduce(function(a,b){return a+b},0)})}
+function summ(){
+  var rs=roundTotals(),best=Math.max.apply(null,rs),ws=[];
+  rs.forEach(function(v,i){if(v===best)ws.push(names[i])});
+  $("roundwin").textContent=(ws.length>1?"תיקו בסיבוב: ":"מנצח הסיבוב: ")+ws.join(", ")+" ("+best+" נקודות)";
+  $("totals").innerHTML="<p><b>סיכום</b></p>"+names.map(function(n,i){return"<div>"+esc(n)+": "+rs[i]+" בסיבוב, "+(total[i]+rs[i])+" בסך הכול</div>"}).join("");
+}
+</script>
+<script>
+var mode="",gr=null,room=null,myName="",pend0=null,inv0=null,curGid="",first="",myAns=null,oppAns=null,shown=false,hostGo=false;
+try{myName=localStorage.getItem("ei_name")||""}catch(e){}
+function nm(s){return String(s||"").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e]/g,"").trim().slice(0,16)}
+function nm2(s){return String(s||"").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e]/g,"").trim().slice(0,30)}
+function setName(n){myName=n;try{localStorage.setItem("ei_name",n)}catch(e){}if(room)room.presence({n:n}).catch(function(){})}
+function nameTaken(n){if(!room)return false;var t=n.toLowerCase(),r=false;room.peers().forEach(function(p){var q=p.presence&&p.presence.n;if(!p.isMe&&q&&String(q).toLowerCase()===t)r=true});return r}
+function saveName(){
+ var n=nm($("nm").value);if(!n){$("nm").style.borderColor="#d93025";return}
+ if(n!==myName&&nameTaken(n)){
+  $("nmmsg").textContent=tx("השם "+n+" כבר תפוס. אולי תנסה:","The name "+n+" is already taken. Maybe try:");
+  var box=$("nmsug");box.textContent="";
+  [n.slice(0,14)+"!",n.slice(0,14)+"1",n.slice(0,13)+"22",n.slice(0,14)+"★"].filter(function(s){return !nameTaken(s)}).slice(0,3).forEach(function(s){var b=document.createElement("button");b.className="pick";b.textContent=s;b.onclick=function(){$("nm").value=s;$("nmmsg").textContent="";box.textContent=""};box.appendChild(b)});
+  return}
+ setName(n);show("s-intro")}
+function saveSet(){var n=nm($("sn").value);if(n)setName(n);$("gearm").classList.add("hide")}
+function gearOpen(){$("sn").textContent=myName;$("gearm").classList.remove("hide")}
+function gearGo(id){$("gearm").classList.add("hide");show(id)}
+function leaveOnline(){clearInterval(ttm);if(gr){try{gr.leave()}catch(e){}gr=null}mode="";stop()}
+(async function(){
+ try{room=(window.claude&&await claude.use("room"))||null}catch(e){room=null}
+ if(room){
+  room.presence({n:myName}).catch(function(){});
+  room.onPeers(drawOn,function(){});
+  room.on("inv",onInv,function(){});
+  room.on("acc",function(m){var d=m.data||{};if(m.isMe||!pend0||d.gid!==pend0.gid||d.to!==myName)return;var o=pend0;pend0=null;begin(o.gid,nm(d.from)||o.to,true,o.bet)},function(){});
+  room.on("dec",function(m){var d=m.data||{};if(m.isMe||!pend0||d.gid!==pend0.gid||d.to!==myName)return;$("ost").textContent=(nm(d.from)||pend0.to)+" דחה את ההזמנה.";pend0=null},function(){});
+ }
+ drawOn();
+})();
+function drawOn(){
+ if(!$("oconn"))return;
+ if(!room){$("oconn").textContent="אונליין לא זמין בדף הזה כרגע. הוא עובד רק לשחקנים שהוזמנו לדף כתורמים ופתחו אותו עכשיו.";return}
+ var box=$("ochips");box.textContent="";var c=0;
+ room.peers().forEach(function(p){var n=p.presence&&p.presence.n;if(!n||p.isMe)return;c++;var b=document.createElement("button");b.className="pick";b.textContent=String(n).slice(0,16);b.onclick=function(){$("oname").value=this.textContent};box.appendChild(b)});
+ $("oconn").textContent=c?"מחוברים עכשיו (לחצו על שם כדי לבחור):":"אין עכשיו שחקנים אחרים מחוברים. בקשו מחבר לפתוח את הדף ולהיכנס לאונליין.";
+}
+function goOnline(){show("s-online");$("obet").value=0;$("omy").textContent=myName;$("ost").textContent="";drawOn()}
+function sendInv(){
+ var t=nm($("oname").value).toLowerCase(),st=$("ost");
+ if(!room){st.textContent="אונליין לא זמין כרגע.";return}
+ if(!t){st.textContent="כתבו את שם החבר.";return}
+ var f=null;room.peers().forEach(function(p){var n=p.presence&&p.presence.n;if(!p.isMe&&n&&String(n).toLowerCase()===t)f=String(n)});
+ if(!f){st.textContent="לא מצאתי שחקן מחובר בשם הזה.";return}
+ var gid="g"+Math.random().toString(36).slice(2,9);
+ var bet=Math.max(0,Math.min(tro+50,parseInt($("obet").value)||0));pend0={gid:gid,to:f,bet:bet};
+ room.emit("inv",{gid:gid,from:myName,to:f,bet:bet,lg:lang}).catch(function(){st.textContent="לא הצלחתי לשלוח הזמנה."});
+ st.textContent="נשלחה הזמנה ל"+f+". ממתין לאישור...";
+}
+function onInv(m){var d=m.data||{};if(m.isMe||d.to!==myName||typeof d.gid!=="string"||!/^g[a-z0-9]{3,12}$/.test(d.gid))return;var bt=Math.max(0,Math.min(1e6,parseInt(d.bet)||0)),sh=tro+50<bt;if((d.lg||"he")!==lang){if(room)room.emit("dec",{gid:d.gid,from:myName,to:nm(d.from)}).catch(function(){});return}inv0={gid:d.gid,from:nm(d.from)||tx("שחקן","Player"),bet:bt};$("invt").textContent=tx(inv0.from+" מזמין אותך למשחק ארץ עיר. הימור: "+bt+" 🏆"+(sh?" (אין לך מספיק גביעים)":""),inv0.from+" invites you to play Categories. Bet: "+bt+" 🏆"+(sh?" (not enough trophies)":""));$("invy").disabled=sh;$("invm").classList.remove("hide")}
+function invYes(){var d=inv0;$("invm").classList.add("hide");if(!d||!room)return;room.emit("acc",{gid:d.gid,from:myName,to:d.from}).catch(function(){});begin(d.gid,d.from,false,d.bet)}
+function invNo(){$("invm").classList.add("hide");if(inv0&&room)room.emit("dec",{gid:inv0.gid,from:myName,to:inv0.from}).catch(function(){});inv0=null}
+var vOK={},spinT=null;
+var lang="he",bets=[5,5,5,5],bb=[],curBet=0,tro=50;
+try{var tv=parseInt(localStorage.getItem("ei_tro"));if(tv>=-50)tro=tv;if(localStorage.getItem("ei_lang")==="en")lang="en"}catch(e){}
+var HEc=CATS,HEl=LETTERS,HEb=BANK,ENc=["Country","City","Animal","Plant","Object","Name","Job"],ENl="ABCDEFGHIJKLMNOPRSTUVW".split("");
+var ENb={Country:"Argentina,Australia,Austria,Albania,Algeria,Afghanistan,Brazil,Belgium,Bulgaria,Bolivia,Bangladesh,Canada,China,Chile,Colombia,Cuba,Croatia,Cyprus,Denmark,Dominica,Ecuador,Egypt,England,Estonia,Ethiopia,Finland,France,Fiji,Germany,Greece,Ghana,Guatemala,Hungary,Holland,Honduras,Haiti,Iceland,India,Indonesia,Iran,Iraq,Ireland,Israel,Italy,Jamaica,Japan,Jordan,Kenya,Kuwait,Korea,Kazakhstan,Laos,Latvia,Lebanon,Libya,Lithuania,Luxembourg,Mexico,Morocco,Malaysia,Mongolia,Mali,Malta,Nepal,Norway,Nigeria,Netherlands,Nicaragua,Niger,Oman,Pakistan,Peru,Poland,Portugal,Panama,Paraguay,Romania,Russia,Rwanda,Spain,Sweden,Switzerland,Syria,Sudan,Somalia,Senegal,Thailand,Turkey,Tunisia,Tanzania,Uganda,Ukraine,Uruguay,Uzbekistan,Vietnam,Venezuela,Wales",
+City:"Amsterdam,Athens,Atlanta,Austin,Baghdad,Barcelona,Beijing,Berlin,Boston,Brussels,Budapest,Cairo,Chicago,Copenhagen,Casablanca,Dallas,Delhi,Dubai,Dublin,Denver,Edinburgh,Eilat,Frankfurt,Florence,Geneva,Glasgow,Haifa,Hamburg,Helsinki,Houston,Istanbul,Jerusalem,Johannesburg,Jakarta,Kyiv,Kyoto,Karachi,Lisbon,London,Los Angeles,Lima,Madrid,Moscow,Munich,Miami,Milan,Mumbai,Naples,Nairobi,New York,Nice,Oslo,Osaka,Oxford,Paris,Prague,Perth,Philadelphia,Rome,Riga,Rotterdam,Seattle,Seoul,Sydney,Stockholm,Singapore,Tokyo,Tehran,Toronto,Tel Aviv,Utrecht,Vienna,Venice,Vancouver,Warsaw,Washington,Wellington",
+Animal:"Alligator,Ant,Antelope,Ape,Bear,Bee,Buffalo,Butterfly,Bat,Camel,Cat,Cow,Cheetah,Crocodile,Crab,Deer,Dog,Dolphin,Donkey,Duck,Dove,Eagle,Elephant,Eel,Elk,Fox,Frog,Fish,Flamingo,Falcon,Giraffe,Goat,Gorilla,Goose,Horse,Hippo,Hawk,Hamster,Hedgehog,Iguana,Impala,Insect,Jaguar,Jellyfish,Kangaroo,Koala,Kitten,Lion,Leopard,Lizard,Llama,Lobster,Monkey,Mouse,Mule,Moose,Newt,Nightingale,Octopus,Owl,Otter,Ostrich,Ox,Panda,Penguin,Pig,Parrot,Rabbit,Rat,Rhino,Raccoon,Raven,Shark,Sheep,Snake,Squirrel,Seal,Spider,Tiger,Turtle,Turkey,Toad,Tuna,Urchin,Vulture,Viper,Whale,Wolf,Walrus,Worm",
+Plant:"Apple,Apricot,Avocado,Asparagus,Almond,Banana,Beet,Broccoli,Blueberry,Basil,Cabbage,Carrot,Cherry,Cactus,Corn,Cucumber,Coconut,Celery,Date,Daisy,Dill,Eggplant,Elm,Fig,Fern,Garlic,Grape,Ginger,Grapefruit,Hazelnut,Honeysuckle,Iris,Ivy,Jasmine,Juniper,Kiwi,Kale,Lemon,Lettuce,Lily,Lime,Lavender,Mango,Melon,Mint,Maple,Mushroom,Nectarine,Nutmeg,Oak,Onion,Orange,Olive,Orchid,Peach,Pear,Pepper,Potato,Pumpkin,Palm,Pine,Radish,Rose,Rice,Rosemary,Spinach,Strawberry,Sunflower,Sage,Tomato,Tulip,Thyme,Turnip,Vine,Violet,Walnut,Watermelon,Willow,Wheat",
+Object:"Apron,Axe,Anchor,Bag,Ball,Bed,Bottle,Book,Bucket,Brush,Chair,Clock,Cup,Candle,Camera,Computer,Door,Desk,Drum,Doll,Envelope,Engine,Eraser,Fork,Fan,Flag,Frame,Glass,Guitar,Globe,Gloves,Hammer,Hat,Helmet,Hanger,Iron,Ink,Jar,Jacket,Jug,Key,Kettle,Kite,Lamp,Ladder,Laptop,Lock,Mirror,Mug,Magnet,Needle,Notebook,Net,Oven,Pen,Pillow,Plate,Phone,Piano,Radio,Ring,Rope,Ruler,Spoon,Scissors,Shoe,Sofa,Table,Towel,Telephone,Toaster,Umbrella,Vase,Violin,Wallet,Watch,Window,Wheel",
+Name:"Adam,Alice,Anna,Ben,Bella,Brian,Chris,Claire,Charlie,David,Diana,Daniel,Emma,Eric,Ethan,Eve,Fiona,Frank,George,Grace,Gary,Hannah,Henry,Helen,Isaac,Ivy,Irene,Jack,Jane,John,Julia,Kate,Kevin,Karen,Laura,Liam,Lucy,Mary,Michael,Mia,Noah,Nina,Nick,Olivia,Oscar,Owen,Paul,Peter,Penny,Rachel,Robert,Ruth,Sarah,Sam,Steve,Sophie,Thomas,Tina,Tom,Ursula,Uri,Victor,Vera,Vincent,William,Wendy,Walter",
+Job:"Actor,Architect,Artist,Accountant,Baker,Barber,Builder,Banker,Butcher,Chef,Cashier,Carpenter,Clerk,Dentist,Doctor,Driver,Designer,Detective,Engineer,Electrician,Editor,Farmer,Firefighter,Fisherman,Florist,Gardener,Guard,Guide,Hairdresser,Historian,Inspector,Interpreter,Janitor,Journalist,Judge,Jeweler,Lawyer,Librarian,Lifeguard,Mechanic,Musician,Manager,Miner,Nurse,Nanny,Officer,Optician,Painter,Pilot,Plumber,Policeman,Professor,Pharmacist,Photographer,Reporter,Receptionist,Singer,Soldier,Surgeon,Secretary,Scientist,Teacher,Tailor,Translator,Trainer,Vet,Waiter,Writer,Welder"};
+var BEN=[["Danny","Beginner"],["Emma","Medium"],["Ethan","Hard"],["Robot-X","Master"]];
+var EN_PROMPT="You are the judge in a Categories game (Scattergories). For each item in the list (a pair of category and word) decide whether the word is a real, reasonable answer in that category. Be generous: accept rare or unfamiliar words, first names (including foreign ones), small towns, plurals and alternative spellings. Reject only made-up words or words that do not belong to the category. Categories: Country, City (or town), Animal, Plant (plant, fruit, vegetable, tree or flower), Object (an inanimate thing), Name (a first name), Job. Return JSON only: an array of true/false values in the same order and length. Items: ";
+var RULES={he:["אפשר לשחק נגד בוטים (לכל בוט רמת קושי משלו) או אונליין נגד חבר.","בתחילת כל סיבוב רולטה מגרילה אות.","ממלאים בכל קטגוריה מילה שמתחילה באות שהוגרלה: ארץ, עיר, חי, צומח, דומם, שם ומקצוע.","תשובות היריבים מוסתרות, ואתה לא יודע כמה הם כבר כתבו.","מי שמסיים ראשון לוחץ על הכפתור \"סיימתי!\". אחרי הלחיצה אי אפשר לשנות תשובות.","משווים תשובות: מילה ייחודית מקבלת 10 נקודות, מילה זהה ליריב מקבלת 5, ותשובה חסרה או שלא מתאימה מקבלת 0 (באדום). הניקוד אוטומטי ואי אפשר לשנות אותו.","לפני המשחק אפשר להמר על גביעים: מנצחים לוקחים את ההימור של היריב, ומפסידים מאבדים את ההימור שלהם.","שימו לב! מי שיורד למינוס 50 גביעים לא יכול יותר לשחק על גביעים.","בתחרויות אין כפתור סיימתי: לכל תחרות יש זמן קבוע (120, 80, 50 או 30 שניות), והסיבוב נגמר כשהזמן נגמר. השתתפות עולה 5, 10, 15 או 20 גביעים (לפי הזמן): מקום ראשון מקבל פי 3, שני פי 2, ושלישי מקבל את ההשתתפות בחזרה. כל שהזמן קצר יותר, הבוטים טובים ומהירים יותר.","מי שצבר הכי הרבה נקודות מנצח."],en:["You can play against bots (each with its own difficulty) or online against a friend.","At the start of every round a roulette picks a letter.","Fill in a word that starts with that letter for each category: Country, City, Animal, Plant, Object, Name and Job.","Your opponents' answers are hidden, so you don't know how much they have written.","Whoever finishes first presses the I'm done! button. After that, answers can't be changed.","Answers are compared: a unique word gets 10 points, a word that matches an opponent's gets 5, and a missing or wrong answer gets 0 (in red). Scoring is automatic and can't be edited.","Before a game you can bet trophies: the winner takes the opponent's bet, and the loser loses their own.","Heads up! Anyone who drops to -50 trophies can't play for trophies any more.","In tournaments there is no I'm done button: each tournament has a fixed time (120, 80, 50 or 30 seconds) and the round ends when time runs out. Entry costs 5, 10, 15 or 20 trophies (depending on the time): 1st place gets 3x, 2nd gets 2x, and 3rd gets the entry back. The shorter the round, the better and faster the bots.","Whoever has the most points wins."]};
+var EN={"מוצג בבכורה":"NOW SHOWING","ארץ עיר":"Categories","המשחק הכי גדול של העונה":"The biggest game of the season","להתחיל":"Start","בחירת שם":"Choose a name","איך יקראו לך במשחק?":"What should we call you?","המשך":"Continue","📜 איך משחקים?":"📜 How to play","יאללה, מתחילים":"Let's go","איך תרצה לשחק?":"How do you want to play?","אונליין":"Online","בוט":"Bot","🌍 משחק אונליין":"🌍 Online game","השם שלך:":"Your name:","מתחבר...":"Connecting...","כמה גביעים להמר?":"How many trophies to bet?","(שני השחקנים צריכים להסכים)":"(both players must agree)","עם מי תשחק?":"Who do you want to play with?","צירוף":"Invite","בחירת בוט":"Choose a bot","נגד מי תשחק? (אפשר לבחור עד שלושה)":"Who do you want to play against? (up to three)","כמה גביעים לשים?":"Trophies to bet?","התחל משחק":"Start game","סיבוב":"Round","- האות היא":"- the letter is","זמן:":"Time:","שניות":"seconds","סיימתי!":"I'm done!","משווים תשובות":"Comparing answers","סיבוב הבא":"Next round","חזרה לתפריט":"Back to menu","⚙️ הגדרות":"⚙️ Settings","✏️ החלפת שם":"✏️ Change name","מסך פתיחה":"Opening screen","איך משחקים":"How to play","סגור":"Close","אישור":"Accept","דחייה":"Decline","כותב...":"Writing...","ניקוד":"Score","סיכום":"Summary","אונליין לא זמין בדף הזה כרגע. הוא עובד רק לשחקנים שהוזמנו לדף כתורמים ופתחו אותו עכשיו.":"Online isn't available on this page right now. It only works for players invited to the page as contributors who have it open at the moment.","מחוברים עכשיו (לחצו על שם כדי לבחור):":"Online now (tap a name to choose):","אין עכשיו שחקנים אחרים מחוברים. בקשו מחבר לפתוח את הדף ולהיכנס לאונליין.":"No other players are online. Ask a friend to open the page and go online.","אונליין לא זמין כרגע.":"Online isn't available right now.","כתבו את שם החבר.":"Type your friend's name.","לא מצאתי שחקן מחובר בשם הזה.":"I couldn't find a connected player with that name.","לא הצלחתי לשלוח הזמנה.":"Couldn't send the invitation.","לא הצלחתי להתחבר למשחק.":"Couldn't connect to the game.","המשחק מתחיל...":"The game is starting..."};
+var RX=[[/^סיים ראשון\. אפס באדום.*$/,"finished first. A red zero means the answer doesn't fit the category or the letter."],[/^מנצח הסיבוב: (.*) \((\d+) נקודות\)$/,"Round winner: $1 ($2 points)"],[/^תיקו בסיבוב: (.*) \((\d+) נקודות\)$/,"Round tie: $1 ($2 points)"],[/^(.*): (\d+) בסיבוב, (\d+) בסך הכול$/,"$1: $2 this round, $3 total"],[/^נשלחה הזמנה ל(.+)\. ממתין לאישור\.\.\.$/,"Invitation sent to $1. Waiting for approval..."],[/^(.+) דחה את ההזמנה\.$/,"$1 declined the invitation."]];
+function tx(h,e){return lang==="en"?e:h}
+function bn(i){return lang==="en"?BEN[i][0]:BOTS[i].n}
+function blv(i){return lang==="en"?BEN[i][1]:BOTS[i].lv}
+function nrm(s){return String(s||"").toLowerCase().trim()}
+function trTxt(s){var t=s.trim();if(!t)return s;var e=EN[t];if(e===undefined){for(var i=0;i<RX.length;i++){if(RX[i][0].test(t)){e=t.replace(RX[i][0],RX[i][1]);break}}}return e===undefined?s:s.replace(t,function(){return e})}
+function trNode(n){if(n.__t!==undefined&&n.nodeValue===n.__t)return;n.__o=n.nodeValue;n.__t=undefined;if(lang==="en"){var r=trTxt(n.__o);if(r!==n.__o){n.__t=r;n.nodeValue=r}}}
+function walkT(root,fn){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode&&n.parentNode.nodeName;return p==="SCRIPT"||p==="STYLE"?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),n,a=[];while(n=w.nextNode())a.push(n);a.forEach(fn)}
+function restoreNode(n){if(n.__t!==undefined&&n.nodeValue===n.__t)n.nodeValue=n.__o;n.__t=undefined}
+function applyLang(){
+ CATS=lang==="en"?ENc:HEc;LETTERS=lang==="en"?ENl:HEl;BANK=lang==="en"?ENb:HEb;
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl";
+ walkT(document.body,restoreNode);
+ document.querySelector("#s-intro ol").innerHTML=RULES[lang].map(function(s){return"<li>"+s+"</li>"}).join("");
+ if(lang==="en")walkT(document.body,trNode);
+ $("nm").placeholder=tx("השם שלך","Your name");$("oname").placeholder=tx("שם החבר","Friend's name");document.title=tx("ארץ עיר","Categories");
+ $("strip").innerHTML="";$("tstrip").innerHTML="";drawNb();drawTro();
+}
+function setLang(l){lang=l;try{localStorage.setItem("ei_lang",l)}catch(e){}applyLang();$("gearm").classList.add("hide");leaveOnline();stop();show(myName?"s-mode":"s-name")}
+new MutationObserver(function(ms){if(lang!=="en")return;ms.forEach(function(m){if(m.type==="characterData")trNode(m.target);else m.addedNodes.forEach(function(n){if(n.nodeType===3)trNode(n);else if(n.nodeType===1&&n.nodeName!=="SCRIPT")walkT(n,trNode)})})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+function drawTro(){$("tn").textContent=tro}
+function addTro(d){tro=Math.max(-50,tro+d);try{localStorage.setItem("ei_tro",tro)}catch(e){}drawTro()}
+function settle(bets){
+ var rt=roundTotals(),w=0,l=0,s=$("trores");
+ for(var i=1;i<names.length;i++){var bt=bets[i]||0;if(rt[0]>rt[i])w+=bt;else if(rt[0]<rt[i])l+=bt}
+ if(!bets.some(function(x){return x>0})){s.textContent="";return}
+ var t=[];
+ if(w>0)t.push(tx("🏆 ניצחת! קיבלת "+2*w+" גביעים ("+w+" שלך + "+w+" של היריב)","🏆 You won! You get "+2*w+" trophies ("+w+" yours + "+w+" from your opponent)"));
+ if(l>0)t.push(tx("🏆 הפסדת "+l+" גביעים","🏆 You lost "+l+" trophies"));
+ if(!t.length)t.push(tx("🏆 תיקו, אין שינוי בגביעים","🏆 Tie, no change in trophies"));
+ s.textContent=t.join(" · ");
+ if(w!==l)addTro(w-l);
+}
+EN["אימון"]="Training";EN["❗ מי שיורד למינוס 50 גביעים לא יכול יותר לשחק על גביעים!"]="❗ Anyone who drops to -50 trophies can't play for trophies any more!";
+var ts=0,tlet="",tans=[];
+function goTrain(){ts=0;tlet="";tans=[];$("tletter").textContent="?";show("s-train");trRender()}
+function trMenu(){show("s-mode")}
+function trSpin(){var b=$("tsp");if(b)b.disabled=true;var prev=tlet,L;tlet="";do{L=LETTERS[Math.floor(Math.random()*LETTERS.length)]}while(L===prev);$("tletter").textContent="?";spin(L,function(){tlet=L;tans=[];trRender()},1)}
+function trStep(d){ts=Math.max(0,Math.min(4,ts+d));trRender()}
+function trNew(){ts=0;tlet="";tans=[];$("tletter").textContent="?";trRender();trSpin()}
+function trHint(k){var m=BANK[CATS[k]].split(",").filter(function(w){return w.charAt(0)===tlet}),e=$("th"+k);if(e)e.textContent=m.length?m[Math.floor(Math.random()*m.length)]:tx("אין רמז לאות הזו","No hint for this letter")}
+async function trCheck(){
+ var w=CATS.map(function(c,k){return nm2(tans[k]||"")}),r=$("tres");if(r)r.textContent="...";
+ await vcheck(w,tlet);
+ var ok=0;CATS.forEach(function(c,k){var a=w[k],e=$("tc"+k);if(!e)return;if(!a){e.textContent="";return}var g=a.charAt(0).toUpperCase()===tlet&&okWord(c,a);e.textContent=g?"✓":"✗";e.style.color=g?"#2e9e5b":"#d93025";if(g)ok++});
+ r=$("tres");if(r)r.textContent=tx(ok+" מתוך "+CATS.length+" נכונות",ok+" of "+CATS.length+" correct");
+}
+function trRender(){
+ $("thead").textContent=tx("🎓 אימון","🎓 Training");
+ if(tlet)$("tletter").textContent=tlet;
+ var T=[tx("מגרילים אות","Spin for a letter"),tx("חושבים על מילים","Think of words"),tx("כותבים","Write your words"),tx("איך משחקים מהר","How to play fast"),tx("סיכום","Wrap-up")];
+ var h='<p class="mut">'+tx("בלי שעון ובלי גביעים. עוברים שלב אחרי שלב.","No timer and no trophies. Go step by step.")+'</p><h3>'+tx("שלב ","Step ")+(ts+1)+tx(" מתוך 5: "," of 5: ")+T[ts]+'</h3>';
+ if(ts===0){h+='<p>'+tx("לחצו על הכפתור והרולטה תבחר אות. כך מתחיל כל סיבוב במשחק האמיתי.","Press the button and the roulette picks a letter. This is how every real round starts.")+'</p><button id="tsp" onclick="trSpin()">🎰 '+tx(tlet?"הגריל שוב":"הגריל אות",tlet?"Spin again":"Spin")+'</button>'}
+ else if(ts===1){h+='<p>'+tx("לכל קטגוריה חושבים על מילה שמתחילה באות ","For each category think of a word that starts with the letter ")+'<b>'+tlet+'</b>'+tx(". תקועים? לחצו על 💡 לרמז.",". Stuck? Tap 💡 for a hint.")+'</p>';CATS.forEach(function(c,k){h+='<div class="row"><label>'+c+'</label><button class="sec" onclick="trHint('+k+')">💡</button><span class="mut" id="th'+k+'"></span></div>'})}
+ else if(ts===2){h+='<p>'+tx("כותבים מילה לכל קטגוריה ולוחצים על בדיקה.","Write a word for each category, then press Check.")+'</p>';CATS.forEach(function(c,k){h+='<div class="row"><label>'+c+'</label><input id="ta'+k+'" value="'+esc(tans[k]||"")+'" oninput="tans['+k+']=this.value" autocomplete="off"><b id="tc'+k+'"></b></div>'});h+='<button onclick="trCheck()">✅ '+tx("בדיקה","Check")+'</button> <span class="mut" id="tres"></span>'}
+ else if(ts===3){var tp=lang==="en"?["Start with the categories that are easiest for you and leave the hard ones for last.","Think of short, simple words. You don't need an impressive one.","Keep one ready word per category for every letter (for example a country, a city and a name), so you never start from zero.","Write the first word that comes to mind. A correct common word is always better than an empty box.","If you get stuck, move on to the next category and come back later. Whoever finishes first stops everyone!"]:["מתחילים מהקטגוריות הכי קלות לכם ומשאירים לסוף את הקשות.","חושבים על מילים קצרות ופשוטות. אין צורך במילה מרשימה.","מכינים מראש מילה אחת בכל קטגוריה לכל אות (למשל ארץ, עיר ושם), כך לא מתחילים מאפס.","כותבים את המילה הראשונה שעולה בראש. מילה נכונה נפוצה תמיד טובה מתיבה ריקה.","אם נתקעתם, עוברים לקטגוריה הבאה וחוזרים אחר כך. מי שמסיים ראשון עוצר את הכולם!"];h+='<ol>'+tp.map(function(s){return'<li>'+s+'</li>'}).join("")+'</ol>'}
+ else{h+='<p>'+tx("כל הכבוד! עברתם את כל השלבים עבור האות ","Well done! You finished every step for the letter ")+'<b>'+tlet+'</b>'+tx(". רוצים לנסות אות נוספת?",". Want to try another letter?")+'</p>'}
+ h+='<div class="row" style="margin-top:14px">'+(ts>0?'<button class="sec" onclick="trStep(-1)">'+tx("חזרה","Back")+'</button>':'')+(ts<4?'<button onclick="trStep(1)"'+((ts===0&&!tlet)?' disabled':'')+'>'+tx("הבא","Next")+'</button>':'<button onclick="trNew()">🎰 '+tx("אות חדשה","New letter")+'</button><button class="sec" onclick="trMenu()">'+tx("חזרה לתפריט","Back to menu")+'</button>')+'</div>';
+ $("tstep").innerHTML=h;
+}
+EN["תחרויות"]="Tournaments";EN["🎮 בחירת סוג משחק"]="🎮 Game type";
+var TB=[["🐌","חילזון","Snail",.65],["🐢","צב","Turtle",.55],["🐻","דובי","Teddy",.45],["🐸","צפרדע","Froggy",.4],["🦊","שועל","Fox",.3],["🐬","דולפין","Dolphin",.25],["🦉","ינשוף","Owl",.18],["🐯","נמר","Tiger",.14],["🦅","נשר","Eagle",.1],["🤖","רובוט","Robo",.06],["🚀","טיל","Rocket",.04],["🧠","מוח","Brain",.02]],TD=[120,80,50,30],TF=[5,10,15,20],TC=["#2e9e5b","#2b7de0","#e0662b","#d93025"],ttm=null,T=null;
+function goTour(){
+ mode="";show("s-tour");
+ $("tourh").textContent=tx("🏆 תחרויות","🏆 Tournaments");
+ $("tourp").textContent=tx("בחרו תחרות. בכל תחרות 5 סיבובים עם זמן קבוע שאי אפשר לשנות, ואין כפתור סיימתי: הסיבוב נגמר כשהזמן נגמר.","Pick a tournament. Each has 5 rounds with a fixed time that can't be changed, and there's no I'm done button: the round ends when time runs out.");
+ $("tlist").innerHTML=TD.map(function(s,i){var f=TF[i],no=tro+50<f;return'<button class="mode" style="width:100%;margin:6px 0;background:'+TC[i]+'"'+(no?' disabled':'')+' onclick="tourStart('+s+')">⏱️ '+s+' '+tx("שניות","seconds")+' · 🏆 '+f+'</button>'}).join("")+'<p class="mut">'+tx("הכניסה עולה גביעים: מקום ראשון מקבל פי 3, שני פי 2, ושלישי מקבל את הכניסה בחזרה. כל שהסיבוב קצר יותר, הבוטים טובים ומהירים יותר.","Entry costs trophies: 1st place gets 3x, 2nd gets 2x, and 3rd gets the entry back. The shorter the round, the better and faster the bots.")+'</p>';
+}
+function tourStart(dur){var fee=TF[TD.indexOf(dur)];if(tro+50<fee)return;addTro(-fee);
+ var pool=TB.slice().sort(function(){return Math.random()-.5}).slice(0,7);
+ T={dur:dur,fee:fee,round:0,rounds:5,P:[{e:"🙂",n:myName||tx("אני","Me"),me:1,tot:0,rt:0,miss:0}].concat(pool.map(function(b){return{e:b[0],n:tx(b[1],b[2]),tot:0,rt:0,miss:Math.min(.9,Math.max(.02,b[3]*(.25+.75*dur/120)))}}))};
+ mode="tour";tourNext();
+}
+function tourNext(){
+ if(!T||T.round>=T.rounds)return;
+ T.round++;
+ var L;do{L=LETTERS[Math.floor(Math.random()*LETTERS.length)]}while(L===lastL);lastL=L;T.L=L;
+ T.ans=T.P.map(function(p,i){return i?CATS.map(function(c){if(Math.random()<p.miss)return"";var m=BANK[c].split(",").filter(function(w){return w.charAt(0)===L});return m.length?m[Math.floor(Math.random()*m.length)]:""}):[]});
+ $("letter").textContent="?";$("rnd").textContent=T.round+"/"+T.rounds;$("myname").textContent=myName;
+ var h="";CATS.forEach(function(c,k){h+='<div class="row"><label>'+c+'</label><input id="a'+k+'" autocomplete="off"></div>'});$("mine").innerHTML=h;
+ $("bots").innerHTML=T.P.slice(1).map(function(p){return'<div class="card"><b>'+p.e+' '+esc(p.n)+'</b><div class="mut">'+tx("כותב...","Writing...")+'</div></div>'}).join("");
+ mode="tour";over=true;clearInterval(tm);clearInterval(ttm);$("clock").style.color="";$("clock").textContent=T.dur;
+ show("s-game");window.scrollTo(0,0);
+ spin(L,function(){var left=T.dur;$("clock").textContent=left;ttm=setInterval(function(){left--;$("clock").textContent=left;$("clock").style.color=left<=10?"#d93025":"";if(left<=0){clearInterval(ttm);tourEnd()}},1000)});
+}
+async function tourEnd(){
+ if(mode!=="tour")return;
+ document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});
+ var L=T.L,mine=CATS.map(function(c,k){return nm2($("a"+k).value)});
+ await vcheck(mine,L);
+ if(mode!=="tour")return;
+ T.ans[0]=mine;
+ var pts=T.P.map(function(){return CATS.map(function(){return 0})}),bad=CATS.map(function(){return false});
+ CATS.forEach(function(c,k){T.P.forEach(function(p,i){var a=T.ans[i][k];if(!a)return;if(!(a.charAt(0).toUpperCase()===L&&okWord(c,a))){if(i===0)bad[k]=true;return}pts[i][k]=T.P.some(function(q,j){return j!==i&&nrm(T.ans[j][k])===nrm(a)})?5:10})});
+ T.P.forEach(function(p,i){p.rt=pts[i].reduce(function(a,b){return a+b},0);p.tot+=p.rt});
+ $("clock").style.color="";
+ tourShow(pts[0],bad);
+}
+function tourShow(mp,bad){
+ var last=T.round>=T.rounds,S=T.P.map(function(p){return{p:p}}).sort(function(a,b){return b.p.tot-a.p.tot||b.p.rt-a.p.rt});
+ var h="<tr><th>#</th><th>"+tx("שחקן","Player")+"</th><th>"+tx("בסיבוב","Round")+"</th><th>"+tx("סה״כ","Total")+"</th></tr>";
+ S.forEach(function(s,r){h+='<tr'+(s.p.me?' style="font-weight:800;background:rgba(255,214,0,.35)"':'')+'><td>'+(r+1)+'</td><td>'+s.p.e+' '+esc(s.p.n)+'</td><td>'+s.p.rt+'</td><td>'+s.p.tot+'</td></tr>'});
+ $("trt").innerHTML=h;
+ var rank=0;S.forEach(function(s,r){if(s.p.me)rank=r+1});
+ $("trh").textContent=last?tx("🏁 סיום התחרות: מקום "+rank+" מתוך "+T.P.length,"🏁 Tournament over: place "+rank+" of "+T.P.length):tx("סיבוב "+T.round+" מתוך "+T.rounds+" - מקום "+rank,"Round "+T.round+" of "+T.rounds+" - place "+rank);
+ var m="";CATS.forEach(function(c,k){var a=T.ans[0][k];m+='<span style="margin-inline-end:12px;white-space:nowrap">'+c+': '+(a?'<span style="'+(bad[k]?'color:#d93025;font-weight:700':'')+'">'+esc(a)+'</span>':'-')+' ('+mp[k]+')</span> '});
+ if(last){var pay=rank===1?3:rank===2?2:rank===3?1:0,g=pay*T.fee;if(g>0)addTro(g);m+='<div class="win" style="font-size:1.1rem;margin-top:10px'+(pay?'':';color:#d93025')+'">'+(pay?tx("🏆 קיבלת "+g+" גביעים","🏆 You get "+g+" trophies"):tx("🏆 הפסדת את הכניסה ("+T.fee+" גביעים)","🏆 You lost your entry ("+T.fee+" trophies)"))+'</div>'}$("tmine").innerHTML=m;
+ $("trnext").textContent=last?tx("תחרות חדשה","New tournament"):tx("הסיבוב הבא","Next round");
+ $("trnext").onclick=last?goTour:tourNext;
+ $("trmenu").textContent=tx("חזרה לתפריט","Back to menu");
+ show("s-tres");window.scrollTo(0,0);
+}
+applyLang();
+function okWord(c,a){return BANK[c].toLowerCase().split(",").indexOf(a.toLowerCase())>-1||vOK[c+"|"+a]===true}
+async function vcheck(row,L){
+ var todo=[];CATS.forEach(function(c,k){var a=row[k];if(a&&a.charAt(0).toUpperCase()===L&&!okWord(c,a)&&vOK[c+"|"+a]===undefined)todo.push({c:c,a:a})});
+ if(!todo.length)return;
+ var okAll=function(){todo.forEach(function(t){vOK[t.c+"|"+t.a]=true})};
+ var smp=null;try{smp=window.claude&&await claude.use("sample")}catch(e){smp=null}
+ if(!smp){okAll();return}
+ var box=$("mine");if(box)box.style.opacity=.5;
+ try{
+  var r=await smp.json(lang==="en"?EN_PROMPT+JSON.stringify(todo.map(function(t){return[t.c,t.a]})):"אתה שופט במשחק ארץ עיר בעברית. לכל פריט ברשימה (זוג של קטגוריה ומילה) קבע אם המילה היא תשובה אמיתית וסבירה בקטגוריה. קבל גם מילים ושמות נדירים או לא מוכרים, שמות פרטיים (גם לועזיים), ערים ויישובים קטנים, צורות רבים וכתיב חלופי. דחה רק מילים בדויות או מילים שלא שייכות לקטגוריה. הקטגוריות: ארץ=מדינה, עיר=עיר או יישוב, חי=בעל חיים, צומח=צמח או פרי או ירק או עץ או פרח, דומם=חפץ או דבר דומם, שם=שם פרטי, מקצוע=מקצוע. החזר JSON בלבד: מערך של true/false באותו אורך ובאותו סדר. הפריטים: "+JSON.stringify(todo.map(function(t){return[t.c,t.a]})));
+  if(Array.isArray(r))todo.forEach(function(t,i){vOK[t.c+"|"+t.a]=r[i]!==false});else okAll();
+ }catch(e){okAll()}
+ if(box)box.style.opacity=1;
+}
+function spin(L,cb,t){
+ var P=t?"t":"",strip=$(P+"strip"),n=LETTERS.length,W=$(P+"wheel").clientWidth||360;
+ if(!strip.firstChild){var h="";for(var r=0;r<10;r++)LETTERS.forEach(function(x){h+="<i>"+x+"</i>"});strip.innerHTML=h}
+ strip.style.transition="none";strip.style.transform="translateX(0px)";
+ void strip.offsetWidth;
+ var x=-((7*n+LETTERS.indexOf(L))*64+32-W/2);
+ strip.style.transition="transform 3.6s cubic-bezier(.12,.6,.1,1)";
+ strip.style.transform="translateX("+x+"px)";
+ clearTimeout(spinT);
+ spinT=setTimeout(function(){if($(t?"s-train":"s-game").classList.contains("hide"))return;$(P+"letter").textContent=L;cb()},3700);
+}
+function letterFor(r){var h=0,s=curGid+r;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return LETTERS[h%LETTERS.length]}
+async function begin(gid,opp,host,bet){curBet=bet||0;
+ leaveOnline();curGid=gid;
+ try{gr=await room.join(gid)}catch(e){$("ost").textContent="לא הצלחתי להתחבר למשחק.";return}
+ mode="on";names=[myName,opp];total=[0,0];round=0;pend=false;hostGo=false;
+ gr.on("nx",onNx);gr.on("fin",onFin);gr.on("ans",onAns);
+ $("ost").textContent="המשחק מתחיל...";
+ if(host)gr.onPeers(function(c){if(hostGo||c.peers.length<2)return;hostGo=true;var t=setInterval(function(){if(round>=1||!gr){clearInterval(t);return}gr.emit("nx",{rnd:1}).catch(function(){})},2000);gr.emit("nx",{rnd:1}).catch(function(){})});
+}
+function onNx(m){var d=m.data||{};if(d.rnd!==round+1)return;onRound(letterFor(d.rnd))}
+function onNext(){if(gr)gr.emit("nx",{rnd:round+1}).catch(function(){})}
+function onRound(L){
+ if(pend){var rs=roundTotals();total=total.map(function(t,i){return t+rs[i]});pend=false}
+ round++;lastL=L;myAns=null;oppAns=null;shown=false;first="";
+ $("letter").textContent="?";$("rnd").textContent=round;$("myname").textContent=myName;
+ var h="";CATS.forEach(function(c,k){h+='<div class="row"><label>'+c+'</label><input id="a'+k+'" autocomplete="off"></div>'});
+ $("mine").innerHTML=h;
+ $("bots").innerHTML='<div class="card"><b>🌍 '+esc(names[1])+'</b><div class="mut">כותב...</div></div>';
+ sec=0;$("clock").textContent=0;over=true;clearInterval(tm);show("s-game");window.scrollTo(0,0);spin(L,function(){over=false;sec=0;tm=setInterval(tick,1000)});
+}
+async function lockSend(){if(over||!gr)return;stop();var mine=CATS.map(function(c,k){return nm2($("a"+k).value)});document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});await vcheck(mine,$("letter").textContent);myAns=mine;var v=CATS.map(function(c,k){return !!mine[k]&&okWord(c,mine[k])});if(gr)gr.emit("ans",{rnd:round,a:mine,v:v}).catch(function(){});tryShow()}
+function onFinish(){if(over||!gr)return;first=myName;gr.emit("fin",{rnd:round,n:myName}).catch(function(){});lockSend()}
+function onFin(m){var d=m.data||{};if(m.isMe||d.rnd!==round||over)return;first=nm(d.n)||names[1];lockSend()}
+function onAns(m){var d=m.data||{};if(m.isMe||d.rnd!==round||!Array.isArray(d.a))return;oppAns=CATS.map(function(c,k){return nm2(d.a[k])});if(Array.isArray(d.v))CATS.forEach(function(c,k){if(d.v[k]===true&&oppAns[k])vOK[c+"|"+oppAns[k]]=true});if(!first)first=names[1];if(!over)lockSend();else tryShow()}
+function tryShow(){
+ if(shown||!myAns||!oppAns)return;shown=true;
+ answers=[myAns,oppAns];var L=$("letter").textContent;
+ scores=names.map(function(){return CATS.map(function(){return 0})});
+ wrong=names.map(function(){return CATS.map(function(){return false})});
+ CATS.forEach(function(c,k){answers.forEach(function(row,i){var a=row[k];if(!a)return;if(!(a.charAt(0).toUpperCase()===L&&okWord(c,a))){wrong[i][k]=true;return}scores[i][k]=answers.some(function(r2,j){return j!==i&&nrm(r2[k])===nrm(a)})?5:10})});
+ $("who").textContent=first||names[1];pend=true;settle([0,curBet]);drawScore();show("s-score");window.scrollTo(0,0);
+}
+function onSc(m){var d=m.data||{};if(d.rnd!==round||!shown)return;var p=names.indexOf(d.n),k=d.k;if(p<0||!(k===(k|0)&&k>=0&&k<CATS.length)||[0,5,10].indexOf(d.v)<0)return;scores[p][k]=d.v;wrong[p][k]=false;drawScore()}
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "eretz-ir",
+  "version": "0.1.0",
+  "private": true,
+  "description": "משחק ארץ עיר בעברית (ואנגלית) - נגד בוטים, אימון, תחרויות ואונליין",
+  "scripts": {
+    "dev": "npx -y serve -l 5173 ."
+  }
+}

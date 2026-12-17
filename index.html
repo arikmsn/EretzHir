@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="css/style.css">
+<title>ארץ עיר</title>
+<meta name="claude:search" content="משחק ארץ עיר בעברית נגד בוטים או אונליין נגד חברים. יש הוראות, אות אקראית, קטגוריות וכפתור סיימתי. תשובות הבוטים נסתרות עד שמישהו מסיים, ואז משווים וסופרים ניקוד. דומה למשחק Scattergories.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<main>
+<h1>ארץ עיר</h1>
+
+<section id="s-open" class="open"><div class="beams"></div><div class="ticket"><h2>ארץ עיר</h2></div><div class="tag">המשחק הכי גדול של העונה</div><button class="enter" onclick="show(myName?'s-intro':'s-name')">להתחיל</button></section>
+
+<section id="s-intro" class="hide">
+ <div class="card">
+  <h2>📜 איך משחקים?</h2>
+  <ol>
+   <li>אפשר לשחק נגד בוטים (לכל בוט רמת קושי משלו) או אונליין נגד חבר.</li>
+   <li>בתחילת כל סיבוב מוגרלת אות.</li>
+   <li>ממלאים בכל קטגוריה מילה שמתחילה באות שהוגרלה: ארץ, עיר, חי, צומח, דומם, שם ומקצוע.</li>
+   <li>תשובות הבוטים מוסתרות, ואתה לא יודע כמה הם כבר כתבו.</li>
+   <li>מי שמסיים ראשון לוחץ על "סיימתי!", ואם בוט מסיים לפניך הסיבוב נעצר מיד.</li>
+   <li>אחר כך משווים תשובות: מילה ייחודית מקבלת 10 נקודות, מילה זהה לשחקן אחר מקבלת 5, ותשובה חסרה או שלא מתאימה לקטגוריה מקבלת 0, ואפס של תשובה שגויה מסומן באדום.</li>
+   <li>מי שצבר הכי הרבה נקודות מנצח.</li>
+  </ol>
+  <button class="big" onclick="show('s-mode')">יאללה, מתחילים</button>
+ </div>
+</section>
+
+<section id="s-name" class="hide"><div class="card"><h2>בחירת שם</h2><p class="mut">איך יקראו לך במשחק?</p><input id="nm" maxlength="16" placeholder="השם שלך"><div id="nmmsg" style="margin-top:8px;color:#d93025;font-weight:700"></div><div id="nmsug" class="row" style="flex-wrap:wrap"></div><button class="big" style="margin-top:12px" onclick="saveName()">המשך</button></div></section>
+
+<section id="s-mode" class="hide"><div class="card"><h2>איך תרצה לשחק?</h2><div class="modes"><button class="mode" onclick="goOnline()">🌍<br>אונליין</button><button class="mode sec" onclick="show('s-setup')">🤖<br>בוט</button><button class="mode" style="grid-column:1/-1;background:#8e44ad" onclick="goTrain()">🎓<br>אימון</button><button class="mode" style="grid-column:1/-1;background:#d98a00" onclick="goTour()">🏆<br>תחרויות</button></div></div></section>
+
+<section id="s-online" class="hide"><div class="card"><h2>🌍 משחק אונליין</h2><p>השם שלך: <b id="omy"></b></p><p class="mut" id="oconn">מתחבר...</p><div class="row" id="ochips" style="flex-wrap:wrap"></div><p><b>כמה גביעים להמר?</b> <span class="mut">(שני השחקנים צריכים להסכים)</span></p><input id="obet" type="number" min="0" value="0" style="max-width:120px" oninput="var m=Math.max(0,tro+50);if(parseInt(this.value)>m)this.value=m"><p><b>עם מי תשחק?</b></p><div class="row"><input id="oname" maxlength="16" placeholder="שם החבר"><button onclick="sendInv()">צירוף</button></div><p id="ost" class="mut"></p></div></section>
+
+<section id="s-train" class="hide"><div class="card"><h2 id="thead"></h2><div class="wheel" id="twheel" dir="ltr"><div class="arrow">▼</div><div class="strip" id="tstrip"></div><div class="mark"></div></div><div class="letter" id="tletter">?</div><div id="tstep"></div></div></section>
+
+<section id="s-tour" class="hide"><div class="card"><h2 id="tourh"></h2><p class="mut" id="tourp"></p><div id="tlist"></div></div></section>
+
+<section id="s-tres" class="hide"><div class="card"><h2 id="trh"></h2><div class="scroll"><table id="trt"></table></div><p id="tmine" class="mut" style="margin-top:10px"></p></div><div class="card"><div class="row"><button class="big" id="trnext"></button><button class="big sec" id="trmenu" onclick="trMenu()"></button></div></div></section>
+
+<section id="s-setup" class="hide">
+ <div class="card">
+  <h2>בחירת בוט</h2>
+  
+  <p><b>נגד מי תשחק? (אפשר לבחור עד שלושה)</b></p>
+  <div class="roster" id="nb"></div><p id="nobet" class="hide" style="color:#d93025;font-weight:700"></p>
+  <button class="big" onclick="startGame()">התחל משחק</button>
+ </div>
+</section>
+
+<section id="s-game" class="hide">
+ <div class="card"><div class="mut" style="text-align:center">סיבוב <span id="rnd"></span> - האות היא</div><div class="wheel" id="wheel" dir="ltr"><div class="arrow">▼</div><div class="strip" id="strip"></div><div class="mark"></div></div><div class="letter" id="letter"></div><div class="mut" style="text-align:center">זמן: <span id="clock">0</span> שניות</div></div>
+ <div class="bots" id="bots"></div>
+ <div class="card"><h2 id="myname"></h2><div id="mine"></div><button class="big" id="fbtn" onclick="mode=='on'?onFinish():finish(0)">סיימתי!</button></div>
+</section>
+
+<section id="s-score" class="hide">
+ <div class="card">
+  <h2>משווים תשובות</h2>
+  <p class="mut"><b id="who"></b> סיים ראשון. אפס באדום אומר שהתשובה לא מתאימה לקטגוריה או לאות.</p>
+  <div class="scroll"><table id="tbl"></table></div>
+ </div>
+ <div class="card"><div class="win" id="roundwin"></div><div class="win" id="trores" style="font-size:1.1rem"></div><div id="totals" style="text-align:center"></div>
+  <div class="row"><button class="big" onclick="mode=='on'?onNext():nextRound()">סיבוב הבא</button><button class="big sec" onclick="show('s-mode')">חזרה לתפריט</button></div>
+ </div>
+</section>
+</main>
+<button id="gear" class="gear hide" onclick="gearOpen()" aria-label="הגדרות">⚙️</button>
+<div id="tbadge" class="tbadge hide">🏆 <b id="tn">50</b></div>
+<div id="gearm" class="modal hide"><div class="card"><h2>⚙️ הגדרות</h2><p>השם שלך: <b id="sn"></b></p><button class="big" onclick="gearGo('s-name')">✏️ החלפת שם</button><div class="row" style="margin-top:10px"><button class="big sec" onclick="setLang('he')">עברית</button><button class="big sec" onclick="setLang('en')">English</button></div><p class="mut" style="font-size:.85rem;margin:10px 0 0">❗ מי שיורד למינוס 50 גביעים לא יכול יותר לשחק על גביעים!</p><div class="row" style="margin-top:10px"><button class="big sec" onclick="gearGo('s-open')">מסך פתיחה</button><button class="big sec" onclick="gearGo('s-intro')">איך משחקים</button></div><button class="big sec" style="margin-top:10px" onclick="gearGo('s-mode')">🎮 בחירת סוג משחק</button><button class="big" style="margin-top:10px;background:var(--mut)" onclick="$('gearm').classList.add('hide')">סגור</button></div></div>
+<div id="invm" class="modal hide"><div class="card"><h2 id="invt"></h2><div class="row"><button class="big" id="invy" onclick="invYes()">אישור</button><button class="big" style="background:var(--mut)" onclick="invNo()">דחייה</button></div></div></div>
+
+<script src="js/data.js"></script>
+<script src="js/game.js"></script>
+<script src="js/player.js"></script>
+<script src="js/lobby.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/trophies.js"></script>
+<script src="js/train.js"></script>
+<script src="js/tour.js"></script>
+<script src="js/validate.js"></script>
+<script src="js/wheel.js"></script>
+<script src="js/online.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
