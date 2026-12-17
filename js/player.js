@@ -19,7 +19,7 @@ var curScreen="s-open",PARENT={"s-name":"s-open","s-intro":"s-open","s-mode":"s-
 function goBack(){
  var to=PARENT[curScreen]||"s-mode";
  if(curScreen==="s-game"){
-  var stake=mode==="bot"?bb.slice(1).reduce(function(a,b){return a+(b||0)},0):mode==="on"?curBet:0;
+  var stake=mode==="bot"?bb.slice(1).reduce(function(a,b){return a+(b||0)},0):0;
   var msg=mode==="tour"?tx("לצאת מהתחרות? דמי הכניסה לא יוחזרו.","Leave the tournament? The entry fee is not refunded."):stake?tx("לצאת מהמשחק? הסיבוב ייחשב כהפסד של "+stake+" גביעים.","Leave the game? The round counts as a loss of "+stake+" trophies."):tx("לצאת מהמשחק?","Leave the game?");
   if(!confirm(msg))return;
   if(stake&&mode==="bot")addTro(-stake);
