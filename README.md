@@ -92,4 +92,4 @@ neon functions get game
 3. פורסים: `npx neon deploy --env .env.local`
 4. `npm run server` המקומי קורא את אותו מפתח מ-`.env.local`.
 
-בדיקות: `node server/judge.test.mjs` (בלי רשת), ו-`node --env-file=.env.local server/judge-eval.mjs` מריץ 12 מקרים בעברית מול מודלים ב-Gateway.
+בדיקות: `node server/judge.test.mjs` (בלי רשת). עם מפתח, `node --env-file=.env.local server/judge-eval-claude.mjs` מריץ 12 מקרים בעברית מול Claude (נבדק: 12/12 עם `claude-opus-5-5`, כ-3 שניות ל-6 מילים). `server/judge-eval.mjs` עושה את אותו הדבר מול מודלים ב-Gateway.
