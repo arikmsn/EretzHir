@@ -17,7 +17,7 @@
  <div class="card">
   <h2>📜 איך משחקים?</h2>
   <ol>
-   <li>אפשר לשחק נגד בוטים (לכל בוט רמת קושי משלו) או אונליין נגד חבר.</li>
+   <li>אפשר לשחק אונליין נגד חבר, או נגד סוכן AI ברולטת AI.</li>
    <li>בתחילת כל סיבוב מוגרלת אות.</li>
    <li>ממלאים בכל קטגוריה מילה שמתחילה באות שהוגרלה: ארץ, עיר, חי, צומח, דומם, שם ומקצוע.</li>
    <li>תשובות הבוטים מוסתרות, ואתה לא יודע כמה הם כבר כתבו.</li>
@@ -31,7 +31,7 @@
 
 <section id="s-name" class="hide"><div class="card"><h2>בחירת שם</h2><p class="mut">איך יקראו לך במשחק?</p><input id="nm" maxlength="16" placeholder="השם שלך"><div id="nmmsg" style="margin-top:8px;color:#d93025;font-weight:700"></div><div id="nmsug" class="row" style="flex-wrap:wrap"></div><button class="big" style="margin-top:12px" onclick="saveName()">המשך</button></div></section>
 
-<section id="s-mode" class="hide"><div class="card"><h2>איך תרצה לשחק?</h2><div class="modes"><button class="mode" onclick="goOnline()">🌍<br>אונליין</button><button class="mode sec" onclick="show('s-setup')">🤖<br>בוט</button><button class="mode" style="grid-column:1/-1;background:linear-gradient(135deg,#6c5ce7,#e84393)" onclick="goRoul()">🎰<br>רולטת AI</button><button class="mode" style="grid-column:1/-1;background:#8e44ad" onclick="goTrain()">🎓<br>אימון</button><button class="mode" style="grid-column:1/-1;background:#d98a00" onclick="goTour()">🏆<br>תחרויות</button></div></div></section>
+<section id="s-mode" class="hide"><div class="card"><h2>איך תרצה לשחק?</h2><div class="modes"><button class="mode" onclick="goOnline()">🌍<br>אונליין</button><button class="mode" style="background:linear-gradient(135deg,#6c5ce7,#e84393)" onclick="goRoul()">🎰<br>רולטת AI</button><button class="mode" style="grid-column:1/-1;background:#8e44ad" onclick="goTrain()">🎓<br>אימון</button><button class="mode" style="grid-column:1/-1;background:#d98a00" onclick="goTour()">🏆<br>תחרויות</button></div></div></section>
 
 <section id="s-online" class="hide"><div class="card"><h2>🌍 משחק אונליין</h2><p>השם שלך: <b id="omy"></b></p><p class="mut" id="oconn">מתחבר...</p><div class="row" id="ochips" style="flex-wrap:wrap"></div><p><b>כמה גביעים להמר?</b> <span class="mut">(שני השחקנים צריכים להסכים)</span></p><input id="obet" type="number" min="0" value="0" style="max-width:120px" oninput="var m=Math.max(0,tro+50);if(parseInt(this.value)>m)this.value=m"><p><b>עם מי תשחק?</b></p><div class="row"><input id="oname" maxlength="16" placeholder="שם החבר"><button onclick="sendInv()">צירוף</button></div><p id="ost" class="mut"></p></div></section>
 
