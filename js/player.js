@@ -35,4 +35,6 @@ function rulesOpen(){$("rulesl").innerHTML=RULES[lang].map(function(s){return"<l
 function saveSet(){var n=nm($("sn").value);if(n)setName(n);$("gearm").classList.add("hide")}
 function gearOpen(){$("sn").textContent=myName;$("gearm").classList.remove("hide")}
 function gearGo(id){$("gearm").classList.add("hide");show(id)}
-function leaveOnline(){clearInterval(ttm);if(typeof fReset==="function"&&!fStarted)fReset();if(gr){try{gr.leave()}catch(e){}gr=null}mode="";stop()}
+// Tell the friend before leaving the room. emit and leave go out on the same
+// socket in this order, so "bye" arrives before the presence goes away.
+function leaveOnline(){clearInterval(ttm);clearTimeout(goneT);goneT=null;if(gr&&fOpp)gr.emit("bye",{n:myName}).catch(function(){});if(typeof fReset==="function"&&!fStarted)fReset();if(gr){try{gr.leave()}catch(e){}gr=null}mode="";stop()}

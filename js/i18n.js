@@ -28,7 +28,7 @@ function applyLang(){
  walkT(document.body,restoreNode);
  document.querySelector("#s-intro ol").innerHTML=RULES[lang].map(function(s){return"<li>"+s+"</li>"}).join("");
  if(lang==="en")walkT(document.body,trNode);
- $("nm").placeholder=tx("השם שלך","Your name");$("oname").placeholder=tx("שם החבר","Friend's name");document.title=tx("ארץ עיר","Categories");
+ $("nm").placeholder=tx("השם שלך","Your name");document.title=tx("ארץ עיר","Categories");
  $("strip").innerHTML="";$("tstrip").innerHTML="";drawTro();
 }
 function setLang(l){lang=l;try{localStorage.setItem("ei_lang",l)}catch(e){}applyLang();$("gearm").classList.add("hide");leaveOnline();stop();show(myName?"s-mode":"s-name")}

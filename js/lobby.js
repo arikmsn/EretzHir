@@ -6,6 +6,9 @@
 //   host -> "offer" {to, n, bet, lg}  repeated until answered
 //   guest -> "ok" {n} | "no" {n}
 //   host -> "nx" {rnd:1} after the countdown (then online.js takes over)
+//   either -> "bye" {n} when leaving on purpose (the other side is told at once)
+// A friend who drops without "bye" (closed tab, lost network) gets GONE_MS to come back.
+var GONE_MS=15000,goneT=null;
 var FBETS=[0,5,10,20],fBet=null,fHost=false,fOpp="",fStarted=false,offerT=null,cdT=null,joinReq=null,fWait=null;
 
 (async function(){
@@ -51,7 +54,7 @@ async function friendCreate(){
   if(!fHost||!gr)return;
   var others=gr.peers().filter(function(p){return !p.isMe});
   if(!fStarted&&!fOpp&&others.length){fOpp=nm(others[0].presence&&others[0].presence.n)||tx("חבר","Friend");sendOffer()}
-  if(fOpp&&!others.length)friendLeft();
+  if(fOpp&&!others.length)friendLeft();else if(others.length)friendBack();
  });
  gr.on("ok",function(m){var d=m.data||{};if(m.isMe||!fHost||fStarted||nm(d.n)!==fOpp)return;clearInterval(offerT);startCountdown(true)});
  gr.on("no",function(m){var d=m.data||{};if(m.isMe||!fHost||fStarted||nm(d.n)!==fOpp)return;clearInterval(offerT);$("ost").textContent=tx(fOpp+" לא רצה לשחק הפעם.",fOpp+" doesn't want to play this time.");fOpp=""});
@@ -82,7 +85,7 @@ async function friendJoin(){
   $("olink").innerHTML='<div class="offer"><h2>'+esc(tx(host+" מזמין אותך לשחק!",host+" invites you to play!"))+'</h2><p>'+(bet?tx("הימור: "+bet+" 🏆","Bet: "+bet+" 🏆"):tx("משחק ניסיון, בלי גביעים","Trial game, no trophies"))+'</p>'+(short?'<p class="rnote">'+tx("❗ אין לך מספיק גביעים להימור הזה.","❗ You don't have enough trophies for this bet.")+'</p>':'')+'<div class="row">'+(short?'':'<button class="big" onclick="friendAnswer(true)">'+tx("יאללה, משחקים!","Let's play!")+'</button>')+'<button class="big sec" onclick="friendAnswer(false)">'+tx("לא עכשיו","Not now")+'</button></div></div>';
   $("ost").textContent="";
  });
- gr.onPeers(function(){if(gr&&fOpp&&!gr.peers().some(function(p){return !p.isMe}))friendLeft()});
+ gr.onPeers(function(){if(!gr||!fOpp)return;if(gr.peers().some(function(p){return !p.isMe}))friendBack();else friendLeft()});
 }
 function friendAnswer(yes){
  if(!gr||fStarted)return;
@@ -101,8 +104,29 @@ function startCountdown(host){
  },1000);
 }
 function friendLeft(){
- if($("s-online").classList.contains("hide")){var b=document.querySelector("#bots .mut");if(b)b.textContent=tx("החבר התנתק","Your friend left");return}
+ if(fStarted){
+  // Game is on: wait a short time, the friend may only have lost the connection.
+  var b=document.querySelector("#bots .mut");if(b)b.textContent=tx("החבר התנתק. ממתין שיחזור...","Your friend disconnected. Waiting for them...");
+  if(!goneT)goneT=setTimeout(function(){goneT=null;friendGone()},GONE_MS);
+  return}
  clearInterval(cdT);clearInterval(offerT);
  $("ost").textContent=tx("החבר התנתק.","Your friend left.");$("ocd").textContent="";
- if(fHost&&!fStarted){fOpp="";$("ost").textContent=tx("החבר התנתק. ⏳ ממתין שיתחבר שוב...","Your friend left. ⏳ Waiting for them to join again...")}
+ if(fHost){fOpp="";$("ost").textContent=tx("החבר התנתק. ⏳ ממתין שיתחבר שוב...","Your friend left. ⏳ Waiting for them to join again...")}
 }
+function friendBack(){if(!goneT)return;clearTimeout(goneT);goneT=null;var b=document.querySelector("#bots .mut");if(b)b.textContent=tx("כותב...","Writing...")}
+// The friend is gone for good ("bye", or no return in GONE_MS): end the game here and tell the player.
+// No trophies move for the round that was not finished.
+function friendGone(){
+ clearTimeout(goneT);goneT=null;
+ if(mode!=="on"||!fStarted)return;
+ var who=fOpp||names[1]||tx("החבר","Your friend"),mid=curScreen==="s-game"||curScreen==="s-online";
+ fOpp="";leaveOnline();fReset();
+ $("leftt").textContent=tx("👋 "+who+" עזב את המשחק","👋 "+who+" left the game");
+ $("leftp").textContent=mid?tx("הסיבוב הזה לא נספר. אף אחד לא קיבל ולא הפסיד גביעים בסיבוב הזה.","This round does not count. Nobody won or lost trophies in this round."):tx("הסיבובים שכבר נגמרו נשארים כמו שהם.","The rounds that already ended stay as they are.");
+ $("leftb").textContent=tx("חזרה לתפריט","Back to the menu");
+ $("leftm").classList.remove("hide");
+}
+function leftOk(){$("leftm").classList.add("hide");show("s-mode")}
+function onBye(m){if(m.isMe)return;var d=m.data||{};if(fOpp&&nm(d.n)&&nm(d.n)!==fOpp)return;if(fStarted)friendGone();else friendLeft()}
+// Closing or reloading the tab is also a leave on purpose.
+window.addEventListener("pagehide",function(){if(gr&&fOpp)gr.emit("bye",{n:myName}).catch(function(){})});

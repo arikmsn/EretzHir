@@ -3,7 +3,7 @@ function letterFor(r){var h=0,s=curGid+r;for(var i=0;i<s.length;i++)h=(h*31+s.ch
 async function joinGame(gid){
  leaveOnline();curGid=gid;
  try{gr=await room.join(gid)}catch(e){gr=null;var st=$("ost");if(st)st.textContent=tx("לא הצלחתי להתחבר למשחק.","Couldn't connect to the game.");return false}
- mode="on";gr.on("nx",onNx);gr.on("fin",onFin);gr.on("ans",onAns);
+ mode="on";gr.on("nx",onNx);gr.on("fin",onFin);gr.on("ans",onAns);gr.on("bye",onBye);
  return true;
 }
 function onNx(m){var d=m.data||{};if(d.rnd!==round+1)return;onRound(letterFor(d.rnd))}
