@@ -2,7 +2,7 @@
 // server), and the AI roulette picks a random agent with its own level and style.
 // Without a backend the bots keep their word-bank answers.
 
-var LVP=[{miss:0.55,t0:60,dt:50},{miss:0.3,t0:40,dt:40},{miss:0.12,t0:28,dt:27},{miss:0.02,t0:18,dt:20}];
+var LVP=[{miss:0.55,t0:60,dt:50},{miss:0.3,t0:40,dt:40},{miss:0.12,t0:28,dt:27},{miss:0.02,t0:25,dt:18}];
 var LVN=[["מתחיל","Beginner"],["בינוני","Medium"],["קשה","Hard"],["מאסטר","Master"]];
 // Placeholder avatars in img/agents/<id>.svg; ids must match PERSONAS in server/core.js.
 var AGENTS=[
@@ -27,11 +27,16 @@ function aiAsk(L){
   r.bots.forEach(function(rb,i){
    var b=i+1;if(!window._bot[b]||!rb||!Array.isArray(rb.a))return;
    CATS.forEach(function(c,k){
-    var w=String(rb.a[k]||"").slice(0,30),v=rb.ok&&rb.ok[k];
-    if(window._mask[b][k]||!w||w.charAt(0).toUpperCase()!==L||(v!==true&&v!==false))return;
-    var key=c+"|"+w;
-    if(vOK[key]===undefined){vOK[key]=v;vWhy[key]={src:"ai",why:String((rb.why&&rb.why[k])||"").slice(0,60)}}
-    window._bot[b][k]=w;
+    if(window._mask[b][k]||!Array.isArray(rb.a[k]))return;
+    var keep=[];
+    rb.a[k].slice(0,3).forEach(function(x,j){
+     var w=nm2(x),v=rb.ok&&rb.ok[k]&&rb.ok[k][j];
+     if(!w||w.charAt(0).toUpperCase()!==L||(v!==true&&v!==false))return;
+     var key=c+"|"+w;
+     if(vOK[key]===undefined){vOK[key]=v;vWhy[key]={src:"ai",why:String((rb.why&&rb.why[k]&&rb.why[k][j])||"").slice(0,60)}}
+     keep.push(w);
+    });
+    if(keep.length)window._bot[b][k]=keep.join(", ");
    });
    var line=String(rb.line||"").slice(0,90);
    if(line){window._lines[b]=line;var e=$("bl"+b);if(e)e.textContent="💬 "+line}
@@ -45,17 +50,25 @@ function drawQuips(){
 }
 
 // ---- AI roulette ----
-var RW=132,roulPick=null,roulLast=-1,roulBusy=false,roulT=null;
+// The bet is chosen first (0 = trial game) and locks when the wheel spins;
+// when it stops, the game starts on its own after a short countdown.
+var RW=132,roulPick=null,roulLast=-1,roulBusy=false,roulT=null,roulBet=null,RBETS=[0,5,10,20];
 function goRoul(){
- stop();clearTimeout(spinT);clearTimeout(roulT);roulPick=null;roulBusy=false;show("s-roul");
+ stop();clearTimeout(spinT);clearTimeout(roulT);roulPick=null;roulBusy=false;roulBet=null;show("s-roul");
  var h="";for(var r=0;r<8;r++)AGENTS.forEach(function(a){h+='<div class="rcard"><img src="'+a.img+'" alt=""><b>'+esc(tx(a.n,a.nEn))+'</b><small>'+tx(LVN[a.lv][0],LVN[a.lv][1])+'</small></div>'});
  var s=$("rstrip");s.innerHTML=h;s.style.transition="none";s.style.transform="translateX("+(-AGENTS.length*RW-RW/2)+"px)";
- $("rres").innerHTML="";$("rspin").disabled=false;$("rspin").classList.remove("hide");
- var bi=$("rbet");bi.max=cap();bi.value=Math.min(parseInt(bi.value)||0,cap());bi.disabled=!cap();
+ $("rres").innerHTML="";$("rspin").classList.remove("hide");drawRChips();
 }
+function drawRChips(){
+ var c=cap();
+ $("rchips").innerHTML=RBETS.map(function(b){var dis=roulBusy||roulPick||b>c;return '<button class="chip'+(roulBet===b?' on':'')+'"'+(dis?' disabled':'')+' onclick="roulSetBet('+b+')">'+(b?b+' 🏆':tx("0 · משחק ניסיון","0 · Trial game"))+'</button>'}).join("");
+ $("rnote").textContent=c<RBETS[RBETS.length-1]?tx("❗ יש לך מספיק גביעים רק להימור של עד "+c+".","❗ You only have enough trophies to bet up to "+c+"."):"";
+ var sp=$("rspin");sp.disabled=roulBet===null||roulBusy;
+ sp.textContent=roulBet===null?tx("בחרו קודם כמה גביעים ⬆","Pick a bet first ⬆"):tx("🎰 סובבו את הרולטה ("+(roulBet?roulBet+" 🏆":"משחק ניסיון")+")","🎰 Spin the roulette ("+(roulBet?roulBet+" 🏆":"trial game")+")");
+}
+function roulSetBet(b){if(roulBusy||roulPick||b>cap())return;roulBet=b;drawRChips()}
 function roulSpin(){
- if(roulBusy)return;roulBusy=true;$("rspin").disabled=true;$("rres").innerHTML="";
- // a different agent and a different level from the last spin
+ if(roulBusy||roulBet===null)return;roulBusy=true;drawRChips();$("rres").innerHTML="";
  var n=AGENTS.length,i,lastLv=roulLast>-1?AGENTS[roulLast].lv:-1;do{i=Math.floor(Math.random()*n)}while(AGENTS[i].lv===lastLv);roulLast=i;
  var s=$("rstrip");
  s.style.transition="none";s.style.transform="translateX("+(-n*RW-RW/2)+"px)";void s.offsetWidth;
@@ -63,9 +76,9 @@ function roulSpin(){
  s.style.transition="transform 4.2s cubic-bezier(.12,.6,.1,1)";s.style.transform="translateX("+x+"px)";
  roulT=setTimeout(function(){
   if($("s-roul").classList.contains("hide"))return;
-  var a=AGENTS[i];roulPick=a;roulBusy=false;
-  $("rspin").classList.add("hide");
-  $("rres").innerHTML='<div class="rwin"><img src="'+a.img+'" alt=""><div><h2>'+esc(tx(a.n,a.nEn))+'</h2><div class="lvl l'+a.lv+'">'+tx("רמה: ","Level: ")+tx(LVN[a.lv][0],LVN[a.lv][1])+'</div><p>'+esc(tx(a.d,a.dEn))+'</p></div></div><button class="big" onclick="roulGo()">⚔️ '+tx("שחק נגד ","Play ")+esc(tx(a.n,a.nEn))+'</button>';
+  var a=AGENTS[i];roulPick=a;roulBusy=false;$("rspin").classList.add("hide");drawRChips();
+  $("rres").innerHTML='<div class="rwin"><img src="'+a.img+'" alt=""><div><h2>'+esc(tx(a.n,a.nEn))+'</h2><div class="lvl l'+a.lv+'">'+tx("רמה: ","Level: ")+tx(LVN[a.lv][0],LVN[a.lv][1])+'</div><p>'+esc(tx(a.d,a.dEn))+'</p></div></div><p class="win" id="rcount"></p>';
+  var t=3;(function cd(){if($("s-roul").classList.contains("hide"))return;if(t<=0){roulGo();return}$("rcount").textContent=tx("⚔️ המשחק מתחיל בעוד "+t+"...","⚔️ Starting in "+t+"...");t--;roulT=setTimeout(cd,1000)})();
  },4300);
 }
-function roulGo(){if(!roulPick)return;var b=Math.max(0,Math.min(cap(),parseInt($("rbet").value)||0));startVs([roulPick],[b])}
+function roulGo(){if(!roulPick)return;startVs([roulPick],[Math.min(roulBet||0,cap())])}

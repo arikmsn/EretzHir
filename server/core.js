@@ -22,7 +22,7 @@ const TYPE_RE = /^[a-z]{1,16}$/;
 const PRESENCE_TTL_SEC = 35;
 const POLL_MS = 800;
 const PING_MS = 25000;
-const MAX_DATA_BYTES = 4096;
+const MAX_DATA_BYTES = 8192;
 
 function cleanName(s) {
   return String(s || "").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e]/g, "").trim().slice(0, 16);
@@ -205,13 +205,13 @@ export function createRelay({ pool, log = console }) {
 // ---------------------------------------------------------------- judge
 
 const CATS = {
-  he: ["ארץ", "עיר", "חי", "צומח", "דומם", "שם", "מקצוע"],
-  en: ["Country", "City", "Animal", "Plant", "Object", "Name", "Job"],
+  he: ["ארץ", "עיר", "חי", "צומח", "דומם", "שם", "מקצוע", "מאכל", "ספורט", "טלוויזיה"],
+  en: ["Country", "City", "Animal", "Plant", "Object", "Name", "Job", "Food", "Sport", "TV"],
 };
 // What a valid answer is, shared by both providers.
 const RULES = {
-  he: "אתה שופט במשחק ארץ עיר בעברית. לכל פריט ברשימה (זוג של קטגוריה ומילה) קבע אם המילה היא תשובה אמיתית וסבירה בקטגוריה. היה נדיב: קבל מילים ושמות נדירים או לא מוכרים, שמות פרטיים (גם לועזיים), ערים ויישובים קטנים, צורות רבים, כתיב חלופי וכתיב חסר. דחה רק מילים בדויות, שגיאות שהופכות את המילה ללא מזוהה, או מילים שלא שייכות לקטגוריה. הקטגוריות: ארץ=מדינה, עיר=עיר או יישוב, חי=בעל חיים, צומח=צמח או פרי או ירק או עץ או פרח, דומם=חפץ או דבר דומם, שם=שם פרטי, מקצוע=מקצוע. ",
-  en: "You are the judge in a Categories game (Scattergories). For each item in the list (a pair of category and word) decide whether the word is a real, reasonable answer in that category. Be generous: accept rare or unfamiliar words, first names (including foreign ones), small towns, plurals and alternative spellings. Reject only made-up words, misspellings that make the word unrecognisable, or words that do not belong to the category. Categories: Country, City (or town), Animal, Plant (plant, fruit, vegetable, tree or flower), Object (an inanimate thing), Name (a first name), Job. ",
+  he: "אתה שופט במשחק ארץ עיר בעברית. לכל פריט ברשימה (זוג של קטגוריה ומילה) קבע אם המילה היא תשובה אמיתית וסבירה בקטגוריה. היה נדיב: קבל מילים ושמות נדירים או לא מוכרים, שמות פרטיים (גם לועזיים), ערים ויישובים קטנים, צורות רבים, כתיב חלופי וכתיב חסר. דחה רק מילים בדויות, שגיאות שהופכות את המילה ללא מזוהה, או מילים שלא שייכות לקטגוריה. הקטגוריות: ארץ=מדינה, עיר=עיר או יישוב, חי=בעל חיים, צומח=צמח או פרי או ירק או עץ או פרח, דומם=חפץ או דבר דומם, שם=שם פרטי, מקצוע=מקצוע, מאכל=מאכל או מנה או משקה, ספורט=ענף ספורט או קבוצה או ספורטאי מוכר, טלוויזיה=תוכנית או סדרת טלוויזיה, דמות ממנה או מגיש מוכר. ",
+  en: "You are the judge in a Categories game (Scattergories). For each item in the list (a pair of category and word) decide whether the word is a real, reasonable answer in that category. Be generous: accept rare or unfamiliar words, first names (including foreign ones), small towns, plurals and alternative spellings. Reject only made-up words, misspellings that make the word unrecognisable, or words that do not belong to the category. Categories: Country, City (or town), Animal, Plant (plant, fruit, vegetable, tree or flower), Object (an inanimate thing), Name (a first name), Job, Food (a food, dish or drink), Sport (a sport, or a well-known team or athlete), TV (a TV show or series, a character from one, or a well-known presenter). ",
 };
 
 // Output format for the OpenAI-compatible gateway, which has no schema enforcement.
@@ -266,7 +266,7 @@ export function wordKey(word) {
 export function parseJudgeRequest(body) {
   if (!body || typeof body !== "object") return null;
   const lang = body.lang === "en" ? "en" : body.lang === "he" ? "he" : null;
-  if (!lang || !Array.isArray(body.items) || body.items.length === 0 || body.items.length > 7) return null;
+  if (!lang || !Array.isArray(body.items) || body.items.length === 0 || body.items.length > 30) return null;
   const items = [];
   for (const it of body.items) {
     if (!Array.isArray(it) || it.length !== 2) return null;
@@ -455,6 +455,9 @@ const LETTERS = {
   en: "ABCDEFGHIJKLMNOPRSTUVW".split(""),
 };
 
+// Chance per category that an agent adds a second answer, by level.
+const BONUS_P = [0, 0.1, 0.3, 0.5];
+
 export function parseOpponentRequest(body) {
   if (!body || typeof body !== "object") return null;
   const lang = body.lang === "en" ? "en" : body.lang === "he" ? "he" : null;
@@ -554,16 +557,21 @@ export function createOpponent({ anthropicKey, anthropicClient = null, claudeMod
         const opts = (Array.isArray(raw[k]) ? raw[k] : [raw[k]])
           .map((x) => String(x || "").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e<>]/g, "").trim().slice(0, 30))
           .filter((w) => w && startsWithLetter(w, letter, lang));
-        a.push(opts.length ? opts[Math.floor(Math.random() * opts.length)] : "");
+        // Pick one option at random; stronger agents sometimes add a second (bonus) answer.
+        const pick = [];
+        const left = [...new Set(opts)];
+        if (left.length) pick.push(left.splice(Math.floor(Math.random() * left.length), 1)[0]);
+        if (left.length && Math.random() < BONUS_P[PERSONAS[id].level]) pick.push(left[Math.floor(Math.random() * left.length)]);
+        a.push(pick);
       }
-      return { id, a, ok: a.map(() => null), why: a.map(() => ""), line: String(got[i].line || "").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e<>]/g, "").trim().slice(0, 90) };
+      return { id, a, ok: a.map((ws) => ws.map(() => null)), why: a.map((ws) => ws.map(() => "")), line: String(got[i].line || "").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e<>]/g, "").trim().slice(0, 90) };
     });
     // Judge every non-empty word once (shared cache with the player's words).
     const items = [], where = [];
-    out.forEach((b, i) => b.a.forEach((w, k) => { if (w) { items.push([CATS[lang][k], w]); where.push([i, k]); } }));
+    out.forEach((b, i) => b.a.forEach((ws, k) => ws.forEach((w, x) => { items.push([CATS[lang][k], w]); where.push([i, k, x]); })));
     if (items.length && judge) {
       const v = await judge.judge({ lang, items }, ip);
-      where.forEach(([i, k], j) => { out[i].ok[k] = v.ok[j]; out[i].why[k] = v.why[j] || ""; });
+      where.forEach(([i, k, x], j) => { out[i].ok[k][x] = v.ok[j]; out[i].why[k][x] = v.why[j] || ""; });
     }
     const u = msg.usage || {};
     log.log?.(`[opponent] ${bots.join(",")} ${letter} in=${u.input_tokens} out=${u.output_tokens}`);

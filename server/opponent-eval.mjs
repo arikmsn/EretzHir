@@ -17,7 +17,7 @@ for (let run = 1; run <= 2; run++) {
   if (!r) { console.log("   null"); continue; }
   for (const b of r.bots) {
     console.log(`  ${b.id}: "${b.line}"`);
-    console.log("    " + b.a.map((w, k) => (w || "-") + (b.ok[k] === false ? "✗(" + b.why[k] + ")" : b.ok[k] === null && w ? "?" : "")).join(" | "));
+    console.log("    " + b.a.map((ws, k) => ws.map((w, x) => w + (b.ok[k][x] === false ? "✗(" + b.why[k][x] + ")" : "")).join("+") || "-").join(" | "));
   }
 }
 console.log(logs.join("\n"));

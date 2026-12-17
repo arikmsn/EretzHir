@@ -31,8 +31,6 @@ td.sc button.bad{background:#d93025}
 .mut{color:var(--mut)}
 .bots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .bots .card{margin:0}
-.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
-.roster button{padding:12px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .mode{font-size:1.8rem;padding:38px 10px;line-height:1.5}
 .gear{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:40;width:46px;height:46px;padding:0;font-size:1.3rem;border-radius:50%;background:var(--card);border:1px solid var(--bd)}
@@ -42,8 +40,6 @@ td.sc button.bad{background:#d93025}
 .modal h2{color:var(--tx)!important}
 .tbadge{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:40;background:#ffd600;color:#0a2585;font-weight:800;border-radius:23px;padding:10px 14px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .tbadge.hide{display:none}
-.rb{display:flex;flex-direction:column;gap:6px}
-.rb .pick{width:100%}
 .bet{display:flex;align-items:center;gap:6px}
 .bet input{width:70px;padding:6px}
 td.sc button:disabled{cursor:default;opacity:1;color:#fff}
@@ -113,3 +109,18 @@ img.av{width:28px;height:28px;border-radius:8px;vertical-align:middle}
 .gear.help{left:64px}
 .rules{text-align:start;max-height:60vh;overflow:auto;padding-inline-start:20px;line-height:1.5}
 .rules li{margin-bottom:6px}
+.w1+.w1{margin-top:4px;padding-top:4px;border-top:1px dashed var(--bd)}
+.hint{font-size:.85rem;margin:0 0 8px}
+.rstep{margin:6px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{flex:1 1 auto;min-width:64px;padding:10px 12px;border-radius:99px;background:var(--mut);font-weight:700}
+.chip.on{background:var(--ac2);box-shadow:0 0 0 3px #ffd600}
+.chip:disabled{opacity:.45}
+.rnote{font-size:.85rem;margin:6px 0 0;color:#ffb3a7}
+.gear.back{left:118px;font-size:1.5rem;font-weight:900;color:#0a2585;background:#fff}
+html[dir=ltr] .gear.back{transform:scaleX(-1)}
+.qr{background:#fff;border-radius:14px;padding:8px;width:220px;max-width:70vw;margin:8px auto}
+.qr svg{display:block;width:100%;height:auto}
+#ourl{width:100%;direction:ltr;font-size:.85rem}
+.countdown{font-size:4.5rem;font-weight:800;text-align:center;color:#ffd600;line-height:1.1;min-height:0}
+.offer{text-align:center}

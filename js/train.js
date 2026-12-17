@@ -7,10 +7,10 @@ function trStep(d){ts=Math.max(0,Math.min(4,ts+d));trRender()}
 function trNew(){ts=0;tlet="";tans=[];$("tletter").textContent="?";trRender();trSpin()}
 function trHint(k){var m=BANK[CATS[k]].split(",").filter(function(w){return w.charAt(0)===tlet}),e=$("th"+k);if(e)e.textContent=m.length?m[Math.floor(Math.random()*m.length)]:tx("אין רמז לאות הזו","No hint for this letter")}
 async function trCheck(){
- var w=CATS.map(function(c,k){return nm2(tans[k]||"")}),r=$("tres");if(r)r.textContent="...";
+ var w=CATS.map(function(c,k){return cellStr(tans[k]||"")}),r=$("tres");if(r)r.textContent="...";
  await vcheck(w,tlet);
- var ok=0;CATS.forEach(function(c,k){var a=w[k],e=$("tc"+k);if(!e)return;if(!a){e.textContent="";return}var g=a.charAt(0).toUpperCase()===tlet&&okWord(c,a);var wy=whyOf(c,a,tlet);e.textContent=(g?"✓":"✗")+(wy?" "+(wy.cls==="ai"?"🤖":wy.txt):"");e.title=wy?wy.txt:"";e.style.color=g?"#2e9e5b":"#d93025";if(g)ok++});
- r=$("tres");if(r)r.textContent=tx(ok+" מתוך "+CATS.length+" נכונות",ok+" of "+CATS.length+" correct");
+ var ok=0,all=0;CATS.forEach(function(c,k){var ws=words(w[k]),e=$("tc"+k);if(!e)return;e.textContent="";ws.forEach(function(a){all++;var g=a.charAt(0).toUpperCase()===tlet&&okWord(c,a);var wy=whyOf(c,a,tlet);var sp=document.createElement("span");sp.textContent=(g?"✓":"✗")+(ws.length>1?" "+a:"")+(wy?" "+(wy.cls==="ai"?"🤖":wy.txt):"")+" ";sp.title=wy?wy.txt:"";sp.style.color=g?"#2e9e5b":"#d93025";e.appendChild(sp);if(g)ok++})});
+ r=$("tres");if(r)r.textContent=tx(ok+" מתוך "+all+" נכונות",ok+" of "+all+" correct");
 }
 function trRender(){
  $("thead").textContent=tx("🎓 אימון","🎓 Training");

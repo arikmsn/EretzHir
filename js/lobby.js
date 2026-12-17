@@ -1,33 +1,108 @@
+// "Play with a friend": the host makes a private game link (and QR code) and
+// shares it; when the friend opens it and accepts the bet, both get a 5-second
+// countdown and the game starts. There is no public list of players.
+//
+// Room protocol (game room = the game id):
+//   host -> "offer" {to, n, bet, lg}  repeated until answered
+//   guest -> "ok" {n} | "no" {n}
+//   host -> "nx" {rnd:1} after the countdown (then online.js takes over)
+var FBETS=[0,5,10,20],fBet=null,fHost=false,fOpp="",fStarted=false,offerT=null,cdT=null,joinReq=null,fWait=null;
+
 (async function(){
  try{room=(window.claude&&await claude.use("room"))||null}catch(e){room=null}
- if(room){
-  room.presence({n:myName}).catch(function(){});
-  room.onPeers(drawOn,function(){});
-  room.on("inv",onInv,function(){});
-  room.on("acc",function(m){var d=m.data||{};if(m.isMe||!pend0||d.gid!==pend0.gid||d.to!==myName)return;var o=pend0;pend0=null;begin(o.gid,nm(d.from)||o.to,true,o.bet)},function(){});
-  room.on("dec",function(m){var d=m.data||{};if(m.isMe||!pend0||d.gid!==pend0.gid||d.to!==myName)return;$("ost").textContent=(nm(d.from)||pend0.to)+" דחה את ההזמנה.";pend0=null},function(){});
- }
- drawOn();
+ if(room)room.presence({n:myName}).catch(function(){});
+ // An invite link: ?g=<game id>&l=<lang>. Remove it from the address bar once read.
+ try{
+  var q=new URLSearchParams(location.search),g=q.get("g");
+  if(g&&/^g[a-z0-9]{3,12}$/.test(g)){
+   joinReq={gid:g,lg:q.get("l")==="en"?"en":"he"};
+   q.delete("g");q.delete("l");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:""));
+   if(myName)friendJoin();else show("s-name");
+  }
+ }catch(e){}
 })();
-function drawOn(){
- if(!$("oconn"))return;
- if(!room){$("oconn").textContent="אונליין לא זמין כרגע: אין חיבור לשרת המשחק. נסו לרענן את הדף בעוד רגע.";return}
- var box=$("ochips");box.textContent="";var c=0;
- room.peers().forEach(function(p){var n=p.presence&&p.presence.n;if(!n||p.isMe)return;c++;var b=document.createElement("button");b.className="pick";b.textContent=String(n).slice(0,16);b.onclick=function(){$("oname").value=this.textContent};box.appendChild(b)});
- $("oconn").textContent=c?"מחוברים עכשיו (לחצו על שם כדי לבחור):":"אין עכשיו שחקנים אחרים מחוברים. בקשו מחבר לפתוח את הדף ולהיכנס לאונליין.";
+
+function fReset(){clearInterval(offerT);clearInterval(cdT);clearTimeout(fWait);offerT=cdT=fWait=null;fHost=false;fOpp="";fStarted=false}
+function goOnline(){leaveOnline();fReset();fBet=null;show("s-online");drawFriend()}
+function drawFriend(){
+ var c=cap(),locked=!!gr;
+ $("oview").innerHTML='<p><b>'+tx("1. על כמה גביעים משחקים?","1. How many trophies are you playing for?")+'</b> <span class="mut">'+tx("(החבר יתבקש לאשר)","(your friend will be asked to agree)")+'</span></p><div class="chips">'+FBETS.map(function(b){return '<button class="chip'+(fBet===b?' on':'')+'"'+(locked||b>c?' disabled':'')+' onclick="fSetBet('+b+')">'+(b?b+' 🏆':tx("0 · משחק ניסיון","0 · Trial game"))+'</button>'}).join("")+'</div>'+
+  (locked?'':'<button class="big" style="margin-top:12px" onclick="friendCreate()"'+(fBet===null?' disabled':'')+'>'+(fBet===null?tx("בחרו קודם כמה גביעים ⬆","Pick a bet first ⬆"):tx("🔗 צור קישור הזמנה","🔗 Create invite link"))+'</button>')+
+  '<div id="olink"></div><p id="ost" class="mut"></p><div id="ocd" class="countdown"></div>';
+ if(!room)$("ost").textContent=tx("אין חיבור לשרת המשחק. נסו לרענן את הדף בעוד רגע.","No connection to the game server. Try reloading in a moment.");
 }
-function goOnline(){show("s-online");$("obet").value=0;$("omy").textContent=myName;$("ost").textContent="";drawOn()}
-function sendInv(){
- var t=nm($("oname").value).toLowerCase(),st=$("ost");
- if(!room){st.textContent="אונליין לא זמין כרגע.";return}
- if(!t){st.textContent="כתבו את שם החבר.";return}
- var f=null;room.peers().forEach(function(p){var n=p.presence&&p.presence.n;if(!p.isMe&&n&&String(n).toLowerCase()===t)f=String(n)});
- if(!f){st.textContent="לא מצאתי שחקן מחובר בשם הזה.";return}
- var gid="g"+Math.random().toString(36).slice(2,9);
- var bet=Math.max(0,Math.min(tro+50,parseInt($("obet").value)||0));pend0={gid:gid,to:f,bet:bet};
- room.emit("inv",{gid:gid,from:myName,to:f,bet:bet,lg:lang}).catch(function(){st.textContent="לא הצלחתי לשלוח הזמנה."});
- st.textContent="נשלחה הזמנה ל"+f+". ממתין לאישור...";
+function fSetBet(b){if(gr||b>cap())return;fBet=b;drawFriend()}
+function inviteUrl(gid){
+ var q=new URLSearchParams(location.search);q.set("g",gid);q.set("l",lang);
+ return location.origin+location.pathname+"?"+q.toString();
 }
-function onInv(m){var d=m.data||{};if(m.isMe||d.to!==myName||typeof d.gid!=="string"||!/^g[a-z0-9]{3,12}$/.test(d.gid))return;var bt=Math.max(0,Math.min(1e6,parseInt(d.bet)||0)),sh=tro+50<bt;if((d.lg||"he")!==lang){if(room)room.emit("dec",{gid:d.gid,from:myName,to:nm(d.from)}).catch(function(){});return}inv0={gid:d.gid,from:nm(d.from)||tx("שחקן","Player"),bet:bt};$("invt").textContent=tx(inv0.from+" מזמין אותך למשחק ארץ עיר. הימור: "+bt+" 🏆"+(sh?" (אין לך מספיק גביעים)":""),inv0.from+" invites you to play Categories. Bet: "+bt+" 🏆"+(sh?" (not enough trophies)":""));$("invy").disabled=sh;$("invm").classList.remove("hide")}
-function invYes(){var d=inv0;$("invm").classList.add("hide");if(!d||!room)return;room.emit("acc",{gid:d.gid,from:myName,to:d.from}).catch(function(){});begin(d.gid,d.from,false,d.bet)}
-function invNo(){$("invm").classList.add("hide");if(inv0&&room)room.emit("dec",{gid:inv0.gid,from:myName,to:inv0.from}).catch(function(){});inv0=null}
+async function friendCreate(){
+ if(!room||fBet===null||gr)return;
+ var gid="g"+Math.random().toString(36).slice(2,10);
+ fReset();
+ if(!(await joinGame(gid)))return;
+ fHost=true;
+ drawFriend();
+ var url=inviteUrl(gid),qr="";
+ try{var q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){}
+ $("olink").innerHTML='<p><b>'+tx("2. שלחו לחבר את הקישור או תנו לו לסרוק:","2. Send your friend the link, or let them scan:")+'</b></p><div class="qr">'+qr+'</div><div class="row"><input id="ourl" readonly value="'+esc(url)+'" onclick="this.select()"></div><div class="row" style="margin-top:8px"><button class="big" onclick="copyInvite()">📋 '+tx("העתק קישור","Copy link")+'</button>'+(navigator.share?'<button class="big sec" onclick="shareInvite()">📤 '+tx("שתף","Share")+'</button>':'')+'</div>';
+ $("ost").textContent=tx("⏳ ממתין שהחבר יתחבר...","⏳ Waiting for your friend to join...");
+ gr.onPeers(function(){
+  if(!fHost||!gr)return;
+  var others=gr.peers().filter(function(p){return !p.isMe});
+  if(!fStarted&&!fOpp&&others.length){fOpp=nm(others[0].presence&&others[0].presence.n)||tx("חבר","Friend");sendOffer()}
+  if(fOpp&&!others.length)friendLeft();
+ });
+ gr.on("ok",function(m){var d=m.data||{};if(m.isMe||!fHost||fStarted||nm(d.n)!==fOpp)return;clearInterval(offerT);startCountdown(true)});
+ gr.on("no",function(m){var d=m.data||{};if(m.isMe||!fHost||fStarted||nm(d.n)!==fOpp)return;clearInterval(offerT);$("ost").textContent=tx(fOpp+" לא רצה לשחק הפעם.",fOpp+" doesn't want to play this time.");fOpp=""});
+}
+function sendOffer(){
+ $("ost").textContent=tx("✅ "+fOpp+" התחבר. ממתין שיאשר...","✅ "+fOpp+" joined. Waiting for them to accept...");
+ clearInterval(offerT);
+ var send=function(){if(gr)gr.emit("offer",{to:fOpp,n:myName,bet:fBet,lg:lang}).catch(function(){})};
+ send();offerT=setInterval(send,2000);
+}
+function copyInvite(){var i=$("ourl");if(!i)return;(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(function(){$("ost").textContent=tx("📋 הקישור הועתק","📋 Link copied")},function(){i.select();document.execCommand("copy")})}
+function shareInvite(){var i=$("ourl");if(i&&navigator.share)navigator.share({title:tx("ארץ עיר","Categories"),text:tx(myName+" מזמין אותך לשחק ארץ עיר","Play Categories with "+myName),url:i.value}).catch(function(){})}
+
+// The friend's side: opened an invite link.
+async function friendJoin(){
+ var r=joinReq;joinReq=null;if(!r)return;
+ if(r.lg!==lang){lang=r.lg;try{localStorage.setItem("ei_lang",lang)}catch(e){}applyLang()}
+ leaveOnline();fReset();show("s-online");
+ $("oview").innerHTML='<div id="olink"></div><p id="ost" class="mut">'+tx("מתחבר למשחק...","Connecting to the game...")+'</p><div id="ocd" class="countdown"></div>';
+ if(!room){$("ost").textContent=tx("אין חיבור לשרת המשחק. נסו לרענן את הדף.","No connection to the game server. Try reloading.");return}
+ if(!(await joinGame(r.gid)))return;
+ fWait=setTimeout(function(){if(!fStarted&&!fOpp)$("ost").textContent=tx("לא מצאתי את המשחק. אולי הקישור ישן או שהמשחק כבר התחיל.","Couldn't find the game. The link may be old, or the game already started.")},10000);
+ gr.on("offer",function(m){
+  var d=m.data||{};if(m.isMe||fStarted||nm(d.to)!==myName)return;
+  var host=nm(d.n)||tx("חבר","Friend"),bet=Math.max(0,parseInt(d.bet)||0);
+  if(fOpp===host)return;fOpp=host;fBet=bet;clearTimeout(fWait);
+  var short=bet>cap();
+  $("olink").innerHTML='<div class="offer"><h2>'+esc(tx(host+" מזמין אותך לשחק!",host+" invites you to play!"))+'</h2><p>'+(bet?tx("הימור: "+bet+" 🏆","Bet: "+bet+" 🏆"):tx("משחק ניסיון, בלי גביעים","Trial game, no trophies"))+'</p>'+(short?'<p class="rnote">'+tx("❗ אין לך מספיק גביעים להימור הזה.","❗ You don't have enough trophies for this bet.")+'</p>':'')+'<div class="row">'+(short?'':'<button class="big" onclick="friendAnswer(true)">'+tx("יאללה, משחקים!","Let's play!")+'</button>')+'<button class="big sec" onclick="friendAnswer(false)">'+tx("לא עכשיו","Not now")+'</button></div></div>';
+  $("ost").textContent="";
+ });
+ gr.onPeers(function(){if(gr&&fOpp&&!gr.peers().some(function(p){return !p.isMe}))friendLeft()});
+}
+function friendAnswer(yes){
+ if(!gr||fStarted)return;
+ gr.emit(yes?"ok":"no",{n:myName}).catch(function(){});
+ if(!yes){leaveOnline();show("s-mode");return}
+ $("olink").innerHTML="";startCountdown(false);
+}
+function startCountdown(host){
+ fStarted=true;curBet=fBet||0;names=[myName,fOpp];total=[0,0];round=0;pend=false;
+ var t=5;$("ost").textContent=tx("המשחק נגד "+fOpp+" מתחיל בעוד:","Your game against "+fOpp+" starts in:");
+ $("ocd").textContent=t;
+ cdT=setInterval(function(){
+  t--;if(t>0){$("ocd").textContent=t;return}
+  clearInterval(cdT);$("ocd").textContent="🚀";
+  if(host){var go=function(){if(round>=1||!gr){clearInterval(offerT);return}gr.emit("nx",{rnd:1}).catch(function(){})};go();offerT=setInterval(go,2000)}
+ },1000);
+}
+function friendLeft(){
+ if($("s-online").classList.contains("hide")){var b=document.querySelector("#bots .mut");if(b)b.textContent=tx("החבר התנתק","Your friend left");return}
+ clearInterval(cdT);clearInterval(offerT);
+ $("ost").textContent=tx("החבר התנתק.","Your friend left.");$("ocd").textContent="";
+ if(fHost&&!fStarted){fOpp="";$("ost").textContent=tx("החבר התנתק. ⏳ ממתין שיתחבר שוב...","Your friend left. ⏳ Waiting for them to join again...")}
+}

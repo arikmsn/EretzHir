@@ -17,7 +17,7 @@ function tourNext(){
  var L;do{L=LETTERS[Math.floor(Math.random()*LETTERS.length)]}while(L===lastL);lastL=L;T.L=L;
  T.ans=T.P.map(function(p,i){return i?CATS.map(function(c){if(Math.random()<p.miss)return"";var m=BANK[c].split(",").filter(function(w){return w.charAt(0)===L});return m.length?m[Math.floor(Math.random()*m.length)]:""}):[]});
  $("letter").textContent="?";$("rnd").textContent=T.round+"/"+T.rounds;$("myname").textContent=myName;
- var h="";CATS.forEach(function(c,k){h+='<div class="row"><label>'+c+'</label><input id="a'+k+'" autocomplete="off"></div>'});$("mine").innerHTML=h;
+ $("mine").innerHTML=ansRows();
  $("bots").innerHTML=T.P.slice(1).map(function(p){return'<div class="card"><b>'+p.e+' '+esc(p.n)+'</b><div class="mut">'+tx("כותב...","Writing...")+'</div></div>'}).join("");
  mode="tour";over=true;clearInterval(tm);clearInterval(ttm);$("clock").style.color="";$("clock").textContent=T.dur;
  show("s-game");window.scrollTo(0,0);
@@ -26,12 +26,11 @@ function tourNext(){
 async function tourEnd(){
  if(mode!=="tour")return;
  document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});
- var L=T.L,mine=CATS.map(function(c,k){return nm2($("a"+k).value)});
+ var L=T.L,mine=CATS.map(function(c,k){return cellStr($("a"+k).value)});
  await vcheck(mine,L);
  if(mode!=="tour")return;
  T.ans[0]=mine;
- var pts=T.P.map(function(){return CATS.map(function(){return 0})}),bad=CATS.map(function(){return false});
- CATS.forEach(function(c,k){T.P.forEach(function(p,i){var a=T.ans[i][k];if(!a)return;if(!(a.charAt(0).toUpperCase()===L&&okWord(c,a))){if(i===0)bad[k]=true;return}pts[i][k]=T.P.some(function(q,j){return j!==i&&nrm(T.ans[j][k])===nrm(a)})?5:10})});
+ var sr=scoreAll(T.ans,L),pts=sr.scores,bad=sr.wrong[0];
  T.P.forEach(function(p,i){p.rt=pts[i].reduce(function(a,b){return a+b},0);p.tot+=p.rt});
  $("clock").style.color="";
  tourShow(pts[0],bad);

@@ -22,14 +22,14 @@ await t("cleans words, judges them, caps the line", async () => {
     line: "<script>alert(1)</script>" + "ש".repeat(100) }] } }), judge: judgeAll, log: quiet });
   const r = await o.play({ lang: "he", letter: "ב", bots: ["pixel"] });
   const b = r.bots[0];
-  assert.equal(b.a[0], "ברזיל");
-  assert.equal(b.a[1], "", "wrong letter is blanked");
-  assert.equal(b.a[2], "", "wrong letter is blanked");
-  assert.equal(b.a[3].length, 30, "long word is cut to 30");
-  assert.ok(!b.a[4].includes("<"), "no markup");
-  assert.equal(b.a[5], "");
-  assert.equal(b.ok[6], false); assert.equal(b.why[6], "פרי");
-  assert.equal(b.ok[0], true); assert.equal(b.ok[5], null);
+  assert.deepEqual(b.a[0], ["ברזיל"]);
+  assert.deepEqual(b.a[1], [], "wrong letter is blanked");
+  assert.deepEqual(b.a[2], [], "wrong letter is blanked");
+  assert.equal(b.a[3][0].length, 30, "long word is cut to 30");
+  assert.ok(!(b.a[4][0] || "").includes("<"), "no markup");
+  assert.deepEqual(b.a[5], []);
+  assert.equal(b.ok[6][0], false); assert.equal(b.why[6][0], "פרי");
+  assert.equal(b.ok[0][0], true); assert.deepEqual(b.ok[5], []);
   assert.ok(!b.line.includes("<") && b.line.length <= 90);
 });
 
@@ -57,7 +57,7 @@ await t("no key -> disabled", async () => {
 await t("picks one of the valid options", async () => {
   const o = createOpponent({ anthropicClient: fake({ stop_reason: "end_turn", parsed_output: { bots: [{ answers: [["ברזיל", "בלגיה", "צרפת"], [], ["x"], [], [], [], []], line: "" }] } }), judge: judgeAll, log: quiet });
   const seen = new Set();
-  for (let i = 0; i < 10; i++) seen.add((await o.play({ lang: "he", letter: "ב", bots: ["pixel"] })).bots[0].a[0]);
+  for (let i = 0; i < 10; i++) seen.add((await o.play({ lang: "he", letter: "ב", bots: ["pixel"] })).bots[0].a[0][0]);
   assert.deepEqual([...seen].sort(), ["בלגיה", "ברזיל"]);
 });
 
@@ -72,7 +72,7 @@ await t("daily cap stops calls", async () => {
 await t("English letters are checked case-insensitively", async () => {
   const o = createOpponent({ anthropicClient: fake({ stop_reason: "end_turn", parsed_output: { bots: [{ answers: ["brazil", "Berlin", "Cat", "", "", "", ""], line: "Hi" }] } }), judge: { judge: async ({ items }) => ({ ok: items.map(() => true), why: items.map(() => "") }) }, log: quiet });
   const r = await o.play({ lang: "en", letter: "B", bots: ["nova"] });
-  assert.deepEqual(r.bots[0].a.slice(0, 3), ["brazil", "Berlin", ""]);
+  assert.deepEqual(r.bots[0].a.slice(0, 3), [["brazil"], ["Berlin"], []]);
 });
 
 console.log(pass + " passed");

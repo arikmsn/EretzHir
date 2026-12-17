@@ -17,7 +17,8 @@
  <div class="card">
   <h2>📜 איך משחקים?</h2>
   <ol>
-   <li>אפשר לשחק אונליין נגד חבר, או נגד סוכן AI ברולטת AI.</li>
+   <li>אפשר לשחק עם חבר (שולחים לו קישור הזמנה או QR), או נגד סוכן AI ברולטת AI.</li>
+   <li>💡 בונוס: אפשר לכתוב עד 3 תשובות בכל קטגוריה, מופרדות בפסיק (למשל: דני, דקלה). כל תשובה נכונה מקבלת ניקוד.</li>
    <li>בתחילת כל סיבוב מוגרלת אות.</li>
    <li>ממלאים בכל קטגוריה מילה שמתחילה באות שהוגרלה: ארץ, עיר, חי, צומח, דומם, שם ומקצוע.</li>
    <li>תשובות הבוטים מוסתרות, ואתה לא יודע כמה הם כבר כתבו.</li>
@@ -31,9 +32,9 @@
 
 <section id="s-name" class="hide"><div class="card"><h2>בחירת שם</h2><p class="mut">איך יקראו לך במשחק?</p><input id="nm" maxlength="16" placeholder="השם שלך"><div id="nmmsg" style="margin-top:8px;color:#d93025;font-weight:700"></div><div id="nmsug" class="row" style="flex-wrap:wrap"></div><button class="big" style="margin-top:12px" onclick="saveName()">המשך</button></div></section>
 
-<section id="s-mode" class="hide"><div class="card"><h2>איך תרצה לשחק?</h2><div class="modes"><button class="mode" onclick="goOnline()">🌍<br>אונליין</button><button class="mode" style="background:linear-gradient(135deg,#6c5ce7,#e84393)" onclick="goRoul()">🎰<br>רולטת AI</button><button class="mode" style="grid-column:1/-1;background:#8e44ad" onclick="goTrain()">🎓<br>אימון</button><button class="mode" style="grid-column:1/-1;background:#d98a00" onclick="goTour()">🏆<br>תחרויות</button></div></div></section>
+<section id="s-mode" class="hide"><div class="card"><h2>איך תרצה לשחק?</h2><div class="modes"><button class="mode" onclick="goOnline()">👫<br>שחק עם חבר</button><button class="mode" style="background:linear-gradient(135deg,#6c5ce7,#e84393)" onclick="goRoul()">🎰<br>רולטת AI</button><button class="mode" style="grid-column:1/-1;background:#8e44ad" onclick="goTrain()">🎓<br>אימון</button><button class="mode" style="grid-column:1/-1;background:#d98a00" onclick="goTour()">🏆<br>תחרויות</button></div></div></section>
 
-<section id="s-online" class="hide"><div class="card"><h2>🌍 משחק אונליין</h2><p>השם שלך: <b id="omy"></b></p><p class="mut" id="oconn">מתחבר...</p><div class="row" id="ochips" style="flex-wrap:wrap"></div><p><b>כמה גביעים להמר?</b> <span class="mut">(שני השחקנים צריכים להסכים)</span></p><input id="obet" type="number" min="0" value="0" style="max-width:120px" oninput="var m=Math.max(0,tro+50);if(parseInt(this.value)>m)this.value=m"><p><b>עם מי תשחק?</b></p><div class="row"><input id="oname" maxlength="16" placeholder="שם החבר"><button onclick="sendInv()">צירוף</button></div><p id="ost" class="mut"></p></div></section>
+<section id="s-online" class="hide"><div class="card"><h2>👫 שחק עם חבר</h2><p class="mut">משחקים רק מול מי שאתם מכירים: יוצרים קישור, שולחים לחבר, וכשהוא מתחבר המשחק מתחיל.</p><div id="oview"></div></div></section>
 
 <section id="s-train" class="hide"><div class="card"><h2 id="thead"></h2><div class="wheel" id="twheel" dir="ltr"><div class="arrow">▼</div><div class="strip" id="tstrip"></div><div class="mark"></div></div><div class="letter" id="tletter">?</div><div id="tstep"></div></div></section>
 
@@ -41,23 +42,13 @@
 
 <section id="s-tres" class="hide"><div class="card"><h2 id="trh"></h2><div class="scroll"><table id="trt"></table></div><p id="tmine" class="mut" style="margin-top:10px"></p></div><div class="card"><div class="row"><button class="big" id="trnext"></button><button class="big sec" id="trmenu" onclick="trMenu()"></button></div></div></section>
 
-<section id="s-setup" class="hide">
- <div class="card">
-  <h2>בחירת בוט</h2>
-  
-  <p><b>נגד מי תשחק? (אפשר לבחור עד שלושה)</b></p>
-  <div class="roster" id="nb"></div><p id="nobet" class="hide" style="color:#d93025;font-weight:700"></p>
-  <button class="big" onclick="startGame()">התחל משחק</button>
- </div>
-</section>
-
 <section id="s-roul" class="hide">
  <div class="card">
   <h2>🎰 רולטת AI</h2>
   <p class="mut">הרולטה בוחרת סוכן AI אקראי, כל אחד ברמה אחרת ועם אישיות משלו. מול מי שהיא נופלת, נגדו משחקים.</p>
+  <div class="rstep"><b>1. על כמה גביעים משחקים?</b><div class="chips" id="rchips"></div><p class="mut rnote" id="rnote"></p></div>
   <div class="rwheel" id="rwheel" dir="ltr"><div class="arrow">▼</div><div class="rstrip" id="rstrip"></div><div class="rmark"></div></div>
-  <label class="bet" style="max-width:240px;margin:8px auto"><small>כמה גביעים לשים?</small><input type="number" id="rbet" min="0" max="20" value="0"></label>
-  <button class="big" id="rspin" onclick="roulSpin()">🎰 סובבו את הרולטה</button>
+  <button class="big" id="rspin" onclick="roulSpin()" disabled>🎰 סובבו את הרולטה</button>
   <div id="rres"></div>
  </div>
 </section>
@@ -80,13 +71,15 @@
 </section>
 </main>
 <button id="gear" class="gear hide" onclick="gearOpen()" aria-label="הגדרות">⚙️</button>
+<button id="back" class="gear back hide" onclick="goBack()" aria-label="חזרה">→</button>
 <button id="help" class="gear help hide" onclick="rulesOpen()" aria-label="כללי המשחק">❔</button>
 <div id="rulesm" class="modal hide" onclick="if(event.target===this)this.classList.add('hide')"><div class="card"><h2>📜 כללי המשחק</h2><ol id="rulesl" class="rules"></ol><button class="big" onclick="$('rulesm').classList.add('hide')">סגור</button></div></div>
 <div id="tbadge" class="tbadge hide">🏆 <b id="tn">50</b></div>
 <div id="gearm" class="modal hide"><div class="card"><h2>⚙️ הגדרות</h2><p>השם שלך: <b id="sn"></b></p><button class="big" onclick="gearGo('s-name')">✏️ החלפת שם</button><div class="row" style="margin-top:10px"><button class="big sec" onclick="setLang('he')">עברית</button><button class="big sec" onclick="setLang('en')">English</button></div><p class="mut" style="font-size:.85rem;margin:10px 0 0">❗ מי שיורד למינוס 50 גביעים לא יכול יותר לשחק על גביעים!</p><div class="row" style="margin-top:10px"><button class="big sec" onclick="gearGo('s-open')">מסך פתיחה</button><button class="big sec" onclick="$('gearm').classList.add('hide');rulesOpen()">איך משחקים</button></div><button class="big sec" style="margin-top:10px" onclick="gearGo('s-mode')">🎮 בחירת סוג משחק</button><button class="big" style="margin-top:10px;background:var(--mut)" onclick="$('gearm').classList.add('hide')">סגור</button></div></div>
-<div id="invm" class="modal hide"><div class="card"><h2 id="invt"></h2><div class="row"><button class="big" id="invy" onclick="invYes()">אישור</button><button class="big" style="background:var(--mut)" onclick="invNo()">דחייה</button></div></div></div>
+</div>
 
 <script src="js/config.js"></script>
+<script src="js/vendor/qrcode.js"></script>
 <script src="js/platform.js"></script>
 <script src="js/data.js"></script>
 <script src="js/game.js"></script>
