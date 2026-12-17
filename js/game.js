@@ -2,7 +2,16 @@ var foes=[],aiSeq=0,aiDone=true,wrong=[],names=[],total=[],round=0,answers=[],sc
 function $(i){return document.getElementById(i)}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function show(id){document.body.className=id==="s-intro"?"blue":"sea";$("gear").classList.toggle("hide",id==="s-open");$("tbadge").classList.toggle("hide",id==="s-open");$("help").classList.toggle("hide",id==="s-open"||id==="s-intro");$("back").classList.toggle("hide",id==="s-open");curScreen=id;if(id==="s-intro"){try{localStorage.setItem("ei_intro","1")}catch(e){}}if(id==="s-name"){$("nm").value=myName||"";$("nmmsg").textContent="";$("nmsug").textContent=""}if(id==="s-game")$("fbtn").classList.toggle("hide",mode==="tour");if(mode==="on"&&["s-game","s-score","s-online"].indexOf(id)<0)leaveOnline();if(mode==="tour"&&["s-game","s-tres","s-tour"].indexOf(id)<0){clearInterval(ttm);mode=""}["s-open","s-name","s-intro","s-mode","s-roul","s-game","s-score","s-online","s-train","s-tour","s-tres"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});}
-function stop(){clearInterval(tm);over=true}
+function stop(){clearInterval(tm);over=true;graceEnd();graceP=-1}
+// When someone presses "סיימתי", the others get GRACE_S seconds to finish writing.
+var GRACE_S=3,graceT=null,graceP=-1;
+function graceStart(who,done){
+ if(graceT)return;var t=GRACE_S,e=$("grace");
+ var draw=function(){e.textContent=t>1?tx("⏱️ "+who+" סיים! נשארו לך "+t+" שניות","⏱️ "+who+" finished! You have "+t+" seconds left"):tx("⏱️ "+who+" סיים! נשארה לך שנייה אחת","⏱️ "+who+" finished! You have 1 second left")};
+ draw();e.classList.remove("hide");
+ graceT=setInterval(function(){t--;if(t>0){draw();return}graceEnd();done()},1000);
+}
+function graceEnd(){if(graceT){clearInterval(graceT);graceT=null}var e=$("grace");if(e)e.classList.add("hide")}
 function cap(){return Math.min(20,Math.max(0,tro+50))}
 // Starts a game against a list of opponents (classic bots or AI roulette agents).
 function startVs(list,betList){
@@ -46,10 +55,12 @@ function tick(){
     
     if(sec>=tfin[b]&&tfin[b]<best){best=tfin[b];first=b}
   }
-  if(first>0)finish(first);
+  if(first>0&&graceP<0){graceP=first;var bc=document.querySelectorAll("#bots .mut")[first-1];if(bc)bc.textContent=tx("סיים ✓","Done ✓");graceStart(names[first],function(){finish(graceP)})}
 }
 async function finish(p){
   if(over)return;
+  if(graceP>0)p=graceP;// a bot already finished first; the player only ended the grace time early
+  graceP=-1;
   stop();aiDone=true;
   answers=[CATS.map(function(c,k){return cellStr($("a"+k).value)})];
   for(var b=1;b<names.length;b++)answers[b]=window._bot[b];
