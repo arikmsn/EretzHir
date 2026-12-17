@@ -31,7 +31,7 @@
 
 <section id="s-name" class="hide"><div class="card"><h2>בחירת שם</h2><p class="mut">איך יקראו לך במשחק?</p><input id="nm" maxlength="16" placeholder="השם שלך"><div id="nmmsg" style="margin-top:8px;color:#d93025;font-weight:700"></div><div id="nmsug" class="row" style="flex-wrap:wrap"></div><button class="big" style="margin-top:12px" onclick="saveName()">המשך</button></div></section>
 
-<section id="s-mode" class="hide"><div class="card"><h2>איך תרצה לשחק?</h2><div class="modes"><button class="mode" onclick="goOnline()">🌍<br>אונליין</button><button class="mode sec" onclick="show('s-setup')">🤖<br>בוט</button><button class="mode" style="grid-column:1/-1;background:#8e44ad" onclick="goTrain()">🎓<br>אימון</button><button class="mode" style="grid-column:1/-1;background:#d98a00" onclick="goTour()">🏆<br>תחרויות</button></div></div></section>
+<section id="s-mode" class="hide"><div class="card"><h2>איך תרצה לשחק?</h2><div class="modes"><button class="mode" onclick="goOnline()">🌍<br>אונליין</button><button class="mode sec" onclick="show('s-setup')">🤖<br>בוט</button><button class="mode" style="grid-column:1/-1;background:linear-gradient(135deg,#6c5ce7,#e84393)" onclick="goRoul()">🎰<br>רולטת AI</button><button class="mode" style="grid-column:1/-1;background:#8e44ad" onclick="goTrain()">🎓<br>אימון</button><button class="mode" style="grid-column:1/-1;background:#d98a00" onclick="goTour()">🏆<br>תחרויות</button></div></div></section>
 
 <section id="s-online" class="hide"><div class="card"><h2>🌍 משחק אונליין</h2><p>השם שלך: <b id="omy"></b></p><p class="mut" id="oconn">מתחבר...</p><div class="row" id="ochips" style="flex-wrap:wrap"></div><p><b>כמה גביעים להמר?</b> <span class="mut">(שני השחקנים צריכים להסכים)</span></p><input id="obet" type="number" min="0" value="0" style="max-width:120px" oninput="var m=Math.max(0,tro+50);if(parseInt(this.value)>m)this.value=m"><p><b>עם מי תשחק?</b></p><div class="row"><input id="oname" maxlength="16" placeholder="שם החבר"><button onclick="sendInv()">צירוף</button></div><p id="ost" class="mut"></p></div></section>
 
@@ -51,6 +51,17 @@
  </div>
 </section>
 
+<section id="s-roul" class="hide">
+ <div class="card">
+  <h2>🎰 רולטת AI</h2>
+  <p class="mut">הרולטה בוחרת סוכן AI אקראי, כל אחד ברמה אחרת ועם אישיות משלו. מול מי שהיא נופלת, נגדו משחקים.</p>
+  <div class="rwheel" id="rwheel" dir="ltr"><div class="arrow">▼</div><div class="rstrip" id="rstrip"></div><div class="rmark"></div></div>
+  <label class="bet" style="max-width:240px;margin:8px auto"><small>כמה גביעים לשים?</small><input type="number" id="rbet" min="0" max="20" value="0"></label>
+  <button class="big" id="rspin" onclick="roulSpin()">🎰 סובבו את הרולטה</button>
+  <div id="rres"></div>
+ </div>
+</section>
+
 <section id="s-game" class="hide">
  <div class="card"><div class="mut" style="text-align:center">סיבוב <span id="rnd"></span> - האות היא</div><div class="wheel" id="wheel" dir="ltr"><div class="arrow">▼</div><div class="strip" id="strip"></div><div class="mark"></div></div><div class="letter" id="letter"></div><div class="mut" style="text-align:center">זמן: <span id="clock">0</span> שניות</div></div>
  <div class="bots" id="bots"></div>
@@ -63,7 +74,7 @@
   <p class="mut"><b id="who"></b> סיים ראשון. אפס באדום אומר שהתשובה לא מתאימה לקטגוריה או לאות.</p>
   <div class="scroll"><table id="tbl"></table></div>
  </div>
- <div class="card"><div class="win" id="roundwin"></div><div class="win" id="trores" style="font-size:1.1rem"></div><div id="totals" style="text-align:center"></div>
+ <div class="card"><div class="win" id="roundwin"></div><div class="win" id="trores" style="font-size:1.1rem"></div><div id="quips"></div><div id="totals" style="text-align:center"></div>
   <div class="row"><button class="big" onclick="mode=='on'?onNext():nextRound()">סיבוב הבא</button><button class="big sec" onclick="show('s-mode')">חזרה לתפריט</button></div>
  </div>
 </section>
@@ -85,6 +96,7 @@
 <script src="js/tour.js"></script>
 <script src="js/validate.js"></script>
 <script src="js/wheel.js"></script>
+<script src="js/agents.js"></script>
 <script src="js/online.js"></script>
 <script src="js/main.js"></script>
 </body>

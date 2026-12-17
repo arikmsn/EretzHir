@@ -28,6 +28,6 @@ function tryShow(){
  scores=names.map(function(){return CATS.map(function(){return 0})});
  wrong=names.map(function(){return CATS.map(function(){return false})});
  CATS.forEach(function(c,k){answers.forEach(function(row,i){var a=row[k];if(!a)return;if(!(a.charAt(0).toUpperCase()===L&&okWord(c,a))){wrong[i][k]=true;return}scores[i][k]=answers.some(function(r2,j){return j!==i&&nrm(r2[k])===nrm(a)})?5:10})});
- $("who").textContent=first||names[1];pend=true;settle([0,curBet]);drawScore();show("s-score");window.scrollTo(0,0);
+ $("who").textContent=first||names[1];pend=true;settle([0,curBet]);drawScore();$("quips").innerHTML="";show("s-score");window.scrollTo(0,0);
 }
 function onSc(m){var d=m.data||{};if(d.rnd!==round||!shown)return;var p=names.indexOf(d.n),k=d.k;if(p<0||!(k===(k|0)&&k>=0&&k<CATS.length)||[0,5,10].indexOf(d.v)<0)return;scores[p][k]=d.v;wrong[p][k]=false;drawScore()}

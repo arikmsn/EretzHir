@@ -277,7 +277,7 @@ export function parseJudgeRequest(body) {
   return { lang, items };
 }
 
-export function createJudge({ baseUrl, token, model = "gpt-oss-120b", anthropicKey, claudeModel = "claude-opus-5-5", anthropicClient = null, pool = null, log = console, fetchImpl = globalThis.fetch } = {}) {
+export function createJudge({ baseUrl, token, model = "gpt-oss-120b", anthropicKey, claudeModel = "claude-opus-5-5", anthropicClient = null, pool = null, dailyCap = 5000, log = console, fetchImpl = globalThis.fetch } = {}) {
   // Provider: Claude (Anthropic API) when a key or client is given, else Neon AI Gateway.
   const useClaude = !!(anthropicKey || anthropicClient);
   const enabled = useClaude || !!(baseUrl && token);
@@ -381,7 +381,7 @@ export function createJudge({ baseUrl, token, model = "gpt-oss-120b", anthropicK
     const out = await cached(lang, items);
     const miss = [];
     out.forEach((v, i) => { if (!v) miss.push(i); });
-    if (miss.length && enabled && allow(ip)) {
+    if (miss.length && enabled && allow(ip) && (await takeQuota(pool, "judge", dailyCap, log))) {
       const sub = miss.map((i) => items[i]);
       const v = await ask(lang, sub);
       if (v) {
@@ -408,4 +408,164 @@ export function corsFor(allowed) {
       "vary": "origin",
     }),
   };
+}
+
+// ---------------------------------------------------------------------------
+// AI opponents: Claude writes the bots' answers for a round, in character.
+//
+// The client sends only a language, the round's letter and 1-3 persona ids.
+// Personas, levels and styles live here (no free text from the client).
+// Every word is checked to start with the letter, then judged with the same
+// judge (and cache) as the player's words, so the client can score it.
+
+export const PERSONAS = {
+  // The four classic bots (index order matches BOTS in js/game.js).
+  danny:    { level: 0, he: ["דני", "ילד נלהב ושמח שמתלהב מכל אות"], en: ["Danny", "an excited, cheerful kid who gets hyped about every letter"] },
+  noa:      { level: 1, he: ["נועה", "חברה רגועה ונחמדה, קצת מתבדחת"], en: ["Emma", "a relaxed, friendly player with a light sense of humour"] },
+  itay:     { level: 2, he: ["איתי", "שחקן תחרותי ושחצן שבטוח שינצח"], en: ["Ethan", "a cocky, competitive player who is sure he will win"] },
+  robotx:   { level: 3, he: ["רובוט-אקס", "רובוט שמדבר כמו מכונה, בפקודות ובאחוזים"], en: ["Robot-X", "a robot that talks like a machine, in commands and percentages"] },
+  // AI roulette agents.
+  pixel:    { level: 0, he: ["פיקסל", "רובוט תינוק שרק למד לדבר ומתרגש מכל מילה"], en: ["Pixel", "a baby robot who just learned to talk and is thrilled by every word"] },
+  glitch:   { level: 0, he: ["גליץ'", "רובוט עם באג שמגמגם ומתקן את עצמו באמצע"], en: ["Glitch", "a buggy robot that stutters and corrects itself mid-sentence"] },
+  savta:    { level: 1, he: ["סבתא AI", "סבתא חמה ודואגת ששואלת אם אכלת"], en: ["Granny AI", "a warm, fussing grandma who asks if you have eaten"] },
+  captain:  { level: 1, he: ["קפטן קוד", "פיראט ים שמדבר בסלנג של שודדי ים"], en: ["Captain Code", "a sea pirate who talks in pirate slang"] },
+  chef:     { level: 2, he: ["שף ביט", "שף דרמטי שמדבר במטאפורות של אוכל"], en: ["Chef Byte", "a dramatic chef who speaks in food metaphors"] },
+  sergeant: { level: 2, he: ["סמל מגה", "סמל קשוח שצועק פקודות"], en: ["Sergeant Mega", "a tough drill sergeant who barks orders"] },
+  prof:     { level: 3, he: ["פרופ' נוירון", "פרופסור יהיר שמתהדר בידע שלו"], en: ["Prof. Neuron", "a pompous professor who shows off his knowledge"] },
+  nova:     { level: 3, he: ["נובה", "בינה מלאכותית רגועה מהעתיד שמדברת על כוכבים"], en: ["Nova", "a calm AI from the future who talks about the stars"] },
+};
+
+const LEVEL_HINT = {
+  he: [
+    "מתחיל: המילה הראשונה והנפוצה ביותר שעולה לראש. לפעמים טועה בתום לב ושם מילה בקטגוריה הלא נכונה.",
+    "בינוני: מילים מוכרות ונפוצות, אבל לא תמיד הראשונה שעולה לראש.",
+    "קשה: מילים פחות נפוצות, נמנע מהתשובות הכי צפויות.",
+    "מאסטר: מילים אמיתיות ונדירות שסביר ששחקנים אחרים לא יכתבו.",
+  ],
+  en: [
+    "beginner: the first, most common word that comes to mind. Sometimes makes an honest mistake and puts a word in the wrong category.",
+    "medium: familiar, common words, but not always the first one that comes to mind.",
+    "hard: less common words, avoiding the most predictable answers.",
+    "master: real but rare words that other players are unlikely to write.",
+  ],
+};
+
+const LETTERS = {
+  he: "אבגדהזחטיכלמנסעפצקרשת".split(""),
+  en: "ABCDEFGHIJKLMNOPRSTUVW".split(""),
+};
+
+export function parseOpponentRequest(body) {
+  if (!body || typeof body !== "object") return null;
+  const lang = body.lang === "en" ? "en" : body.lang === "he" ? "he" : null;
+  if (!lang || !LETTERS[lang].includes(body.letter)) return null;
+  if (!Array.isArray(body.bots) || body.bots.length < 1 || body.bots.length > 3) return null;
+  const bots = [];
+  for (const id of body.bots) {
+    if (typeof id !== "string" || !Object.hasOwn(PERSONAS, id) || bots.includes(id)) return null;
+    bots.push(id);
+  }
+  return { lang, letter: body.letter, bots };
+}
+
+function startsWithLetter(word, letter, lang) {
+  return lang === "en" ? word.charAt(0).toUpperCase() === letter : word.charAt(0) === letter;
+}
+
+function opponentPrompt(lang, letter, bots, nonce) {
+  const cats = CATS[lang];
+  const who = bots.map((id, i) => {
+    const p = PERSONAS[id], [name, style] = p[lang];
+    return lang === "he"
+      ? `${i + 1}. ${name}: ${style}. רמה: ${LEVEL_HINT.he[p.level]}`
+      : `${i + 1}. ${name}: ${style}. Level: ${LEVEL_HINT.en[p.level]}`;
+  }).join("\n");
+  return lang === "he"
+    ? `אתה כותב תשובות במשחק ארץ עיר בשם הדמויות הבאות. האות של הסיבוב: ${letter}. הקטגוריות לפי הסדר: ${cats.join(", ")}.
+לכל דמות כתוב בדיוק ${cats.length} תשובות, אחת לכל קטגוריה לפי הסדר, וכל תשובה מתחילה באות ${letter}. התאם את המילים לרמה של הדמות. אל תמציא מילים: אם אין מילה אמיתית מתאימה, השאר מחרוזת ריקה. דמויות שונות לא צריכות לכתוב אותן מילים.
+בנוסף, לכל דמות כתוב ב-line משפט אחד קצר (עד 12 מילים) בעברית, בסגנון שלה, על האות או על הסיבוב. בלי לפנות לשחקן בשמו.
+מספר גיוון לסיבוב הזה (השתמש בו כדי לבחור מילים אחרות מבפעם הקודמת): ${nonce}.
+הדמויות, באותו סדר שבו תחזיר אותן:
+${who}`
+    : `You write answers in a Categories (Scattergories) game on behalf of the characters below. The round's letter: ${letter}. The categories, in order: ${cats.join(", ")}.
+For each character write exactly ${cats.length} answers, one per category in order, each starting with the letter ${letter}. Match the words to the character's level. Do not invent words: if there is no real word that fits, use an empty string. Different characters should not write the same words.
+Also give each character a line: one short sentence (at most 12 words) in English, in their style, about the letter or the round. Do not address the player by name.
+Variety number for this round (use it to pick different words than last time): ${nonce}.
+The characters, in the order you return them:
+${who}`;
+}
+
+// Daily call cap kept in Postgres, so it holds across isolates. Returns true
+// when the call may go ahead. Without a pool (tests) it always allows.
+export async function takeQuota(pool, kind, cap, log = console) {
+  if (!pool || !cap) return true;
+  try {
+    const r = await pool.query(
+      "INSERT INTO ei_usage (day, kind, n) VALUES (current_date, $1, 1) ON CONFLICT (day, kind) DO UPDATE SET n = ei_usage.n + 1 RETURNING n",
+      [kind]);
+    return r.rows[0].n <= cap;
+  } catch (e) {
+    log.error("[quota]", e.message || e);
+    return true;
+  }
+}
+
+export function createOpponent({ anthropicKey, anthropicClient = null, claudeModel = "claude-opus-5-5", judge, pool = null, dailyCap = 1500, log = console } = {}) {
+  const enabled = !!(anthropicKey || anthropicClient);
+  const client = anthropicClient || (anthropicKey ? new Anthropic({ apiKey: anthropicKey, timeout: 30000, maxRetries: 1 }) : null);
+  const format = betaZodOutputFormat(z.object({ bots: z.array(z.object({ answers: z.array(z.string()), line: z.string() })) }));
+  const buckets = new Map();
+  function allow(ip) {
+    const now = Date.now();
+    let b = buckets.get(ip);
+    if (!b || now - b.at > 60000) { b = { n: 0, at: now }; buckets.set(ip, b); }
+    if (buckets.size > 5000) buckets.clear();
+    return ++b.n <= 12;
+  }
+
+  // Returns { bots: [{ id, a: [7], ok: [7], why: [7], line }] } or null.
+  async function play({ lang, letter, bots }, ip = "?") {
+    if (!enabled || !allow(ip)) return null;
+    if (!(await takeQuota(pool, "opponent", dailyCap, log))) { log.error("[opponent] daily cap reached"); return null; }
+    let msg;
+    try {
+      const nonce = Math.floor(Math.random() * 1e6);
+      msg = await client.beta.messages.parse({
+        model: claudeModel,
+        max_tokens: 16000,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        output_config: { effort: "low", format },
+        messages: [{ role: "user", content: opponentPrompt(lang, letter, bots, nonce) }],
+      });
+    } catch (e) {
+      log.error("[opponent] claude", e?.status || "", e?.message || e);
+      return null;
+    }
+    if (msg.stop_reason === "refusal") { log.error("[opponent] refused", msg.stop_details?.category || ""); return null; }
+    const got = msg.parsed_output?.bots;
+    if (!Array.isArray(got) || got.length !== bots.length) { log.error("[opponent] reply has", got?.length, "bots for", bots.length); return null; }
+    const n = CATS[lang].length;
+    const out = bots.map((id, i) => {
+      const raw = Array.isArray(got[i].answers) ? got[i].answers : [];
+      const a = [];
+      for (let k = 0; k < n; k++) {
+        const w = String(raw[k] || "").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e<>]/g, "").trim().slice(0, 30);
+        a.push(w && startsWithLetter(w, letter, lang) ? w : "");
+      }
+      return { id, a, ok: a.map(() => null), why: a.map(() => ""), line: String(got[i].line || "").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e<>]/g, "").trim().slice(0, 90) };
+    });
+    // Judge every non-empty word once (shared cache with the player's words).
+    const items = [], where = [];
+    out.forEach((b, i) => b.a.forEach((w, k) => { if (w) { items.push([CATS[lang][k], w]); where.push([i, k]); } }));
+    if (items.length && judge) {
+      const v = await judge.judge({ lang, items }, ip);
+      where.forEach(([i, k], j) => { out[i].ok[k] = v.ok[j]; out[i].why[k] = v.why[j] || ""; });
+    }
+    const u = msg.usage || {};
+    log.log?.(`[opponent] ${bots.join(",")} ${letter} in=${u.input_tokens} out=${u.output_tokens}`);
+    return { bots: out };
+  }
+
+  return { play, enabled };
 }

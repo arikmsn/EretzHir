@@ -103,6 +103,26 @@
     sid: sid,
     // Returns {ok:[true|false|null], why:[string]} (one entry per item) or null when unreachable.
     // An older server answers {ok:[bool]} without why, or {ok:null}.
+    // AI opponents for a round: {bots:[{id,a:[7],ok:[7],why:[7],line}]} or null.
+    opponent: function (lang, letter, ids) {
+      if (!api || !window.fetch) return Promise.resolve(null);
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+      function once() {
+        return fetch(api + "/opponent", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ lang: lang, letter: letter, bots: ids }), signal: ctrl && ctrl.signal
+        }).then(function (r) { if (r.status >= 500) throw new Error("http " + r.status); return r.ok ? r.json() : null; });
+      }
+      return once()
+        .catch(function (e) {
+          if (ctrl && ctrl.signal.aborted) throw e;
+          return new Promise(function (res) { setTimeout(res, 1200); }).then(once);
+        })
+        .then(function (j) { return j && Array.isArray(j.bots) ? j : null; })
+        .catch(function () { return null; })
+        .then(function (v) { clearTimeout(t); return v; });
+    },
     // One retry after a short pause on a network error or 5xx: Neon can answer
     // a transient 503 while it starts a new function node.
     judge: function (lang, items) {

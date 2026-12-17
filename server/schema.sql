@@ -29,3 +29,11 @@ CREATE TABLE IF NOT EXISTS ei_words (
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (lang, cat, word)
 );
+
+-- Daily call counters for the paid model routes (see takeQuota in core.js).
+CREATE TABLE IF NOT EXISTS ei_usage (
+  day  date NOT NULL,
+  kind text NOT NULL,                 -- judge | opponent
+  n    integer NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, kind)
+);
