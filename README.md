@@ -78,8 +78,18 @@ neon functions get game
 
 ### שופט המילים
 
-מילה שמתחילה באות הנכונה אבל לא נמצאת במאגר נשלחת ל-`POST /judge`. הפונקציה בודקת קודם בטבלת `ei_words` (פסקי דין קודמים), ורק מילים חדשות נשלחות למודל דרך Neon AI Gateway (ברירת מחדל `gpt-oss-120b`, נקבע ב-`JUDGE_MODEL` ב-`neon.ts`). לכל מילה שנפסלה המודל מחזיר סיבה קצרה, והיא מוצגת מתחת למילה בטבלת הניקוד, באימון ובטורניר, וגם אצל היריב באונליין. מילה שאושרה ע"י המודל מסומנת ב-🤖.
+מילה שמתחילה באות הנכונה אבל לא נמצאת במאגר נשלחת ל-`POST /judge`. הפונקציה בודקת קודם בטבלת `ei_words` (פסקי דין קודמים), ורק מילים חדשות נשלחות למודל. לכל מילה שנפסלה המודל מחזיר סיבה קצרה, והיא מוצגת מתחת למילה בטבלת הניקוד, באימון ובטורניר, וגם אצל היריב באונליין. מילה שאושרה ע"י המודל מסומנת ב-🤖.
 
-כשהמודל לא זמין, המילה מתקבלת ומסומנת "לא נבדק". כרגע ה-Gateway חסום בחשבון ("paid_plan_required"), וצריך להפעיל אותו בעמוד ה-Billing של Neon.
+**ספק המודל:**
+- **Claude** (מומלץ): כשמוגדר `ANTHROPIC_API_KEY`, השופט קורא ל-Anthropic API עם `claude-opus-5-5` (נקבע ב-`CLAUDE_MODEL` ב-`neon.ts`), effort נמוך ופלט מובנה (structured outputs). מופעלים גם fallbacks בצד השרת (`fallbacks: "default"`), כך שאם המודל מסרב לבקשה היא עוברת אוטומטית למודל אחר.
+- **Neon AI Gateway**: בלי מפתח Anthropic, השופט פונה ל-Gateway (ברירת מחדל `gpt-oss-120b`). כרגע ה-Gateway חסום בחשבון ("paid_plan_required").
 
-בדיקות: `node server/judge.test.mjs` (בלי רשת), ואחרי שה-Gateway פעיל `node --env-file=.env.local server/judge-eval.mjs` משווה מודלים על 12 מקרים בעברית.
+כשאף מודל לא זמין, המילה מתקבלת ומסומנת "לא נבדק".
+
+**חיבור מפתח Claude** (המפתח נשאר אצלכם, לא בגיט ולא בצ'אט):
+1. יוצרים מפתח ב-Claude Console: https://platform.claude.com/settings/keys
+2. מוסיפים שורה ל-`.env.local`: `ANTHROPIC_API_KEY=...`
+3. פורסים: `npx neon deploy --env .env.local`
+4. `npm run server` המקומי קורא את אותו מפתח מ-`.env.local`.
+
+בדיקות: `node server/judge.test.mjs` (בלי רשת), ו-`node --env-file=.env.local server/judge-eval.mjs` מריץ 12 מקרים בעברית מול מודלים ב-Gateway.

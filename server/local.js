@@ -14,6 +14,8 @@ const judge = createJudge({
   baseUrl: process.env.NEON_AI_GATEWAY_BASE_URL,
   token: process.env.NEON_AI_GATEWAY_TOKEN,
   model: process.env.JUDGE_MODEL || undefined,
+  anthropicKey: process.env.ANTHROPIC_API_KEY || undefined,
+  claudeModel: process.env.CLAUDE_MODEL || undefined,
   pool,
 });
 const cors = corsFor(process.env.ALLOWED_ORIGINS || "http://localhost:5173");
@@ -22,7 +24,7 @@ const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin;
   const h = { "content-type": "application/json", ...cors.headers(origin) };
   if (req.method === "OPTIONS") { res.writeHead(cors.isAllowed(origin) ? 204 : 403, h); return res.end(); }
-  if (req.url === "/" && req.method === "GET") { res.writeHead(200, h); return res.end(JSON.stringify({ ok: true, judge: judge.enabled, sockets: relay.size })); }
+  if (req.url === "/" && req.method === "GET") { res.writeHead(200, h); return res.end(JSON.stringify({ ok: true, judge: judge.provider, sockets: relay.size })); }
   if (req.url === "/judge" && req.method === "POST") {
     if (!cors.isAllowed(origin)) { res.writeHead(403, h); return res.end("{}"); }
     let body = "";
@@ -38,4 +40,4 @@ const server = http.createServer(async (req, res) => {
 
 const wss = new WebSocketServer({ server, path: "/ws", verifyClient: ({ origin }) => cors.isAllowed(origin) });
 wss.on("connection", (ws) => relay.attach(ws));
-server.listen(port, () => console.log(`eretz-ir local backend on http://localhost:${port} (judge ${judge.enabled ? "on" : "off: accept-all fallback"})`));
+server.listen(port, () => console.log(`eretz-ir local backend on http://localhost:${port} (judge: ${judge.provider}${judge.enabled ? " " + judge.model : ", accept-all fallback"})`));

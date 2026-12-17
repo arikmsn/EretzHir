@@ -7,7 +7,8 @@
 // local runners) see the same lobby and the same game.
 //
 // createJudge(): validates words that are not in the word bank by asking an
-// LLM through Neon AI Gateway, with a short reason for each rejection.
+// LLM (Claude through the Anthropic API when ANTHROPIC_API_KEY is set,
+// otherwise Neon AI Gateway), with a short reason for each rejection.
 // Verdicts are cached in ei_words. A word the model could not judge comes
 // back as null, and the client then accepts it (the original fallback).
 
@@ -203,9 +204,22 @@ const CATS = {
   he: ["ארץ", "עיר", "חי", "צומח", "דומם", "שם", "מקצוע"],
   en: ["Country", "City", "Animal", "Plant", "Object", "Name", "Job"],
 };
-const PROMPTS = {
-  he: "אתה שופט במשחק ארץ עיר בעברית. לכל פריט ברשימה (זוג של קטגוריה ומילה) קבע אם המילה היא תשובה אמיתית וסבירה בקטגוריה. היה נדיב: קבל מילים ושמות נדירים או לא מוכרים, שמות פרטיים (גם לועזיים), ערים ויישובים קטנים, צורות רבים, כתיב חלופי וכתיב חסר. דחה רק מילים בדויות, שגיאות שהופכות את המילה ללא מזוהה, או מילים שלא שייכות לקטגוריה. הקטגוריות: ארץ=מדינה, עיר=עיר או יישוב, חי=בעל חיים, צומח=צמח או פרי או ירק או עץ או פרח, דומם=חפץ או דבר דומם, שם=שם פרטי, מקצוע=מקצוע. החזר JSON בלבד: מערך באותו אורך ובאותו סדר, ולכל פריט אובייקט {\"ok\":true} או {\"ok\":false,\"why\":\"סיבה קצרה בעברית, עד 6 מילים\"}. דוגמה: [{\"ok\":true},{\"ok\":false,\"why\":\"זה מקצוע, לא בעל חיים\"}]. הפריטים: ",
-  en: "You are the judge in a Categories game (Scattergories). For each item in the list (a pair of category and word) decide whether the word is a real, reasonable answer in that category. Be generous: accept rare or unfamiliar words, first names (including foreign ones), small towns, plurals and alternative spellings. Reject only made-up words, misspellings that make the word unrecognisable, or words that do not belong to the category. Categories: Country, City (or town), Animal, Plant (plant, fruit, vegetable, tree or flower), Object (an inanimate thing), Name (a first name), Job. Return JSON only: an array in the same order and length, with one object per item, either {\"ok\":true} or {\"ok\":false,\"why\":\"short reason, at most 6 words\"}. Example: [{\"ok\":true},{\"ok\":false,\"why\":\"a job, not an animal\"}]. Items: ",
+// What a valid answer is, shared by both providers.
+const RULES = {
+  he: "אתה שופט במשחק ארץ עיר בעברית. לכל פריט ברשימה (זוג של קטגוריה ומילה) קבע אם המילה היא תשובה אמיתית וסבירה בקטגוריה. היה נדיב: קבל מילים ושמות נדירים או לא מוכרים, שמות פרטיים (גם לועזיים), ערים ויישובים קטנים, צורות רבים, כתיב חלופי וכתיב חסר. דחה רק מילים בדויות, שגיאות שהופכות את המילה ללא מזוהה, או מילים שלא שייכות לקטגוריה. הקטגוריות: ארץ=מדינה, עיר=עיר או יישוב, חי=בעל חיים, צומח=צמח או פרי או ירק או עץ או פרח, דומם=חפץ או דבר דומם, שם=שם פרטי, מקצוע=מקצוע. ",
+  en: "You are the judge in a Categories game (Scattergories). For each item in the list (a pair of category and word) decide whether the word is a real, reasonable answer in that category. Be generous: accept rare or unfamiliar words, first names (including foreign ones), small towns, plurals and alternative spellings. Reject only made-up words, misspellings that make the word unrecognisable, or words that do not belong to the category. Categories: Country, City (or town), Animal, Plant (plant, fruit, vegetable, tree or flower), Object (an inanimate thing), Name (a first name), Job. ",
+};
+
+// Output format for the OpenAI-compatible gateway, which has no schema enforcement.
+const GATEWAY_FORMAT = {
+  he: "החזר JSON בלבד: מערך באותו אורך ובאותו סדר, ולכל פריט אובייקט {\"ok\":true} או {\"ok\":false,\"why\":\"סיבה קצרה בעברית, עד 6 מילים\"}. דוגמה: [{\"ok\":true},{\"ok\":false,\"why\":\"זה מקצוע, לא בעל חיים\"}]. הפריטים: ",
+  en: "Return JSON only: an array in the same order and length, with one object per item, either {\"ok\":true} or {\"ok\":false,\"why\":\"short reason, at most 6 words\"}. Example: [{\"ok\":true},{\"ok\":false,\"why\":\"a job, not an animal\"}]. Items: ",
+};
+
+// Output instructions for Claude; the JSON shape itself is enforced by structured outputs.
+const CLAUDE_FORMAT = {
+  he: "החזר verdict אחד לכל פריט, באותו סדר. כשהמילה נפסלת, כתוב ב-why סיבה קצרה בעברית, עד 6 מילים (למשל \"זה מקצוע, לא בעל חיים\"). כשהיא מתקבלת, השאר את why ריק. הפריטים: ",
+  en: "Return one verdict per item, in the same order. When a word is rejected, put a short reason of at most 6 words in why (for example \"a job, not an animal\"). When it is accepted, leave why empty. Items: ",
 };
 
 function textOf(content) {
@@ -259,8 +273,44 @@ export function parseJudgeRequest(body) {
   return { lang, items };
 }
 
-export function createJudge({ baseUrl, token, model = "gpt-oss-120b", pool = null, log = console, fetchImpl = globalThis.fetch } = {}) {
-  const enabled = !!(baseUrl && token);
+export function createJudge({ baseUrl, token, model = "gpt-oss-120b", anthropicKey, claudeModel = "claude-opus-5-5", anthropicClient = null, pool = null, log = console, fetchImpl = globalThis.fetch } = {}) {
+  // Provider: Claude (Anthropic API) when a key or client is given, else Neon AI Gateway.
+  const useClaude = !!(anthropicKey || anthropicClient);
+  const enabled = useClaude || !!(baseUrl && token);
+  const usedModel = useClaude ? claudeModel : model;
+  let claudeP = null;
+  function claude() {
+    if (anthropicClient) return Promise.resolve(anthropicClient);
+    if (!claudeP) claudeP = import("@anthropic-ai/sdk").then(({ default: Anthropic }) => new Anthropic({ apiKey: anthropicKey, timeout: 30000, maxRetries: 1 }));
+    return claudeP;
+  }
+  let zodP = null;
+  function verdictFormat() {
+    if (!zodP) zodP = Promise.all([import("zod"), import("@anthropic-ai/sdk/helpers/beta/zod")]).then(([{ z }, { betaZodOutputFormat }]) =>
+      betaZodOutputFormat(z.object({ verdicts: z.array(z.object({ ok: z.boolean(), why: z.string() })) })));
+    return zodP;
+  }
+
+  async function askClaude(lang, items) {
+    try {
+      const client = await claude();
+      const msg = await client.beta.messages.parse({
+        model: claudeModel,
+        max_tokens: 16000,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        output_config: { effort: "low", format: await verdictFormat() },
+        messages: [{ role: "user", content: RULES[lang] + CLAUDE_FORMAT[lang] + JSON.stringify(items) }],
+      });
+      if (msg.stop_reason === "refusal") { log.error("[judge] claude refused", msg.stop_details?.category || ""); return null; }
+      const v = msg.parsed_output?.verdicts;
+      if (!Array.isArray(v) || v.length !== items.length) { log.error("[judge] claude reply has", v?.length, "verdicts for", items.length); return null; }
+      return v.map((x) => ({ ok: x.ok, why: x.ok ? "" : cleanWhy(x.why) }));
+    } catch (e) {
+      log.error("[judge] claude", e?.status || "", e?.message || e);
+      return null;
+    }
+  }
   const buckets = new Map(); // ip -> { n, at }
 
   function allow(ip) {
@@ -289,11 +339,12 @@ export function createJudge({ baseUrl, token, model = "gpt-oss-120b", pool = nul
     try {
       await pool.query(
         "INSERT INTO ei_words (lang, cat, word, ok, why, model) SELECT $1, * FROM unnest($2::text[], $3::text[], $4::bool[], $5::text[], $6::text[]) ON CONFLICT DO NOTHING",
-        [lang, items.map((it) => it[0]), items.map((it) => wordKey(it[1])), verdicts.map((v) => v.ok), verdicts.map((v) => v.why), items.map(() => model)]);
+        [lang, items.map((it) => it[0]), items.map((it) => wordKey(it[1])), verdicts.map((v) => v.ok), verdicts.map((v) => v.why), items.map(() => usedModel)]);
     } catch (e) { log.error("[judge cache]", e.message || e); }
   }
 
   async function ask(lang, items) {
+    if (useClaude) return askClaude(lang, items);
     const ctrl = new AbortController();
     const to = setTimeout(() => ctrl.abort(), 20000);
     try {
@@ -305,7 +356,7 @@ export function createJudge({ baseUrl, token, model = "gpt-oss-120b", pool = nul
           model,
           max_tokens: 2000, // reasoning models spend part of this before answering
           temperature: 0,
-          messages: [{ role: "user", content: PROMPTS[lang] + JSON.stringify(items) }],
+          messages: [{ role: "user", content: RULES[lang] + GATEWAY_FORMAT[lang] + JSON.stringify(items) }],
         }),
       });
       if (!res.ok) { log.error("[judge] gateway", res.status, (await res.text()).slice(0, 300)); return null; }
@@ -338,7 +389,7 @@ export function createJudge({ baseUrl, token, model = "gpt-oss-120b", pool = nul
     return { ok: out.map((v) => (v ? v.ok : null)), why: out.map((v) => (v ? v.why : "")) };
   }
 
-  return { judge, enabled };
+  return { judge, enabled, provider: useClaude ? "claude" : enabled ? "gateway" : "off", model: usedModel };
 }
 
 // Shared CORS policy for the HTTP routes.

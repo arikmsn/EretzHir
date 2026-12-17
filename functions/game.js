@@ -12,12 +12,14 @@ const judge = createJudge({
   baseUrl: process.env.NEON_AI_GATEWAY_BASE_URL,
   token: process.env.NEON_AI_GATEWAY_TOKEN,
   model: process.env.JUDGE_MODEL || undefined,
+  anthropicKey: process.env.ANTHROPIC_API_KEY || undefined,
+  claudeModel: process.env.CLAUDE_MODEL || undefined,
   pool,
 });
 const cors = corsFor(process.env.ALLOWED_ORIGINS || "http://localhost:5173");
 
 const app = new Hono();
-app.get("/", (c) => c.json({ ok: true, judge: judge.enabled, sockets: relay.size }));
+app.get("/", (c) => c.json({ ok: true, judge: judge.provider, sockets: relay.size }));
 app.options("/judge", (c) => new Response(null, { status: cors.isAllowed(c.req.header("origin")) ? 204 : 403, headers: cors.headers(c.req.header("origin")) }));
 app.post("/judge", async (c) => {
   const origin = c.req.header("origin");

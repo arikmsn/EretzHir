@@ -76,4 +76,57 @@ await t("judge: disabled still serves cache", async () => {
   const j = createJudge({ pool, log: quiet });
   assert.deepEqual((await j.judge({ lang: "he", items: [["חי", "נמר"], ["חי", "נחש"]] })).ok, [true, null]);
 });
+
+// Claude provider: the real Anthropic SDK with a fake fetch, so the request body
+// and the structured-output parsing are exercised without a network call or key.
+import Anthropic from "@anthropic-ai/sdk";
+function fakeAnthropic(text, extra = {}) {
+  const sent = [];
+  const client = new Anthropic({
+    apiKey: "test-key",
+    maxRetries: 0,
+    fetch: async (url, init) => {
+      sent.push({ url: String(url), headers: init.headers, body: JSON.parse(init.body) });
+      return new Response(JSON.stringify({
+        id: "msg_test", type: "message", role: "assistant", model: "claude-opus-5-5",
+        content: [{ type: "text", text }], stop_reason: "end_turn", stop_sequence: null,
+        usage: { input_tokens: 10, output_tokens: 10 }, ...extra,
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    },
+  });
+  return { client, sent };
+}
+
+await t("claude: request shape and parsed verdicts", async () => {
+  const { client, sent } = fakeAnthropic(JSON.stringify({ verdicts: [{ ok: true, why: "" }, { ok: false, why: "זה מקצוע, לא בעל חיים" }] }));
+  const pool = fakePool();
+  const j = createJudge({ anthropicClient: client, pool, log: quiet });
+  assert.equal(j.provider, "claude");
+  assert.equal(j.model, "claude-opus-5-5");
+  const r = await j.judge({ lang: "he", items: [["עיר", "נהלל"], ["חי", "נגר"]] });
+  assert.deepEqual(r, { ok: [true, false], why: ["", "זה מקצוע, לא בעל חיים"] });
+  const b = sent[0].body;
+  assert.equal(b.model, "claude-opus-5-5");
+  assert.equal(b.fallbacks, "default");
+  assert.equal(b.output_config.effort, "low");
+  assert.equal(b.output_config.format.type, "json_schema");
+  assert.ok(b.messages[0].content.endsWith('[["עיר","נהלל"],["חי","נגר"]]'));
+  assert.equal(b.temperature, undefined);
+  assert.equal(pool.rows[1].why, "זה מקצוע, לא בעל חיים");
+});
+await t("claude: wrong verdict count -> nulls", async () => {
+  const { client } = fakeAnthropic(JSON.stringify({ verdicts: [{ ok: true, why: "" }] }));
+  const j = createJudge({ anthropicClient: client, pool: fakePool(), log: quiet });
+  assert.deepEqual((await j.judge({ lang: "he", items: [["חי", "נמר"], ["חי", "נחש"]] })).ok, [null, null]);
+});
+await t("claude: refusal -> nulls", async () => {
+  const { client } = fakeAnthropic("", { stop_reason: "refusal", stop_details: { type: "refusal", category: null } });
+  const j = createJudge({ anthropicClient: client, pool: fakePool(), log: quiet });
+  assert.deepEqual((await j.judge({ lang: "he", items: [["חי", "נמר"]] })).ok, [null]);
+});
+await t("claude: API error -> nulls", async () => {
+  const client = new Anthropic({ apiKey: "x", maxRetries: 0, fetch: async () => new Response('{"type":"error","error":{"type":"authentication_error","message":"bad key"}}', { status: 401, headers: { "content-type": "application/json" } }) });
+  const j = createJudge({ anthropicClient: client, pool: fakePool(), log: quiet });
+  assert.deepEqual((await j.judge({ lang: "he", items: [["חי", "נמר"]] })).ok, [null]);
+});
 console.log(n + " passed");
