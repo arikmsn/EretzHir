@@ -53,7 +53,6 @@
  </div>
 </section>
 
-<section id="s-shop" class="hide"><div class="card" id="shopv"></div></section>
 <div id="items" class="items hide"></div>
 <section id="s-game" class="hide">
  <div class="card"><div class="mut" style="text-align:center">סיבוב <span id="rnd"></span> - האות היא</div><div class="wheel" id="wheel" dir="ltr"><div class="arrow">▼</div><div class="strip" id="strip"></div><div class="mark"></div></div><div class="letter" id="letter"></div><div class="mut" style="text-align:center">זמן: <span id="clock">0</span> שניות</div></div>
@@ -75,9 +74,11 @@
 <button id="gear" class="gear hide" onclick="gearOpen()" aria-label="הגדרות">⚙️</button>
 <button id="back" class="gear back hide" onclick="goBack()" aria-label="חזרה">→</button>
 <button id="help" class="gear help hide" onclick="rulesOpen()" aria-label="כללי המשחק">❔</button>
+<button id="shopb" class="gear shopb hide" onclick="goShop()" aria-label="חנות">🛒</button>
 <div id="rulesm" class="modal hide" onclick="if(event.target===this)this.classList.add('hide')"><div class="card"><h2>📜 כללי המשחק</h2><ol id="rulesl" class="rules"></ol><button class="big" onclick="$('rulesm').classList.add('hide')">סגור</button></div></div>
 <div id="tbadge" class="tbadge hide">🏆 <b id="tn">50</b></div>
 <div id="leftm" class="modal hide"><div class="card"><h2 id="leftt"></h2><p id="leftp" class="mut"></p><button id="leftb" class="big" onclick="leftOk()"></button></div></div>
+<div id="shopm" class="modal hide" onclick="if(event.target===this)shopClose()"><div class="card" id="shopv"></div></div>
 <div id="gearm" class="modal hide"><div class="card"><h2>⚙️ הגדרות</h2><p>השם שלך: <b id="sn"></b></p><button class="big" onclick="gearGo('s-name')">✏️ החלפת שם</button><div class="row" style="margin-top:10px"><button class="big sec" onclick="setLang('he')">עברית</button><button class="big sec" onclick="setLang('en')">English</button></div><p class="mut" style="font-size:.85rem;margin:10px 0 0">❗ מי שיורד למינוס 50 גביעים לא יכול יותר לשחק על גביעים!</p><div class="row" style="margin-top:10px"><button class="big sec" onclick="gearGo('s-open')">מסך פתיחה</button><button class="big sec" onclick="$('gearm').classList.add('hide');rulesOpen()">איך משחקים</button></div><button class="big sec" style="margin-top:10px" onclick="gearGo('s-mode')">🎮 בחירת סוג משחק</button><button class="big" style="margin-top:10px;background:var(--mut)" onclick="$('gearm').classList.add('hide')">סגור</button></div></div>
 </div>
 

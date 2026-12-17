@@ -1,7 +1,7 @@
-var foes=[],aiSeq=0,aiDone=true,wrong=[],names=[],total=[],round=0,answers=[],scores=[],lastL="",tm=null,sec=0,tfin=[],tfin0=[],over=true,pend=false;
+var foes=[],aiSeq=0,aiDone=true,wrong=[],names=[],total=[],round=0,answers=[],scores=[],lastL="",tm=null,sec=0,tfin=[],tfin0=[],over=true,pend=false,autoWin=false;
 function $(i){return document.getElementById(i)}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function show(id){document.body.className=id==="s-intro"?"blue":"sea";$("gear").classList.toggle("hide",id==="s-open");$("tbadge").classList.toggle("hide",id==="s-open");$("help").classList.toggle("hide",id==="s-open"||id==="s-intro");$("back").classList.toggle("hide",id==="s-open");curScreen=id;if(id==="s-intro"){try{localStorage.setItem("ei_intro","1")}catch(e){}}if(id==="s-name"){$("nm").value=myName||"";$("nmmsg").textContent="";$("nmsug").textContent=""}if(id==="s-game")$("fbtn").classList.toggle("hide",mode==="tour");if(mode==="on"&&["s-game","s-score","s-online"].indexOf(id)<0)leaveOnline();if(mode==="tour"&&["s-game","s-tres","s-tour"].indexOf(id)<0){clearInterval(ttm);mode=""}["s-open","s-name","s-intro","s-mode","s-roul","s-game","s-score","s-online","s-train","s-tour","s-tres","s-shop"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});if(typeof drawItems==="function")drawItems();}
+function show(id){document.body.className=id==="s-intro"?"blue":"sea";$("gear").classList.toggle("hide",id==="s-open");$("tbadge").classList.toggle("hide",id==="s-open");$("help").classList.toggle("hide",id==="s-open"||id==="s-intro");$("back").classList.toggle("hide",id==="s-open");$("shopb").classList.toggle("hide",id==="s-open");curScreen=id;if(id==="s-intro"){try{localStorage.setItem("ei_intro","1")}catch(e){}}if(id==="s-name"){$("nm").value=myName||"";$("nmmsg").textContent="";$("nmsug").textContent=""}if(id==="s-game")$("fbtn").classList.toggle("hide",mode==="tour");if(mode==="on"&&["s-game","s-score","s-online"].indexOf(id)<0)leaveOnline();if(mode==="tour"&&["s-game","s-tres","s-tour"].indexOf(id)<0){clearInterval(ttm);mode=""}["s-open","s-name","s-intro","s-mode","s-roul","s-game","s-score","s-online","s-train","s-tour","s-tres"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});if(typeof drawItems==="function")drawItems();}
 function stop(){clearInterval(tm);over=true;graceEnd();graceP=-1;if(typeof fxEnd==="function")fxEnd()}
 // When someone presses "סיימתי", the others get GRACE_S seconds to finish writing.
 var GRACE_S=3,graceT=null,graceP=-1;
@@ -27,7 +27,7 @@ function foeName(f){return tx(f.n,f.nEn)}
 function foeAv(f){return f.img?'<img class="av" src="'+f.img+'" alt="">':f.e}
 function nextRound(){
   if(pend){var rs=roundTotals();total=total.map(function(t,i){return t+rs[i]});pend=false}
-  round++;
+  round++;autoWin=false;
   var L;do{L=LETTERS[Math.floor(Math.random()*LETTERS.length)]}while(L===lastL);lastL=L;
   $("letter").textContent="?";$("rnd").textContent=round;$("myname").textContent=names[0];
   var h="";h=ansRows();
@@ -63,14 +63,14 @@ function tick(){
 }
 async function finish(p){
   if(over)return;
-  if(graceP>0)p=graceP;// a bot already finished first; the player only ended the grace time early
+  if(autoWin)p=0;else if(graceP>0)p=graceP;// a bot already finished first; the player only ended the grace time early
   graceP=-1;
   stop();aiDone=true;
   answers=[CATS.map(function(c,k){return cellStr($("a"+k).value)})];
   for(var b=1;b<names.length;b++)answers[b]=window._bot[b];
   document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});
   // The player finished first: the bots get GRACE_S seconds, with a countdown on screen.
-  if(p===0&&tfin.some(function(t,b){return b>0&&t>sec})){
+  if(p===0&&!autoWin&&tfin.some(function(t,b){return b>0&&t>sec})){
    document.querySelectorAll("#bots .mut").forEach(function(e){e.textContent=tx("מסיים לכתוב...","Finishing up...")});
    await new Promise(function(r){graceStart(graceMine(names[1],names.length>2),r)});
    if($("s-game").classList.contains("hide"))return}
@@ -80,7 +80,9 @@ async function finish(p){
   wrong=names.map(function(){return CATS.map(function(){return false})});
   await vcheck(answers[0],L);
   var r=scoreAll(answers,L);scores=r.scores;wrong=r.wrong;
-  pend=true;settle(bb);drawScore();drawQuips();show("s-score");window.scrollTo(0,0);
+  // 👑 auto win (shop): the bots get 0 for this round and the bets go to the player
+  if(autoWin)for(var b3=1;b3<names.length;b3++){scores[b3]=CATS.map(function(){return 0});wrong[b3]=CATS.map(function(){return false})}
+  pend=true;settle(bb,autoWin?"win":"");if(autoWin)$("who").textContent=tx("👑 "+names[0]+" (ניצחון אוטומטי)","👑 "+names[0]+" (auto win)");autoWin=false;drawScore();drawQuips();show("s-score");window.scrollTo(0,0);
 }
 function drawScore(){
   var h="<tr><th></th>"+names.map(function(n){return"<th>"+esc(n)+"</th>"}).join("")+"</tr>";

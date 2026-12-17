@@ -3,14 +3,14 @@ function letterFor(r){var h=0,s=curGid+r;for(var i=0;i<s.length;i++)h=(h*31+s.ch
 async function joinGame(gid){
  leaveOnline();curGid=gid;
  try{gr=await room.join(gid)}catch(e){gr=null;var st=$("ost");if(st)st.textContent=tx("לא הצלחתי להתחבר למשחק.","Couldn't connect to the game.");return false}
- mode="on";gr.on("nx",onNx);gr.on("fin",onFin);gr.on("ans",onAns);gr.on("bye",onBye);gr.on("frz",onFrz);gr.on("del",onDel);
+ mode="on";gr.on("nx",onNx);gr.on("fin",onFin);gr.on("ans",onAns);gr.on("bye",onBye);gr.on("frz",onFrz);gr.on("del",onDel);gr.on("aw",onAw);
  return true;
 }
 function onNx(m){var d=m.data||{};if(d.rnd!==round+1)return;onRound(letterFor(d.rnd))}
 function onNext(){if(gr)gr.emit("nx",{rnd:round+1}).catch(function(){})}
 function onRound(L){
  if(pend){var rs=roundTotals();total=total.map(function(t,i){return t+rs[i]});pend=false}
- round++;lastL=L;myAns=null;oppAns=null;shown=false;first="";
+ round++;lastL=L;myAns=null;oppAns=null;shown=false;first="";autoWin=false;
  $("letter").textContent="?";$("rnd").textContent=round;$("myname").textContent=myName;
  var h=ansRows();
  $("mine").innerHTML=h;
@@ -29,5 +29,9 @@ function tryShow(){
  if(shown||!myAns||!oppAns)return;shown=true;
  answers=[myAns,oppAns];var L=$("letter").textContent;
  var sr=scoreAll(answers,L);scores=sr.scores;wrong=sr.wrong;
- $("who").textContent=first||names[1];pend=true;settle([0,curBet]);drawScore();$("quips").innerHTML="";show("s-score");window.scrollTo(0,0);
+ // 👑 auto win: the loser's points for this round are 0 and the bet goes to the winner
+ var lose=autoWin==="me"?1:autoWin==="them"?0:-1;if(lose>=0){scores[lose]=CATS.map(function(){return 0});wrong[lose]=CATS.map(function(){return false});first=names[1-lose]}
+ $("who").textContent=(lose>=0?"👑 ":"")+(first||names[1]);pend=true;settle([0,curBet],autoWin==="me"?"win":autoWin==="them"?"lose":"");autoWin=false;drawScore();$("quips").innerHTML="";show("s-score");window.scrollTo(0,0);
 }
+// 👑 the friend bought an auto win: my round ends now, without the 3 seconds.
+function onAw(m){var d=m.data||{};if(m.isMe||d.rnd!==round||shown)return;autoWin="them";graceEnd();fxShow(tx("👑 "+(nm(d.n)||names[1])+" קנה ניצחון אוטומטי!","👑 "+(nm(d.n)||names[1])+" bought an auto win!"),4000,"bad");if(!over)lockSend();else tryShow()}
