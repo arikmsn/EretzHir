@@ -11,7 +11,11 @@ function saveName(){
   var box=$("nmsug");box.textContent="";
   [n.slice(0,14)+"!",n.slice(0,14)+"1",n.slice(0,13)+"22",n.slice(0,14)+"★"].filter(function(s){return !nameTaken(s)}).slice(0,3).forEach(function(s){var b=document.createElement("button");b.className="pick";b.textContent=s;b.onclick=function(){$("nm").value=s;$("nmmsg").textContent="";box.textContent=""};box.appendChild(b)});
   return}
- setName(n);show("s-intro")}
+ setName(n);show(seenIntro()?"s-mode":"s-intro")}
+// "How to play" is shown once, the first time; after that the ❔ button opens the rules.
+function seenIntro(){try{return localStorage.getItem("ei_intro")==="1"}catch(e){return false}}
+function goStart(){show(!myName?"s-name":seenIntro()?"s-mode":"s-intro")}
+function rulesOpen(){$("rulesl").innerHTML=RULES[lang].map(function(s){return"<li>"+esc(s)+"</li>"}).join("");$("rulesm").classList.remove("hide")}
 function saveSet(){var n=nm($("sn").value);if(n)setName(n);$("gearm").classList.add("hide")}
 function gearOpen(){$("sn").textContent=myName;$("gearm").classList.remove("hide")}
 function gearGo(id){$("gearm").classList.add("hide");show(id)}

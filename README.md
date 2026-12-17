@@ -84,7 +84,7 @@ neon functions get game
 - **Claude** (מומלץ): כשמוגדר `ANTHROPIC_API_KEY`, השופט קורא ל-Anthropic API עם `claude-opus-5-5` (נקבע ב-`CLAUDE_MODEL` ב-`neon.ts`), effort נמוך ופלט מובנה (structured outputs). מופעלים גם fallbacks בצד השרת (`fallbacks: "default"`), כך שאם המודל מסרב לבקשה היא עוברת אוטומטית למודל אחר.
 - **Neon AI Gateway**: בלי מפתח Anthropic, השופט פונה ל-Gateway (ברירת מחדל `gpt-oss-120b`). כרגע ה-Gateway חסום בחשבון ("paid_plan_required").
 
-כשאף מודל לא זמין, המילה מתקבלת ומסומנת "לא נבדק".
+כשהשופט לא עונה (תקלה, מגבלת קצב או timeout), הדפדפן מנסה שוב. אם גם זה נכשל, המילה מסומנת "לא נבדק, השופט לא זמין" ומקבלת 0, ונבדקת שוב בפעם הבאה שתופיע.
 
 **חיבור מפתח Claude** (המפתח נשאר אצלכם, לא בגיט ולא בצ'אט):
 1. יוצרים מפתח ב-Claude Console: https://platform.claude.com/settings/keys

@@ -128,7 +128,7 @@
     judge: function (lang, items) {
       if (!api || !window.fetch) return Promise.resolve(null);
       var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+      var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
       function once() {
         return fetch(api + "/judge", {
           method: "POST", headers: { "content-type": "application/json" },

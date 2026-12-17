@@ -9,7 +9,7 @@ function trHint(k){var m=BANK[CATS[k]].split(",").filter(function(w){return w.ch
 async function trCheck(){
  var w=CATS.map(function(c,k){return nm2(tans[k]||"")}),r=$("tres");if(r)r.textContent="...";
  await vcheck(w,tlet);
- var ok=0;CATS.forEach(function(c,k){var a=w[k],e=$("tc"+k);if(!e)return;if(!a){e.textContent="";return}var g=a.charAt(0).toUpperCase()===tlet&&okWord(c,a);var wy=whyOf(c,a,tlet);e.textContent=(g?"✓":"✗")+(wy&&(wy.cls!=="off")?" "+(wy.cls==="ai"?"🤖":wy.txt):"");e.title=wy?wy.txt:"";e.style.color=g?"#2e9e5b":"#d93025";if(g)ok++});
+ var ok=0;CATS.forEach(function(c,k){var a=w[k],e=$("tc"+k);if(!e)return;if(!a){e.textContent="";return}var g=a.charAt(0).toUpperCase()===tlet&&okWord(c,a);var wy=whyOf(c,a,tlet);e.textContent=(g?"✓":"✗")+(wy?" "+(wy.cls==="ai"?"🤖":wy.txt):"");e.title=wy?wy.txt:"";e.style.color=g?"#2e9e5b":"#d93025";if(g)ok++});
  r=$("tres");if(r)r.textContent=tx(ok+" מתוך "+CATS.length+" נכונות",ok+" of "+CATS.length+" correct");
 }
 function trRender(){

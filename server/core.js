@@ -321,7 +321,7 @@ export function createJudge({ baseUrl, token, model = "gpt-oss-120b", anthropicK
     let b = buckets.get(ip);
     if (!b || now - b.at > 60000) { b = { n: 0, at: now }; buckets.set(ip, b); }
     if (buckets.size > 5000) buckets.clear();
-    return ++b.n <= 30;
+    return ++b.n <= 60;
   }
 
   async function cached(lang, items) {

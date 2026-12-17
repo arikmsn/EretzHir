@@ -49,7 +49,7 @@ var RW=132,roulPick=null,roulLast=-1,roulBusy=false,roulT=null;
 function goRoul(){
  stop();clearTimeout(spinT);clearTimeout(roulT);roulPick=null;roulBusy=false;show("s-roul");
  var h="";for(var r=0;r<8;r++)AGENTS.forEach(function(a){h+='<div class="rcard"><img src="'+a.img+'" alt=""><b>'+esc(tx(a.n,a.nEn))+'</b><small>'+tx(LVN[a.lv][0],LVN[a.lv][1])+'</small></div>'});
- var s=$("rstrip");s.innerHTML=h;s.style.transition="none";s.style.transform="translateX(0px)";
+ var s=$("rstrip");s.innerHTML=h;s.style.transition="none";s.style.transform="translateX("+(-AGENTS.length*RW-RW/2)+"px)";
  $("rres").innerHTML="";$("rspin").disabled=false;$("rspin").classList.remove("hide");
  var bi=$("rbet");bi.max=cap();bi.value=Math.min(parseInt(bi.value)||0,cap());bi.disabled=!cap();
 }
@@ -57,9 +57,9 @@ function roulSpin(){
  if(roulBusy)return;roulBusy=true;$("rspin").disabled=true;$("rres").innerHTML="";
  // a different agent and a different level from the last spin
  var n=AGENTS.length,i,lastLv=roulLast>-1?AGENTS[roulLast].lv:-1;do{i=Math.floor(Math.random()*n)}while(AGENTS[i].lv===lastLv);roulLast=i;
- var s=$("rstrip"),W=$("rwheel").clientWidth||360;
- s.style.transition="none";s.style.transform="translateX(0px)";void s.offsetWidth;
- var x=-((5*n+i)*RW+RW/2-W/2);
+ var s=$("rstrip");
+ s.style.transition="none";s.style.transform="translateX("+(-n*RW-RW/2)+"px)";void s.offsetWidth;
+ var x=-((5*n+i)*RW+RW/2); // strip starts at the middle of the frame (CSS), so resizing keeps the pick centred
  s.style.transition="transform 4.2s cubic-bezier(.12,.6,.1,1)";s.style.transform="translateX("+x+"px)";
  roulT=setTimeout(function(){
   if($("s-roul").classList.contains("hide"))return;
