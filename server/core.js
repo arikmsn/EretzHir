@@ -12,6 +12,10 @@
 // Verdicts are cached in ei_words. A word the model could not judge comes
 // back as null, and the client then accepts it (the original fallback).
 
+import Anthropic from "@anthropic-ai/sdk";
+import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { z } from "zod";
+
 const SID_RE = /^[a-z0-9]{6,40}$/;
 const ROOM_RE = /^(lobby|g[a-z0-9]{3,12})$/;
 const TYPE_RE = /^[a-z]{1,16}$/;
@@ -281,13 +285,12 @@ export function createJudge({ baseUrl, token, model = "gpt-oss-120b", anthropicK
   let claudeP = null;
   function claude() {
     if (anthropicClient) return Promise.resolve(anthropicClient);
-    if (!claudeP) claudeP = import("@anthropic-ai/sdk").then(({ default: Anthropic }) => new Anthropic({ apiKey: anthropicKey, timeout: 30000, maxRetries: 1 }));
+    if (!claudeP) claudeP = Promise.resolve(new Anthropic({ apiKey: anthropicKey, timeout: 30000, maxRetries: 1 }));
     return claudeP;
   }
   let zodP = null;
   function verdictFormat() {
-    if (!zodP) zodP = Promise.all([import("zod"), import("@anthropic-ai/sdk/helpers/beta/zod")]).then(([{ z }, { betaZodOutputFormat }]) =>
-      betaZodOutputFormat(z.object({ verdicts: z.array(z.object({ ok: z.boolean(), why: z.string() })) })));
+    if (!zodP) zodP = Promise.resolve(betaZodOutputFormat(z.object({ verdicts: z.array(z.object({ ok: z.boolean(), why: z.string() })) })));
     return zodP;
   }
 
