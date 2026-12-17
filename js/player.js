@@ -15,7 +15,7 @@ function saveName(){
 // "How to play" is shown once, the first time; after that the ❔ button opens the rules.
 // Back button: each screen goes to its parent. Leaving a running round asks first,
 // and a round with trophies on it counts as lost (the bet is locked).
-var curScreen="s-open",PARENT={"s-name":"s-open","s-intro":"s-open","s-mode":"s-open","s-roul":"s-mode","s-online":"s-mode","s-train":"s-mode","s-tour":"s-mode","s-score":"s-mode","s-tres":"s-tour","s-game":"s-mode"};
+var curScreen="s-open",PARENT={"s-name":"s-open","s-intro":"s-open","s-mode":"s-open","s-roul":"s-mode","s-online":"s-mode","s-train":"s-mode","s-tour":"s-mode","s-score":"s-mode","s-tres":"s-tour","s-game":"s-mode","s-shop":"s-mode"};
 function goBack(){
  var to=PARENT[curScreen]||"s-mode";
  if(curScreen==="s-game"){

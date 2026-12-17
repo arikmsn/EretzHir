@@ -3,7 +3,7 @@ function letterFor(r){var h=0,s=curGid+r;for(var i=0;i<s.length;i++)h=(h*31+s.ch
 async function joinGame(gid){
  leaveOnline();curGid=gid;
  try{gr=await room.join(gid)}catch(e){gr=null;var st=$("ost");if(st)st.textContent=tx("לא הצלחתי להתחבר למשחק.","Couldn't connect to the game.");return false}
- mode="on";gr.on("nx",onNx);gr.on("fin",onFin);gr.on("ans",onAns);gr.on("bye",onBye);
+ mode="on";gr.on("nx",onNx);gr.on("fin",onFin);gr.on("ans",onAns);gr.on("bye",onBye);gr.on("frz",onFrz);gr.on("del",onDel);
  return true;
 }
 function onNx(m){var d=m.data||{};if(d.rnd!==round+1)return;onRound(letterFor(d.rnd))}
@@ -20,9 +20,11 @@ function onRound(L){
 async function lockSend(){if(over||!gr)return;stop();var mine=CATS.map(function(c,k){return cellStr($("a"+k).value)});document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});await vcheck(mine,$("letter").textContent);myAns=mine;// per cell, per word: v = valid?, w = [judged by AI?, reason] (reasons only for rejected words, to keep the event small)
 var v=CATS.map(function(c,k){return words(mine[k]).map(function(a){return okWord(c,a)})});var w=CATS.map(function(c,k){return words(mine[k]).map(function(a){var x=vWhy[c+"|"+a];return x?[x.src==="ai"?1:0,vOK[c+"|"+a]===false?String(x.why||"").slice(0,30):""]:0})});// The relay drops events over 8 KB: with very many words, send them without the reasons.
 var ev={rnd:round,a:mine,v:v,w:w};if(JSON.stringify(ev).length>7500)ev.w=CATS.map(function(){return[]});if(gr)gr.emit("ans",ev).catch(function(){});tryShow()}
-function onFinish(){if(over||!gr)return;if(graceT){lockSend();return}first=myName;gr.emit("fin",{rnd:round,n:myName}).catch(function(){});lockSend()}
-function onFin(m){var d=m.data||{};if(m.isMe||d.rnd!==round||over||graceT)return;first=nm(d.n)||names[1];var bc=document.querySelector("#bots .mut");if(bc)bc.textContent=tx("סיים ✓","Done ✓");graceStart(first,lockSend)}
-function onAns(m){var d=m.data||{};if(m.isMe||d.rnd!==round||!Array.isArray(d.a))return;oppAns=CATS.map(function(c,k){return cellStr(d.a[k])});CATS.forEach(function(c,k){words(oppAns[k]).forEach(function(a,i){var key=c+"|"+a,v=Array.isArray(d.v)&&Array.isArray(d.v[k])?d.v[k][i]:undefined,x=Array.isArray(d.w)&&Array.isArray(d.w[k])?d.w[k][i]:0;if(v===true)vOK[key]=true;if(vWhy[key])return;if(v===false&&vOK[key]===undefined)vOK[key]=false;if(Array.isArray(x))vWhy[key]={src:x[0]===1?"ai":"off",why:String(x[1]||"").slice(0,40)}})});if(!first)first=names[1];if(over)tryShow();else if(!graceT)graceStart(first,lockSend)}
+function onFinish(){if(over||!gr)return;if(graceT){lockSend();return}first=myName;gr.emit("fin",{rnd:round,n:myName}).catch(function(){});lockSend();
+ // show the friend's 3 seconds here too
+ graceStart(graceMine(names[1]),function(){if(!shown){var b=document.querySelector("#bots .mut");if(b)b.textContent=tx("ממתין לתשובות...","Waiting for answers...")}})}
+function onFin(m){var d=m.data||{};if(m.isMe||d.rnd!==round||over||graceT)return;first=nm(d.n)||names[1];var bc=document.querySelector("#bots .mut");if(bc)bc.textContent=tx("סיים ✓","Done ✓");graceStart(graceThey(first),lockSend)}
+function onAns(m){var d=m.data||{};if(m.isMe||d.rnd!==round||!Array.isArray(d.a))return;oppAns=CATS.map(function(c,k){return cellStr(d.a[k])});CATS.forEach(function(c,k){words(oppAns[k]).forEach(function(a,i){var key=c+"|"+a,v=Array.isArray(d.v)&&Array.isArray(d.v[k])?d.v[k][i]:undefined,x=Array.isArray(d.w)&&Array.isArray(d.w[k])?d.w[k][i]:0;if(v===true)vOK[key]=true;if(vWhy[key])return;if(v===false&&vOK[key]===undefined)vOK[key]=false;if(Array.isArray(x))vWhy[key]={src:x[0]===1?"ai":"off",why:String(x[1]||"").slice(0,40)}})});if(!first)first=names[1];if(over)tryShow();else if(!graceT)graceStart(graceThey(first),lockSend)}
 function tryShow(){
  if(shown||!myAns||!oppAns)return;shown=true;
  answers=[myAns,oppAns];var L=$("letter").textContent;

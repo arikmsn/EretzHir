@@ -50,7 +50,7 @@ function drawQuips(){
 }
 
 // ---- AI roulette ----
-// The bet is chosen first (0 = trial game) and locks when the wheel spins;
+// The bet is chosen first (0 = no trophies) and locks when the wheel spins;
 // when it stops, the game starts on its own after a short countdown.
 var RW=132,roulPick=null,roulLast=-1,roulBusy=false,roulT=null,roulBet=null,RBETS=[0,5,10,20];
 function goRoul(){
@@ -61,10 +61,10 @@ function goRoul(){
 }
 function drawRChips(){
  var c=cap();
- $("rchips").innerHTML=RBETS.map(function(b){var dis=roulBusy||roulPick||b>c;return '<button class="chip'+(roulBet===b?' on':'')+'"'+(dis?' disabled':'')+' onclick="roulSetBet('+b+')">'+(b?b+' 🏆':tx("0 · משחק ניסיון","0 · Trial game"))+'</button>'}).join("");
+ $("rchips").innerHTML=RBETS.map(function(b){var dis=roulBusy||roulPick||b>c;return '<button class="chip'+(roulBet===b?' on':'')+'"'+(dis?' disabled':'')+' onclick="roulSetBet('+b+')">'+(b?b+' 🏆':'0')+'</button>'}).join("");
  $("rnote").textContent=c<RBETS[RBETS.length-1]?tx("❗ יש לך מספיק גביעים רק להימור של עד "+c+".","❗ You only have enough trophies to bet up to "+c+"."):"";
  var sp=$("rspin");sp.disabled=roulBet===null||roulBusy;
- sp.textContent=roulBet===null?tx("בחרו קודם כמה גביעים ⬆","Pick a bet first ⬆"):tx("🎰 סובבו את הרולטה ("+(roulBet?roulBet+" 🏆":"משחק ניסיון")+")","🎰 Spin the roulette ("+(roulBet?roulBet+" 🏆":"trial game")+")");
+ sp.textContent=roulBet===null?tx("בחרו קודם כמה גביעים ⬆","Pick a bet first ⬆"):(roulBet?tx("🎰 סובבו את הרולטה ("+roulBet+" 🏆)","🎰 Spin the roulette ("+roulBet+" 🏆)"):tx("🎰 סובבו את הרולטה","🎰 Spin the roulette"));
 }
 function roulSetBet(b){if(roulBusy||roulPick||b>cap())return;roulBet=b;drawRChips()}
 function roulSpin(){

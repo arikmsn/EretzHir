@@ -1,16 +1,20 @@
-var foes=[],aiSeq=0,aiDone=true,wrong=[],names=[],total=[],round=0,answers=[],scores=[],lastL="",tm=null,sec=0,tfin=[],over=true,pend=false;
+var foes=[],aiSeq=0,aiDone=true,wrong=[],names=[],total=[],round=0,answers=[],scores=[],lastL="",tm=null,sec=0,tfin=[],tfin0=[],over=true,pend=false;
 function $(i){return document.getElementById(i)}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function show(id){document.body.className=id==="s-intro"?"blue":"sea";$("gear").classList.toggle("hide",id==="s-open");$("tbadge").classList.toggle("hide",id==="s-open");$("help").classList.toggle("hide",id==="s-open"||id==="s-intro");$("back").classList.toggle("hide",id==="s-open");curScreen=id;if(id==="s-intro"){try{localStorage.setItem("ei_intro","1")}catch(e){}}if(id==="s-name"){$("nm").value=myName||"";$("nmmsg").textContent="";$("nmsug").textContent=""}if(id==="s-game")$("fbtn").classList.toggle("hide",mode==="tour");if(mode==="on"&&["s-game","s-score","s-online"].indexOf(id)<0)leaveOnline();if(mode==="tour"&&["s-game","s-tres","s-tour"].indexOf(id)<0){clearInterval(ttm);mode=""}["s-open","s-name","s-intro","s-mode","s-roul","s-game","s-score","s-online","s-train","s-tour","s-tres"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});}
-function stop(){clearInterval(tm);over=true;graceEnd();graceP=-1}
+function show(id){document.body.className=id==="s-intro"?"blue":"sea";$("gear").classList.toggle("hide",id==="s-open");$("tbadge").classList.toggle("hide",id==="s-open");$("help").classList.toggle("hide",id==="s-open"||id==="s-intro");$("back").classList.toggle("hide",id==="s-open");curScreen=id;if(id==="s-intro"){try{localStorage.setItem("ei_intro","1")}catch(e){}}if(id==="s-name"){$("nm").value=myName||"";$("nmmsg").textContent="";$("nmsug").textContent=""}if(id==="s-game")$("fbtn").classList.toggle("hide",mode==="tour");if(mode==="on"&&["s-game","s-score","s-online"].indexOf(id)<0)leaveOnline();if(mode==="tour"&&["s-game","s-tres","s-tour"].indexOf(id)<0){clearInterval(ttm);mode=""}["s-open","s-name","s-intro","s-mode","s-roul","s-game","s-score","s-online","s-train","s-tour","s-tres","s-shop"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});if(typeof drawItems==="function")drawItems();}
+function stop(){clearInterval(tm);over=true;graceEnd();graceP=-1;if(typeof fxEnd==="function")fxEnd()}
 // When someone presses "סיימתי", the others get GRACE_S seconds to finish writing.
 var GRACE_S=3,graceT=null,graceP=-1;
-function graceStart(who,done){
+// fmt(t) gives the banner text for t seconds left.
+function graceStart(fmt,done){
  if(graceT)return;var t=GRACE_S,e=$("grace");
- var draw=function(){e.textContent=t>1?tx("⏱️ "+who+" סיים! נשארו לך "+t+" שניות","⏱️ "+who+" finished! You have "+t+" seconds left"):tx("⏱️ "+who+" סיים! נשארה לך שנייה אחת","⏱️ "+who+" finished! You have 1 second left")};
+ var draw=function(){e.textContent=fmt(t)};
  draw();e.classList.remove("hide");
  graceT=setInterval(function(){t--;if(t>0){draw();return}graceEnd();done()},1000);
 }
+// "X finished, you have t seconds" / "You finished, X has t seconds"
+function graceThey(who){return function(t){return t>1?tx("⏱️ "+who+" סיים! נשארו לך "+t+" שניות","⏱️ "+who+" finished! You have "+t+" seconds left"):tx("⏱️ "+who+" סיים! נשארה לך שנייה אחת","⏱️ "+who+" finished! You have 1 second left")}}
+function graceMine(who,many){var h=many?"ליריבים":"ל-"+who,e=many?"Your opponents have":who+" has";return function(t){return t>1?tx("⏱️ סיימת! "+h+" נשארו "+t+" שניות","⏱️ You finished! "+e+" "+t+" seconds left"):tx("⏱️ סיימת! "+h+" נשארה שנייה אחת","⏱️ You finished! "+e+" 1 second left")}}
 function graceEnd(){if(graceT){clearInterval(graceT);graceT=null}var e=$("grace");if(e)e.classList.add("hide")}
 function cap(){return Math.min(20,Math.max(0,tro+50))}
 // Starts a game against a list of opponents (classic bots or AI roulette agents).
@@ -43,7 +47,7 @@ function nextRound(){
     tfin[b]=f.t0+Math.floor(Math.random()*f.dt);
     bh+='<div class="card"><b>'+foeAv(f)+' '+esc(names[b])+'</b><div class="mut">'+tx("כותב...","Writing...")+'</div><div class="line" id="bl'+b+'"></div></div>';
   }
-  $("bots").innerHTML=bh;
+  $("bots").innerHTML=bh;tfin0=tfin.slice();
   aiAsk(L);
   sec=0;$("clock").textContent=0;over=true;clearInterval(tm);show("s-game");window.scrollTo(0,0);spin(L,function(){over=false;sec=0;tm=setInterval(tick,1000)});
 }
@@ -55,7 +59,7 @@ function tick(){
     
     if(sec>=tfin[b]&&tfin[b]<best){best=tfin[b];first=b}
   }
-  if(first>0&&graceP<0){graceP=first;var bc=document.querySelectorAll("#bots .mut")[first-1];if(bc)bc.textContent=tx("סיים ✓","Done ✓");graceStart(names[first],function(){finish(graceP)})}
+  if(first>0&&graceP<0){graceP=first;var bc=document.querySelectorAll("#bots .mut")[first-1];if(bc)bc.textContent=tx("סיים ✓","Done ✓");graceStart(graceThey(names[first]),function(){finish(graceP)})}
 }
 async function finish(p){
   if(over)return;
@@ -65,7 +69,11 @@ async function finish(p){
   answers=[CATS.map(function(c,k){return cellStr($("a"+k).value)})];
   for(var b=1;b<names.length;b++)answers[b]=window._bot[b];
   document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});
-  if(p===0){var rem=0;for(var b2=1;b2<names.length;b2++)rem=Math.max(rem,(tfin[b2]||0)-sec);if(rem>0){document.querySelectorAll("#bots .mut").forEach(function(e){e.textContent=tx("מסיים לכתוב...","Finishing up...")});await new Promise(function(r){setTimeout(r,Math.min(rem,4)*1000)});if($("s-game").classList.contains("hide"))return}}
+  // The player finished first: the bots get GRACE_S seconds, with a countdown on screen.
+  if(p===0&&tfin.some(function(t,b){return b>0&&t>sec})){
+   document.querySelectorAll("#bots .mut").forEach(function(e){e.textContent=tx("מסיים לכתוב...","Finishing up...")});
+   await new Promise(function(r){graceStart(graceMine(names[1],names.length>2),r)});
+   if($("s-game").classList.contains("hide"))return}
   $("who").textContent=names[p];
   var L=$("letter").textContent;
   scores=names.map(function(){return CATS.map(function(){return 0})});
