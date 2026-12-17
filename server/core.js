@@ -482,14 +482,14 @@ function opponentPrompt(lang, letter, bots, nonce) {
   }).join("\n");
   return lang === "he"
     ? `אתה כותב תשובות במשחק ארץ עיר בשם הדמויות הבאות. האות של הסיבוב: ${letter}. הקטגוריות לפי הסדר: ${cats.join(", ")}.
-לכל דמות כתוב בדיוק ${cats.length} תשובות, אחת לכל קטגוריה לפי הסדר, וכל תשובה מתחילה באות ${letter}. התאם את המילים לרמה של הדמות. אל תמציא מילים: אם אין מילה אמיתית מתאימה, השאר מחרוזת ריקה. דמויות שונות לא צריכות לכתוב אותן מילים.
-בנוסף, לכל דמות כתוב ב-line משפט אחד קצר (עד 12 מילים) בעברית, בסגנון שלה, על האות או על הסיבוב. בלי לפנות לשחקן בשמו.
+לכל דמות כתוב ב-answers בדיוק ${cats.length} רשימות, אחת לכל קטגוריה לפי הסדר. בכל רשימה עד 3 מילים שונות שמתאימות לרמה של הדמות, וכל מילה מתחילה באות ${letter}. המשחק יבחר אחת מהן באקראי. אל תמציא מילים: אם אין מילה אמיתית מתאימה, השאר רשימה ריקה. דמויות שונות לא צריכות לכתוב אותן מילים.
+בנוסף, לכל דמות כתוב ב-line משפט אחד קצר (עד 12 מילים) בעברית, בסגנון שלה, על האות או על הסיבוב. בלי לפנות לשחקן בשמו, ובלי לכתוב במשפט אף מילה שמתחילה באות ${letter} (חוץ מהאות עצמה), כדי לא לגלות תשובות.
 מספר גיוון לסיבוב הזה (השתמש בו כדי לבחור מילים אחרות מבפעם הקודמת): ${nonce}.
 הדמויות, באותו סדר שבו תחזיר אותן:
 ${who}`
     : `You write answers in a Categories (Scattergories) game on behalf of the characters below. The round's letter: ${letter}. The categories, in order: ${cats.join(", ")}.
-For each character write exactly ${cats.length} answers, one per category in order, each starting with the letter ${letter}. Match the words to the character's level. Do not invent words: if there is no real word that fits, use an empty string. Different characters should not write the same words.
-Also give each character a line: one short sentence (at most 12 words) in English, in their style, about the letter or the round. Do not address the player by name.
+For each character write exactly ${cats.length} lists in answers, one per category in order. Each list holds up to 3 different words that fit the character's level, each starting with the letter ${letter}; the game picks one at random. Do not invent words: if there is no real word that fits, use an empty list. Different characters should not write the same words.
+Also give each character a line: one short sentence (at most 12 words) in English, in their style, about the letter or the round. Do not address the player by name, and do not use any word that starts with the letter ${letter} in the line (except the letter itself), so it gives no answers away.
 Variety number for this round (use it to pick different words than last time): ${nonce}.
 The characters, in the order you return them:
 ${who}`;
@@ -497,7 +497,7 @@ ${who}`;
 
 // Daily call cap kept in Postgres, so it holds across isolates. Returns true
 // when the call may go ahead. Without a pool (tests) it always allows.
-export async function takeQuota(pool, kind, cap, log = console) {
+export async function takeQuota(pool, kind, cap, log = console, failOpen = true) {
   if (!pool || !cap) return true;
   try {
     const r = await pool.query(
@@ -506,14 +506,14 @@ export async function takeQuota(pool, kind, cap, log = console) {
     return r.rows[0].n <= cap;
   } catch (e) {
     log.error("[quota]", e.message || e);
-    return true;
+    return failOpen;
   }
 }
 
 export function createOpponent({ anthropicKey, anthropicClient = null, claudeModel = "claude-opus-5-5", judge, pool = null, dailyCap = 1500, log = console } = {}) {
   const enabled = !!(anthropicKey || anthropicClient);
   const client = anthropicClient || (anthropicKey ? new Anthropic({ apiKey: anthropicKey, timeout: 30000, maxRetries: 1 }) : null);
-  const format = betaZodOutputFormat(z.object({ bots: z.array(z.object({ answers: z.array(z.string()), line: z.string() })) }));
+  const format = betaZodOutputFormat(z.object({ bots: z.array(z.object({ answers: z.array(z.array(z.string())), line: z.string() })) }));
   const buckets = new Map();
   function allow(ip) {
     const now = Date.now();
@@ -526,7 +526,8 @@ export function createOpponent({ anthropicKey, anthropicClient = null, claudeMod
   // Returns { bots: [{ id, a: [7], ok: [7], why: [7], line }] } or null.
   async function play({ lang, letter, bots }, ip = "?") {
     if (!enabled || !allow(ip)) return null;
-    if (!(await takeQuota(pool, "opponent", dailyCap, log))) { log.error("[opponent] daily cap reached"); return null; }
+    // Fail closed here: without AI words the bots fall back to the word bank.
+    if (!(await takeQuota(pool, "opponent", dailyCap, log, false))) { log.error("[opponent] daily cap reached"); return null; }
     let msg;
     try {
       const nonce = Math.floor(Math.random() * 1e6);
@@ -550,8 +551,10 @@ export function createOpponent({ anthropicKey, anthropicClient = null, claudeMod
       const raw = Array.isArray(got[i].answers) ? got[i].answers : [];
       const a = [];
       for (let k = 0; k < n; k++) {
-        const w = String(raw[k] || "").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e<>]/g, "").trim().slice(0, 30);
-        a.push(w && startsWithLetter(w, letter, lang) ? w : "");
+        const opts = (Array.isArray(raw[k]) ? raw[k] : [raw[k]])
+          .map((x) => String(x || "").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e<>]/g, "").trim().slice(0, 30))
+          .filter((w) => w && startsWithLetter(w, letter, lang));
+        a.push(opts.length ? opts[Math.floor(Math.random() * opts.length)] : "");
       }
       return { id, a, ok: a.map(() => null), why: a.map(() => ""), line: String(got[i].line || "").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e<>]/g, "").trim().slice(0, 90) };
     });

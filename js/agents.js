@@ -45,9 +45,9 @@ function drawQuips(){
 }
 
 // ---- AI roulette ----
-var RW=132,roulPick=null,roulLast=-1,roulBusy=false;
+var RW=132,roulPick=null,roulLast=-1,roulBusy=false,roulT=null;
 function goRoul(){
- roulPick=null;roulBusy=false;show("s-roul");
+ stop();clearTimeout(spinT);clearTimeout(roulT);roulPick=null;roulBusy=false;show("s-roul");
  var h="";for(var r=0;r<8;r++)AGENTS.forEach(function(a){h+='<div class="rcard"><img src="'+a.img+'" alt=""><b>'+esc(tx(a.n,a.nEn))+'</b><small>'+tx(LVN[a.lv][0],LVN[a.lv][1])+'</small></div>'});
  var s=$("rstrip");s.innerHTML=h;s.style.transition="none";s.style.transform="translateX(0px)";
  $("rres").innerHTML="";$("rspin").disabled=false;$("rspin").classList.remove("hide");
@@ -55,12 +55,13 @@ function goRoul(){
 }
 function roulSpin(){
  if(roulBusy)return;roulBusy=true;$("rspin").disabled=true;$("rres").innerHTML="";
- var n=AGENTS.length,i;do{i=Math.floor(Math.random()*n)}while(i===roulLast&&n>1);roulLast=i;
+ // a different agent and a different level from the last spin
+ var n=AGENTS.length,i,lastLv=roulLast>-1?AGENTS[roulLast].lv:-1;do{i=Math.floor(Math.random()*n)}while(AGENTS[i].lv===lastLv);roulLast=i;
  var s=$("rstrip"),W=$("rwheel").clientWidth||360;
  s.style.transition="none";s.style.transform="translateX(0px)";void s.offsetWidth;
  var x=-((5*n+i)*RW+RW/2-W/2);
  s.style.transition="transform 4.2s cubic-bezier(.12,.6,.1,1)";s.style.transform="translateX("+x+"px)";
- setTimeout(function(){
+ roulT=setTimeout(function(){
   if($("s-roul").classList.contains("hide"))return;
   var a=AGENTS[i];roulPick=a;roulBusy=false;
   $("rspin").classList.add("hide");

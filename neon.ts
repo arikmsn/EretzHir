@@ -17,6 +17,7 @@ export default defineConfig({
         // runs without it.
         ANTHROPIC_API_KEY: { value: process.env.ANTHROPIC_API_KEY, required: false, onUndefined: "skip" },
         CLAUDE_MODEL: "claude-opus-5-5",
+        OPPONENT_DAILY_CAP: "1500",
       },
       dev: { port: 8787 },
     },

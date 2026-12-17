@@ -54,6 +54,13 @@ await t("no key -> disabled", async () => {
   assert.equal(await o.play({ lang: "he", letter: "ב", bots: ["pixel"] }), null);
 });
 
+await t("picks one of the valid options", async () => {
+  const o = createOpponent({ anthropicClient: fake({ stop_reason: "end_turn", parsed_output: { bots: [{ answers: [["ברזיל", "בלגיה", "צרפת"], [], ["x"], [], [], [], []], line: "" }] } }), judge: judgeAll, log: quiet });
+  const seen = new Set();
+  for (let i = 0; i < 10; i++) seen.add((await o.play({ lang: "he", letter: "ב", bots: ["pixel"] })).bots[0].a[0]);
+  assert.deepEqual([...seen].sort(), ["בלגיה", "ברזיל"]);
+});
+
 await t("daily cap stops calls", async () => {
   let calls = 0;
   const pool = { query: async () => ({ rows: [{ n: 3 }] }) };
