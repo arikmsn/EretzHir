@@ -124,3 +124,13 @@ html[dir=ltr] .gear.back{transform:scaleX(-1)}
 #ourl{width:100%;direction:ltr;font-size:.85rem}
 .countdown{font-size:4.5rem;font-weight:800;text-align:center;color:#ffd600;line-height:1.1;min-height:0}
 .offer{text-align:center}
+.fgrid{display:grid;gap:14px}
+.fside{border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.fside h3{margin:0 0 6px}
+.fside .qr{width:180px}
+@media (min-width:640px){.fgrid{grid-template-columns:1fr 230px}}
+.trow{gap:8px}
+.trow label{min-width:62px}
+.trow input{flex:1 1 140px;min-width:0;max-width:180px}
+.trow button{flex:none;padding-left:10px;padding-right:10px}
+.trow .mut{flex:0 1 auto;max-width:34%;font-size:.9rem;overflow-wrap:anywhere}

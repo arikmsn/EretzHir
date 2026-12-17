@@ -12,6 +12,8 @@ var GONE_MS=15000,goneT=null;
 var FBETS=[0,5,10,20],fBet=null,fHost=false,fOpp="",fStarted=false,offerT=null,cdT=null,joinReq=null,fWait=null;
 
 (async function(){
+ // Wait until every script has loaded: an invite link calls code from later files (tour.js, online.js).
+ if(document.readyState==="loading")await new Promise(function(r){document.addEventListener("DOMContentLoaded",r)});
  try{room=(window.claude&&await claude.use("room"))||null}catch(e){room=null}
  if(room)room.presence({n:myName}).catch(function(){});
  // An invite link: ?g=<game id>&l=<lang>. Remove it from the address bar once read.
@@ -26,38 +28,41 @@ var FBETS=[0,5,10,20],fBet=null,fHost=false,fOpp="",fStarted=false,offerT=null,c
 })();
 
 function fReset(){clearInterval(offerT);clearInterval(cdT);clearTimeout(fWait);offerT=cdT=fWait=null;fHost=false;fOpp="";fStarted=false}
-function goOnline(){leaveOnline();fReset();fBet=null;show("s-online");drawFriend()}
+// The invite link is made at once (bet 0). The bet can change until the friend joins:
+// the bet goes in the "offer" event, not in the link.
+function goOnline(){leaveOnline();fReset();fBet=0;show("s-online");drawFriend();friendCreate()}
 function drawFriend(){
- var c=cap(),locked=!!gr;
- $("oview").innerHTML='<p><b>'+tx("1. על כמה גביעים משחקים?","1. How many trophies are you playing for?")+'</b> <span class="mut">'+tx("(החבר יתבקש לאשר)","(your friend will be asked to agree)")+'</span></p><div class="chips">'+FBETS.map(function(b){return '<button class="chip'+(fBet===b?' on':'')+'"'+(locked||b>c?' disabled':'')+' onclick="fSetBet('+b+')">'+(b?b+' 🏆':tx("0 · משחק ניסיון","0 · Trial game"))+'</button>'}).join("")+'</div>'+
-  (locked?'':'<button class="big" style="margin-top:12px" onclick="friendCreate()"'+(fBet===null?' disabled':'')+'>'+(fBet===null?tx("בחרו קודם כמה גביעים ⬆","Pick a bet first ⬆"):tx("🔗 צור קישור הזמנה","🔗 Create invite link"))+'</button>')+
-  '<div id="olink"></div><p id="ost" class="mut"></p><div id="ocd" class="countdown"></div>';
- if(!room)$("ost").textContent=tx("אין חיבור לשרת המשחק. נסו לרענן את הדף בעוד רגע.","No connection to the game server. Try reloading in a moment.");
+ $("oview").innerHTML='<div class="fgrid"><div><p><b>'+tx("על כמה גביעים משחקים?","How many trophies are you playing for?")+'</b> <span class="mut">'+tx("(החבר יתבקש לאשר)","(your friend will be asked to agree)")+'</span></p><div class="chips" id="obets"></div><p id="ost" class="mut"></p><div id="ocd" class="countdown"></div></div><aside class="fside"><h3>🔗 '+tx("קישור למשחק","Game link")+'</h3><div id="olink"><p class="mut">'+tx("מכין קישור...","Making a link...")+'</p></div></aside></div>';
+ drawBets();
+ if(!room){$("olink").textContent="";$("ost").textContent=tx("אין חיבור לשרת המשחק. נסו לרענן את הדף בעוד רגע.","No connection to the game server. Try reloading in a moment.")}
 }
-function fSetBet(b){if(gr||b>cap())return;fBet=b;drawFriend()}
+function drawBets(){
+ var e=$("obets");if(!e)return;var c=cap(),locked=!!fOpp||fStarted;
+ e.innerHTML=FBETS.map(function(b){return '<button class="chip'+(fBet===b?' on':'')+'"'+(locked||b>c?' disabled':'')+' onclick="fSetBet('+b+')">'+(b?b+' 🏆':'0')+'</button>'}).join("");
+}
+function fSetBet(b){if(fOpp||fStarted||b>cap())return;fBet=b;drawBets()}
 function inviteUrl(gid){
  var q=new URLSearchParams(location.search);q.set("g",gid);q.set("l",lang);
  return location.origin+location.pathname+"?"+q.toString();
 }
 async function friendCreate(){
- if(!room||fBet===null||gr)return;
+ if(!room||gr)return;
  var gid="g"+Math.random().toString(36).slice(2,10);
  fReset();
  if(!(await joinGame(gid)))return;
  fHost=true;
- drawFriend();
  var url=inviteUrl(gid),qr="";
  try{var q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){}
- $("olink").innerHTML='<p><b>'+tx("2. שלחו לחבר את הקישור או תנו לו לסרוק:","2. Send your friend the link, or let them scan:")+'</b></p><div class="qr">'+qr+'</div><div class="row"><input id="ourl" readonly value="'+esc(url)+'" onclick="this.select()"></div><div class="row" style="margin-top:8px"><button class="big" onclick="copyInvite()">📋 '+tx("העתק קישור","Copy link")+'</button>'+(navigator.share?'<button class="big sec" onclick="shareInvite()">📤 '+tx("שתף","Share")+'</button>':'')+'</div>';
+ $("olink").innerHTML='<p class="mut">'+tx("שלחו לחבר את הקישור או תנו לו לסרוק:","Send your friend the link, or let them scan:")+'</p><div class="qr">'+qr+'</div><div class="row"><input id="ourl" readonly value="'+esc(url)+'" onclick="this.select()"></div><div class="row" style="margin-top:8px"><button class="big" onclick="copyInvite()">📋 '+tx("העתק קישור","Copy link")+'</button>'+(navigator.share?'<button class="big sec" onclick="shareInvite()">📤 '+tx("שתף","Share")+'</button>':'')+'</div>';
  $("ost").textContent=tx("⏳ ממתין שהחבר יתחבר...","⏳ Waiting for your friend to join...");
  gr.onPeers(function(){
   if(!fHost||!gr)return;
   var others=gr.peers().filter(function(p){return !p.isMe});
-  if(!fStarted&&!fOpp&&others.length){fOpp=nm(others[0].presence&&others[0].presence.n)||tx("חבר","Friend");sendOffer()}
+  if(!fStarted&&!fOpp&&others.length){fOpp=nm(others[0].presence&&others[0].presence.n)||tx("חבר","Friend");drawBets();sendOffer()}
   if(fOpp&&!others.length)friendLeft();else if(others.length)friendBack();
  });
  gr.on("ok",function(m){var d=m.data||{};if(m.isMe||!fHost||fStarted||nm(d.n)!==fOpp)return;clearInterval(offerT);startCountdown(true)});
- gr.on("no",function(m){var d=m.data||{};if(m.isMe||!fHost||fStarted||nm(d.n)!==fOpp)return;clearInterval(offerT);$("ost").textContent=tx(fOpp+" לא רצה לשחק הפעם.",fOpp+" doesn't want to play this time.");fOpp=""});
+ gr.on("no",function(m){var d=m.data||{};if(m.isMe||!fHost||fStarted||nm(d.n)!==fOpp)return;clearInterval(offerT);$("ost").textContent=tx(fOpp+" לא רצה לשחק הפעם.",fOpp+" doesn't want to play this time.");fOpp="";drawBets()});
 }
 function sendOffer(){
  $("ost").textContent=tx("✅ "+fOpp+" התחבר. ממתין שיאשר...","✅ "+fOpp+" joined. Waiting for them to accept...");
@@ -82,7 +87,7 @@ async function friendJoin(){
   var host=nm(d.n)||tx("חבר","Friend"),bet=Math.max(0,parseInt(d.bet)||0);
   if(fOpp===host)return;fOpp=host;fBet=bet;clearTimeout(fWait);
   var short=bet>cap();
-  $("olink").innerHTML='<div class="offer"><h2>'+esc(tx(host+" מזמין אותך לשחק!",host+" invites you to play!"))+'</h2><p>'+(bet?tx("הימור: "+bet+" 🏆","Bet: "+bet+" 🏆"):tx("משחק ניסיון, בלי גביעים","Trial game, no trophies"))+'</p>'+(short?'<p class="rnote">'+tx("❗ אין לך מספיק גביעים להימור הזה.","❗ You don't have enough trophies for this bet.")+'</p>':'')+'<div class="row">'+(short?'':'<button class="big" onclick="friendAnswer(true)">'+tx("יאללה, משחקים!","Let's play!")+'</button>')+'<button class="big sec" onclick="friendAnswer(false)">'+tx("לא עכשיו","Not now")+'</button></div></div>';
+  $("olink").innerHTML='<div class="offer"><h2>'+esc(tx(host+" מזמין אותך לשחק!",host+" invites you to play!"))+'</h2><p>'+(bet?tx("הימור: "+bet+" 🏆","Bet: "+bet+" 🏆"):tx("בלי גביעים","No trophies"))+'</p>'+(short?'<p class="rnote">'+tx("❗ אין לך מספיק גביעים להימור הזה.","❗ You don't have enough trophies for this bet.")+'</p>':'')+'<div class="row">'+(short?'':'<button class="big" onclick="friendAnswer(true)">'+tx("יאללה, משחקים!","Let's play!")+'</button>')+'<button class="big sec" onclick="friendAnswer(false)">'+tx("לא עכשיו","Not now")+'</button></div></div>';
   $("ost").textContent="";
  });
  gr.onPeers(function(){if(!gr||!fOpp)return;if(gr.peers().some(function(p){return !p.isMe}))friendBack();else friendLeft()});
@@ -111,7 +116,7 @@ function friendLeft(){
   return}
  clearInterval(cdT);clearInterval(offerT);
  $("ost").textContent=tx("החבר התנתק.","Your friend left.");$("ocd").textContent="";
- if(fHost){fOpp="";$("ost").textContent=tx("החבר התנתק. ⏳ ממתין שיתחבר שוב...","Your friend left. ⏳ Waiting for them to join again...")}
+ if(fHost){fOpp="";$("ost").textContent=tx("החבר התנתק. ⏳ ממתין שיתחבר שוב...","Your friend left. ⏳ Waiting for them to join again...");drawBets()}
 }
 function friendBack(){if(!goneT)return;clearTimeout(goneT);goneT=null;var b=document.querySelector("#bots .mut");if(b)b.textContent=tx("כותב...","Writing...")}
 // The friend is gone for good ("bye", or no return in GONE_MS): end the game here and tell the player.
