@@ -101,7 +101,8 @@
 
   window.EI = {
     sid: sid,
-    // Returns an array of booleans (one per item) or null when the judge is unavailable.
+    // Returns {ok:[true|false|null], why:[string]} (one entry per item) or null when unreachable.
+    // An older server answers {ok:[bool]} without why, or {ok:null}.
     judge: function (lang, items) {
       if (!api || !window.fetch) return Promise.resolve(null);
       var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -110,7 +111,7 @@
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ lang: lang, items: items }), signal: ctrl && ctrl.signal
       }).then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) { return j && Array.isArray(j.ok) ? j.ok : null; })
+        .then(function (j) { return j && Array.isArray(j.ok) ? { ok: j.ok, why: Array.isArray(j.why) ? j.why : [] } : null; })
         .catch(function () { return null; })
         .then(function (v) { clearTimeout(t); return v; });
     }

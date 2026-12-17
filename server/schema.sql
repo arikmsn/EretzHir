@@ -17,3 +17,15 @@ CREATE TABLE IF NOT EXISTS ei_events (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS ei_events_created_idx ON ei_events (created_at);
+
+-- Word judge verdicts, so each word is sent to the model only once.
+CREATE TABLE IF NOT EXISTS ei_words (
+  lang       text NOT NULL,           -- he | en
+  cat        text NOT NULL,           -- category name as the client sends it
+  word       text NOT NULL,           -- normalized (see wordKey in core.js)
+  ok         boolean NOT NULL,
+  why        text NOT NULL DEFAULT '',
+  model      text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (lang, cat, word)
+);

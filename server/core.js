@@ -7,8 +7,9 @@
 // local runners) see the same lobby and the same game.
 //
 // createJudge(): validates words that are not in the word bank by asking an
-// LLM through Neon AI Gateway. Without gateway credentials it returns null,
-// and the client then accepts every word (the original fallback).
+// LLM through Neon AI Gateway, with a short reason for each rejection.
+// Verdicts are cached in ei_words. A word the model could not judge comes
+// back as null, and the client then accepts it (the original fallback).
 
 const SID_RE = /^[a-z0-9]{6,40}$/;
 const ROOM_RE = /^(lobby|g[a-z0-9]{3,12})$/;
@@ -203,14 +204,44 @@ const CATS = {
   en: ["Country", "City", "Animal", "Plant", "Object", "Name", "Job"],
 };
 const PROMPTS = {
-  he: "אתה שופט במשחק ארץ עיר בעברית. לכל פריט ברשימה (זוג של קטגוריה ומילה) קבע אם המילה היא תשובה אמיתית וסבירה בקטגוריה. קבל גם מילים ושמות נדירים או לא מוכרים, שמות פרטיים (גם לועזיים), ערים ויישובים קטנים, צורות רבים וכתיב חלופי. דחה רק מילים בדויות או מילים שלא שייכות לקטגוריה. הקטגוריות: ארץ=מדינה, עיר=עיר או יישוב, חי=בעל חיים, צומח=צמח או פרי או ירק או עץ או פרח, דומם=חפץ או דבר דומם, שם=שם פרטי, מקצוע=מקצוע. החזר JSON בלבד, בלי הסברים: מערך של true/false באותו אורך ובאותו סדר. הפריטים: ",
-  en: "You are the judge in a Categories game (Scattergories). For each item in the list (a pair of category and word) decide whether the word is a real, reasonable answer in that category. Be generous: accept rare or unfamiliar words, first names (including foreign ones), small towns, plurals and alternative spellings. Reject only made-up words or words that do not belong to the category. Categories: Country, City (or town), Animal, Plant (plant, fruit, vegetable, tree or flower), Object (an inanimate thing), Name (a first name), Job. Return JSON only, no explanation: an array of true/false values in the same order and length. Items: ",
+  he: "אתה שופט במשחק ארץ עיר בעברית. לכל פריט ברשימה (זוג של קטגוריה ומילה) קבע אם המילה היא תשובה אמיתית וסבירה בקטגוריה. היה נדיב: קבל מילים ושמות נדירים או לא מוכרים, שמות פרטיים (גם לועזיים), ערים ויישובים קטנים, צורות רבים, כתיב חלופי וכתיב חסר. דחה רק מילים בדויות, שגיאות שהופכות את המילה ללא מזוהה, או מילים שלא שייכות לקטגוריה. הקטגוריות: ארץ=מדינה, עיר=עיר או יישוב, חי=בעל חיים, צומח=צמח או פרי או ירק או עץ או פרח, דומם=חפץ או דבר דומם, שם=שם פרטי, מקצוע=מקצוע. החזר JSON בלבד: מערך באותו אורך ובאותו סדר, ולכל פריט אובייקט {\"ok\":true} או {\"ok\":false,\"why\":\"סיבה קצרה בעברית, עד 6 מילים\"}. דוגמה: [{\"ok\":true},{\"ok\":false,\"why\":\"זה מקצוע, לא בעל חיים\"}]. הפריטים: ",
+  en: "You are the judge in a Categories game (Scattergories). For each item in the list (a pair of category and word) decide whether the word is a real, reasonable answer in that category. Be generous: accept rare or unfamiliar words, first names (including foreign ones), small towns, plurals and alternative spellings. Reject only made-up words, misspellings that make the word unrecognisable, or words that do not belong to the category. Categories: Country, City (or town), Animal, Plant (plant, fruit, vegetable, tree or flower), Object (an inanimate thing), Name (a first name), Job. Return JSON only: an array in the same order and length, with one object per item, either {\"ok\":true} or {\"ok\":false,\"why\":\"short reason, at most 6 words\"}. Example: [{\"ok\":true},{\"ok\":false,\"why\":\"a job, not an animal\"}]. Items: ",
 };
 
 function textOf(content) {
   if (typeof content === "string") return content;
   if (!Array.isArray(content)) return "";
   return content.filter((b) => b && b.type === "text" && typeof b.text === "string").map((b) => b.text).join("");
+}
+
+const WHY_MAX = 60;
+function cleanWhy(s) {
+  return String(s || "").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e<>]/g, "").replace(/\s+/g, " ").trim().slice(0, WHY_MAX);
+}
+
+// Parses the model's reply into [{ ok, why }] of length n, or null.
+// Accepts an array of objects or of booleans, optionally inside ``` fences
+// or surrounded by prose, and tolerates "]" inside a reason.
+export function parseVerdicts(text, n) {
+  if (typeof text !== "string") return null;
+  const t = text.replace(/```(?:json)?/gi, "");
+  const a = t.indexOf("["), b = t.lastIndexOf("]");
+  if (a < 0 || b <= a) return null;
+  let arr;
+  try { arr = JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; }
+  if (!Array.isArray(arr) || arr.length !== n) return null;
+  const out = [];
+  for (const v of arr) {
+    if (typeof v === "boolean") out.push({ ok: v, why: "" });
+    else if (v && typeof v === "object" && typeof v.ok === "boolean") out.push({ ok: v.ok, why: v.ok ? "" : cleanWhy(v.why) });
+    else return null;
+  }
+  return out;
+}
+
+// Cache key for a word: lower case, single spaces, Hebrew niqqud and geresh variants removed.
+export function wordKey(word) {
+  return String(word || "").toLowerCase().normalize("NFC").replace(/[\u0591-\u05c7]/g, "").replace(/[\u05f3\u2019']/g, "'").replace(/\s+/g, " ").trim();
 }
 
 // Validates and normalizes a judge request body. Returns { lang, items } or null.
@@ -228,7 +259,7 @@ export function parseJudgeRequest(body) {
   return { lang, items };
 }
 
-export function createJudge({ baseUrl, token, model = "claude-haiku-5-5", log = console, fetchImpl = globalThis.fetch } = {}) {
+export function createJudge({ baseUrl, token, model = "gpt-oss-120b", pool = null, log = console, fetchImpl = globalThis.fetch } = {}) {
   const enabled = !!(baseUrl && token);
   const buckets = new Map(); // ip -> { n, at }
 
@@ -240,12 +271,31 @@ export function createJudge({ baseUrl, token, model = "claude-haiku-5-5", log = 
     return ++b.n <= 30;
   }
 
-  // Returns an array of booleans (same length as items) or null when unavailable.
-  async function judge({ lang, items }, ip = "?") {
-    if (!enabled) return null;
-    if (!allow(ip)) return null;
+  async function cached(lang, items) {
+    const out = items.map(() => null);
+    if (!pool) return out;
+    try {
+      const r = await pool.query(
+        "SELECT cat, word, ok, why FROM ei_words WHERE lang = $1 AND (cat, word) IN (SELECT * FROM unnest($2::text[], $3::text[]))",
+        [lang, items.map((it) => it[0]), items.map((it) => wordKey(it[1]))]);
+      const m = new Map(r.rows.map((row) => [row.cat + "|" + row.word, row]));
+      items.forEach((it, i) => { const row = m.get(it[0] + "|" + wordKey(it[1])); if (row) out[i] = { ok: row.ok, why: row.why || "" }; });
+    } catch (e) { log.error("[judge cache]", e.message || e); }
+    return out;
+  }
+
+  async function remember(lang, items, verdicts) {
+    if (!pool) return;
+    try {
+      await pool.query(
+        "INSERT INTO ei_words (lang, cat, word, ok, why, model) SELECT $1, * FROM unnest($2::text[], $3::text[], $4::bool[], $5::text[], $6::text[]) ON CONFLICT DO NOTHING",
+        [lang, items.map((it) => it[0]), items.map((it) => wordKey(it[1])), verdicts.map((v) => v.ok), verdicts.map((v) => v.why), items.map(() => model)]);
+    } catch (e) { log.error("[judge cache]", e.message || e); }
+  }
+
+  async function ask(lang, items) {
     const ctrl = new AbortController();
-    const to = setTimeout(() => ctrl.abort(), 12000);
+    const to = setTimeout(() => ctrl.abort(), 20000);
     try {
       const res = await fetchImpl(baseUrl.replace(/\/$/, "") + "/v1/chat/completions", {
         method: "POST",
@@ -253,25 +303,39 @@ export function createJudge({ baseUrl, token, model = "claude-haiku-5-5", log = 
         headers: { authorization: "Bearer " + token, "content-type": "application/json" },
         body: JSON.stringify({
           model,
-          max_tokens: 400,
+          max_tokens: 2000, // reasoning models spend part of this before answering
           temperature: 0,
           messages: [{ role: "user", content: PROMPTS[lang] + JSON.stringify(items) }],
         }),
       });
       if (!res.ok) { log.error("[judge] gateway", res.status, (await res.text()).slice(0, 300)); return null; }
       const data = await res.json();
-      const text = textOf(data?.choices?.[0]?.message?.content);
-      const m = text.match(/\[[\s\S]*?\]/);
-      if (!m) return null;
-      const arr = JSON.parse(m[0]);
-      if (!Array.isArray(arr) || arr.length !== items.length) return null;
-      return arr.map((v) => v !== false);
+      const v = parseVerdicts(textOf(data?.choices?.[0]?.message?.content), items.length);
+      if (!v) log.error("[judge] unparsable reply");
+      return v;
     } catch (e) {
       log.error("[judge]", e.message || e);
       return null;
     } finally {
       clearTimeout(to);
     }
+  }
+
+  // Returns { ok: [true|false|null], why: [string] } with one entry per item;
+  // null in ok means "not judged" (the client accepts the word).
+  async function judge({ lang, items }, ip = "?") {
+    const out = await cached(lang, items);
+    const miss = [];
+    out.forEach((v, i) => { if (!v) miss.push(i); });
+    if (miss.length && enabled && allow(ip)) {
+      const sub = miss.map((i) => items[i]);
+      const v = await ask(lang, sub);
+      if (v) {
+        miss.forEach((i, j) => { out[i] = v[j]; });
+        await remember(lang, sub, v);
+      }
+    }
+    return { ok: out.map((v) => (v ? v.ok : null)), why: out.map((v) => (v ? v.why : "")) };
   }
 
   return { judge, enabled };

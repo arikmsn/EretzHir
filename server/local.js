@@ -14,6 +14,7 @@ const judge = createJudge({
   baseUrl: process.env.NEON_AI_GATEWAY_BASE_URL,
   token: process.env.NEON_AI_GATEWAY_TOKEN,
   model: process.env.JUDGE_MODEL || undefined,
+  pool,
 });
 const cors = corsFor(process.env.ALLOWED_ORIGINS || "http://localhost:5173");
 
@@ -29,8 +30,8 @@ const server = http.createServer(async (req, res) => {
     let parsed = null;
     try { parsed = parseJudgeRequest(JSON.parse(body)); } catch (e) {}
     if (!parsed) { res.writeHead(400, h); return res.end(JSON.stringify({ error: "bad request" })); }
-    const ok = await judge.judge(parsed, req.socket.remoteAddress);
-    res.writeHead(200, h); return res.end(JSON.stringify({ ok }));
+    const verdict = await judge.judge(parsed, req.socket.remoteAddress);
+    res.writeHead(200, h); return res.end(JSON.stringify(verdict));
   }
   res.writeHead(404, h); res.end("{}");
 });

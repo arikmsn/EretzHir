@@ -18,10 +18,10 @@ function onRound(L){
  $("bots").innerHTML='<div class="card"><b>🌍 '+esc(names[1])+'</b><div class="mut">כותב...</div></div>';
  sec=0;$("clock").textContent=0;over=true;clearInterval(tm);show("s-game");window.scrollTo(0,0);spin(L,function(){over=false;sec=0;tm=setInterval(tick,1000)});
 }
-async function lockSend(){if(over||!gr)return;stop();var mine=CATS.map(function(c,k){return nm2($("a"+k).value)});document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});await vcheck(mine,$("letter").textContent);myAns=mine;var v=CATS.map(function(c,k){return !!mine[k]&&okWord(c,mine[k])});if(gr)gr.emit("ans",{rnd:round,a:mine,v:v}).catch(function(){});tryShow()}
+async function lockSend(){if(over||!gr)return;stop();var mine=CATS.map(function(c,k){return nm2($("a"+k).value)});document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});await vcheck(mine,$("letter").textContent);myAns=mine;var v=CATS.map(function(c,k){return !!mine[k]&&okWord(c,mine[k])});var w=CATS.map(function(c,k){var x=mine[k]&&vWhy[c+"|"+mine[k]];return x?[x.src==="ai"?1:0,String(x.why||"").slice(0,40)]:0});if(gr)gr.emit("ans",{rnd:round,a:mine,v:v,w:w}).catch(function(){});tryShow()}
 function onFinish(){if(over||!gr)return;first=myName;gr.emit("fin",{rnd:round,n:myName}).catch(function(){});lockSend()}
 function onFin(m){var d=m.data||{};if(m.isMe||d.rnd!==round||over)return;first=nm(d.n)||names[1];lockSend()}
-function onAns(m){var d=m.data||{};if(m.isMe||d.rnd!==round||!Array.isArray(d.a))return;oppAns=CATS.map(function(c,k){return nm2(d.a[k])});if(Array.isArray(d.v))CATS.forEach(function(c,k){if(d.v[k]===true&&oppAns[k])vOK[c+"|"+oppAns[k]]=true});if(!first)first=names[1];if(!over)lockSend();else tryShow()}
+function onAns(m){var d=m.data||{};if(m.isMe||d.rnd!==round||!Array.isArray(d.a))return;oppAns=CATS.map(function(c,k){return nm2(d.a[k])});if(Array.isArray(d.v))CATS.forEach(function(c,k){if(d.v[k]===true&&oppAns[k])vOK[c+"|"+oppAns[k]]=true});if(Array.isArray(d.w))CATS.forEach(function(c,k){var x=d.w[k],a=oppAns[k];if(!a||!Array.isArray(x))return;var key=c+"|"+a;if(vWhy[key])return;if(d.v&&d.v[k]===false&&vOK[key]===undefined)vOK[key]=false;vWhy[key]={src:x[0]===1?"ai":"off",why:String(x[1]||"").slice(0,40)}});if(!first)first=names[1];if(!over)lockSend();else tryShow()}
 function tryShow(){
  if(shown||!myAns||!oppAns)return;shown=true;
  answers=[myAns,oppAns];var L=$("letter").textContent;

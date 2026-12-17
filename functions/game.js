@@ -12,6 +12,7 @@ const judge = createJudge({
   baseUrl: process.env.NEON_AI_GATEWAY_BASE_URL,
   token: process.env.NEON_AI_GATEWAY_TOKEN,
   model: process.env.JUDGE_MODEL || undefined,
+  pool,
 });
 const cors = corsFor(process.env.ALLOWED_ORIGINS || "http://localhost:5173");
 
@@ -26,8 +27,8 @@ app.post("/judge", async (c) => {
   try { parsed = parseJudgeRequest(await c.req.json()); } catch (e) {}
   if (!parsed) return c.json({ error: "bad request" }, 400, headers);
   const ip = c.req.header("x-forwarded-for") || "?";
-  const ok = await judge.judge(parsed, ip);
-  return c.json({ ok }, 200, headers);
+  const verdict = await judge.judge(parsed, ip);
+  return c.json(verdict, 200, headers);
 });
 
 const handler = {

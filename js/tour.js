@@ -43,7 +43,7 @@ function tourShow(mp,bad){
  $("trt").innerHTML=h;
  var rank=0;S.forEach(function(s,r){if(s.p.me)rank=r+1});
  $("trh").textContent=last?tx("🏁 סיום התחרות: מקום "+rank+" מתוך "+T.P.length,"🏁 Tournament over: place "+rank+" of "+T.P.length):tx("סיבוב "+T.round+" מתוך "+T.rounds+" - מקום "+rank,"Round "+T.round+" of "+T.rounds+" - place "+rank);
- var m="";CATS.forEach(function(c,k){var a=T.ans[0][k];m+='<span style="margin-inline-end:12px;white-space:nowrap">'+c+': '+(a?'<span style="'+(bad[k]?'color:#d93025;font-weight:700':'')+'">'+esc(a)+'</span>':'-')+' ('+mp[k]+')</span> '});
+ var m="";CATS.forEach(function(c,k){var a=T.ans[0][k];m+='<span style="margin-inline-end:12px;white-space:nowrap">'+c+': '+(a?'<span style="'+(bad[k]?'color:#d93025;font-weight:700':'')+'" title="'+esc((whyOf(c,a,T.L)||{}).txt||'')+'">'+esc(a)+'</span>':'-')+' ('+mp[k]+')</span> '});
  if(last){var pay=rank===1?3:rank===2?2:rank===3?1:0,g=pay*T.fee;if(g>0)addTro(g);m+='<div class="win" style="font-size:1.1rem;margin-top:10px'+(pay?'':';color:#d93025')+'">'+(pay?tx("🏆 קיבלת "+g+" גביעים","🏆 You get "+g+" trophies"):tx("🏆 הפסדת את הכניסה ("+T.fee+" גביעים)","🏆 You lost your entry ("+T.fee+" trophies)"))+'</div>'}$("tmine").innerHTML=m;
  $("trnext").textContent=last?tx("תחרות חדשה","New tournament"):tx("הסיבוב הבא","Next round");
  $("trnext").onclick=last?goTour:tourNext;

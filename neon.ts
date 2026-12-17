@@ -10,7 +10,7 @@ export default defineConfig({
       env: {
         // Browser origins allowed to open the WebSocket and call /judge.
         ALLOWED_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173,https://eretz-ir-lemon.vercel.app,https://eretz-ir-arikmsns-projects.vercel.app",
-        JUDGE_MODEL: "claude-haiku-5-5",
+        JUDGE_MODEL: "gpt-oss-120b",
       },
       dev: { port: 8787 },
     },

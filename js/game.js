@@ -72,7 +72,7 @@ function drawScore(){
   var h="<tr><th></th>"+names.map(function(n){return"<th>"+esc(n)+"</th>"}).join("")+"</tr>";
   CATS.forEach(function(c,k){
     h+="<tr><th>"+c+"</th>";
-    names.forEach(function(n,p){var a=answers[p][k];h+="<td>"+(a?esc(a):'<span class="mut">-</span>')+"</td>"});
+    var L=$("letter").textContent;names.forEach(function(n,p){var a=answers[p][k];h+="<td>"+(a?esc(a)+whyHtml(c,a,L):'<span class="mut">-</span>')+"</td>"});
     h+='</tr><tr><td class="mut">ניקוד</td>';
     names.forEach(function(n,p){h+='<td class="sc"><button class="s'+scores[p][k]+(wrong[p][k]?' bad':'')+'" disabled>'+scores[p][k]+'</button></td>'});
     h+="</tr>";
