@@ -30,7 +30,7 @@ var FBETS=[0,5,10,20],fBet=null,fHost=false,fOpp="",fStarted=false,offerT=null,c
 function fReset(){clearInterval(offerT);clearInterval(cdT);clearTimeout(fWait);offerT=cdT=fWait=null;fHost=false;fOpp="";fStarted=false}
 // The invite link is made at once (bet 0). The bet can change until the friend joins:
 // the bet goes in the "offer" event, not in the link.
-function goOnline(){leaveOnline();fReset();fBet=0;show("s-online");drawFriend();friendCreate()}
+function goOnline(){if(parked){unpark();return}leaveOnline();fReset();fBet=0;show("s-online");drawFriend();friendCreate()}
 function drawFriend(){
  $("oview").innerHTML='<div class="fgrid"><div><p><b>'+tx("על כמה גביעים משחקים?","How many trophies are you playing for?")+'</b> <span class="mut">'+tx("(החבר יתבקש לאשר)","(your friend will be asked to agree)")+'</span></p><div class="chips" id="obets"></div><p id="ost" class="mut"></p><div id="ocd" class="countdown"></div></div><aside class="fside"><h3>🔗 '+tx("קישור למשחק","Game link")+'</h3><div id="olink"><p class="mut">'+tx("מכין קישור...","Making a link...")+'</p></div></aside></div>';
  drawBets();
@@ -58,10 +58,10 @@ async function friendCreate(){
  gr.onPeers(function(){
   if(!fHost||!gr)return;
   var others=gr.peers().filter(function(p){return !p.isMe});
-  if(!fStarted&&!fOpp&&others.length){fOpp=nm(others[0].presence&&others[0].presence.n)||tx("חבר","Friend");drawBets();sendOffer()}
+  if(!fStarted&&!fOpp&&others.length){fOpp=nm(others[0].presence&&others[0].presence.n)||tx("חבר","Friend");drawBets();if(parked)parkAsk(false);else sendOffer()}
   if(fOpp&&!others.length)friendLeft();else if(others.length)friendBack();
  });
- gr.on("ok",function(m){var d=m.data||{};if(m.isMe||!fHost||fStarted||nm(d.n)!==fOpp)return;clearInterval(offerT);startCountdown(true)});
+ gr.on("ok",function(m){var d=m.data||{};if(m.isMe||!fHost||fStarted||nm(d.n)!==fOpp)return;clearInterval(offerT);if(parked)parkAsk(true);else startCountdown(true)});
  gr.on("no",function(m){var d=m.data||{};if(m.isMe||!fHost||fStarted||nm(d.n)!==fOpp)return;clearInterval(offerT);$("ost").textContent=tx(fOpp+" לא רצה לשחק הפעם.",fOpp+" doesn't want to play this time.");fOpp="";drawBets()});
 }
 function sendOffer(){
@@ -114,7 +114,7 @@ function friendLeft(){
   var b=document.querySelector("#bots .mut");if(b)b.textContent=tx("החבר התנתק. ממתין שיחזור...","Your friend disconnected. Waiting for them...");
   if(!goneT)goneT=setTimeout(function(){goneT=null;friendGone()},GONE_MS);
   return}
- clearInterval(cdT);clearInterval(offerT);
+ clearInterval(cdT);clearInterval(offerT);if(parked)parkModal(null);
  $("ost").textContent=tx("החבר התנתק.","Your friend left.");$("ocd").textContent="";
  if(fHost){fOpp="";$("ost").textContent=tx("החבר התנתק. ⏳ ממתין שיתחבר שוב...","Your friend left. ⏳ Waiting for them to join again...");drawBets()}
 }
@@ -135,3 +135,52 @@ function leftOk(){$("leftm").classList.add("hide");show("s-mode")}
 function onBye(m){if(m.isMe)return;var d=m.data||{};if(fOpp&&nm(d.n)&&nm(d.n)!==fOpp)return;if(fStarted)friendGone();else friendLeft()}
 // Closing or reloading the tab is also a leave on purpose.
 window.addEventListener("pagehide",function(){if(gr&&fOpp)gr.emit("bye",{n:myName}).catch(function(){})});
+
+// ---- The invite stays open after the host leaves the friend screen ----
+// Before the game starts, leaving the screen "parks" the invite: the room, link and QR stay
+// for PARK_MS. ASK_MS before the end the host is asked to keep it open longer. If the friend
+// joins meanwhile, the host is asked (on any screen) to play now.
+var PARK_MS=5*60*1000,ASK_MS=30*1000,parked=false,parkT=null,parkAskT=null,parkAccepted=false;
+function canPark(){return fHost&&!!gr&&!fStarted}
+function park(){
+ parked=true;mode="";clearInterval(offerT);
+ if(fOpp){fOpp="";drawBets()}// a friend who joined but did not answer yet: ask again when they do
+ parkTimers();
+}
+function parkTimers(){
+ clearTimeout(parkT);clearTimeout(parkAskT);
+ parkAskT=setTimeout(parkWarn,PARK_MS-ASK_MS);
+ parkT=setTimeout(function(){parkModal(null);closePark()},PARK_MS);
+}
+function parkClear(){parked=false;clearTimeout(parkT);clearTimeout(parkAskT);parkT=parkAskT=null;parkModal(null)}
+// Only the friend room closes: a game the host plays now (AI) goes on.
+function closePark(){if(!parked)return;parkClear();if(gr){if(fOpp)gr.emit("bye",{n:myName}).catch(function(){});try{gr.leave()}catch(e){}gr=null}fReset()}
+// Back to the friend screen with the same link and QR.
+function unpark(){
+ clearTimeout(parkT);clearTimeout(parkAskT);parked=false;parkModal(null);
+ if(curScreen==="s-game"){clearTimeout(spinT);aiDone=true;stop()}
+ mode="on";show("s-online");
+ if(fOpp)sendOffer();else $("ost").textContent=tx("⏳ ממתין שהחבר יתחבר...","⏳ Waiting for your friend to join...");
+}
+function parkWarn(){
+ parkModal(tx("⏳ הקישור לחבר נסגר בעוד 30 שניות","⏳ Your friend link closes in 30 seconds"),
+  tx("להשאיר אותו פתוח עוד 5 דקות?","Keep it open for 5 more minutes?"),
+  [[tx("כן, להשאיר פתוח","Yes, keep it open"),function(){parkModal(null);parkTimers()}],
+   [tx("לא, לסגור","No, close it"),function(){parkModal(null);closePark()}]]);
+}
+// The friend joined (or already accepted) while the host was elsewhere.
+function parkAsk(accepted){
+ parkAccepted=accepted;
+ parkModal(tx("🔔 "+fOpp+" הצטרף לקישור שלך!","🔔 "+fOpp+" opened your link!"),
+  tx("לשחק איתו עכשיו?"+(curScreen==="s-game"?" המשחק הנוכחי ייעצר.":""),"Play now?"+(curScreen==="s-game"?" The current game stops.":"")),
+  [[tx("יאללה, משחקים!","Let's play!"),function(){var a=parkAccepted;unpark();if(a){clearInterval(offerT);startCountdown(true)}}],
+   [tx("לא עכשיו","Not now"),function(){parkModal(null);closePark()}]]);
+}
+function parkModal(title,text,btns){
+ var m=$("parkm");if(!m)return;
+ if(!title){m.classList.add("hide");return}
+ $("parkt").textContent=title;$("parkp").textContent=text;
+ var r=$("parkb");r.textContent="";
+ btns.forEach(function(b,i){var e=document.createElement("button");e.className="big"+(i?" sec":"");e.textContent=b[0];e.onclick=b[1];r.appendChild(e)});
+ m.classList.remove("hide");
+}

@@ -15,7 +15,7 @@ var SHOP=[
  {id:"hint",e:"💡",p:5,he:"רמז",en:"Hint",dh:"מראה מילה לקטגוריה ריקה",de:"Shows a word for an empty category"},
  {id:"stop",e:"🛑",p:15,he:"עצירה",en:"Freeze",dh:"היריב לא יכול לכתוב 5 שניות",de:"Your opponent can't write for 5 seconds"},
  {id:"del",e:"🗑️",p:20,he:"מחיקה",en:"Erase",dh:"מוחק את כל המילים שהיריב כתב",de:"Erases every word your opponent wrote"},
- {id:"easy",e:"🐣",p:50,he:"החלפה לבוט מתחיל",en:"Swap to a beginner bot",dh:"ברולטת AI: היריב מתחלף לבוט ברמת מתחיל",de:"AI roulette: your opponent changes to a beginner bot"},
+ {id:"easy",e:"🐣",p:50,he:"החלפה לבוט מתחיל",en:"Swap to a beginner bot",dh:"ברולטת שחקן: היריב מתחלף לבוט ברמת מתחיל",de:"Player Roulette: your opponent changes to a beginner bot"},
  {id:"win",e:"👑",p:50,he:"ניצחון אוטומטי",en:"Auto win",dh:"הסיבוב נגמר מיד בניצחון שלך",de:"The round ends now and you win it"}
 ];
 var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,easy:0,win:0},cool={},coolT={},frzT=null,fxT=null;
@@ -26,28 +26,30 @@ function shopItem(id){return SHOP.filter(function(it){return it.id===id})[0]}
 // ---- the shop screen ----
 function goShop(){shopSel=null;drawShop();$("shopm").classList.remove("hide")}
 function shopClose(){$("shopm").classList.add("hide")}
-// Buying: pick an item, choose how many (1..MAXQ), then confirm. A player holds at most MAXQ of each item.
-var MAXQ=10,shopSel=null;// {id, n}
-function maxQty(it){return Math.max(0,Math.min(MAXQ-inv[it.id],Math.floor(Math.max(0,tro)/it.p)))}
+// Buying and returning: pick an item, choose how many, then confirm.
+// A player holds at most MAXQ of each item. A return gives back the full price, whenever it was bought.
+var MAXQ=10,shopSel=null;// {id, n, sell}
+function maxQty(it,sell){return sell?inv[it.id]:Math.max(0,Math.min(MAXQ-inv[it.id],Math.floor(Math.max(0,tro)/it.p)))}
 function drawShop(msg){
- var h='<h2>🛒 '+tx("חנות","Shop")+'</h2><p class="mut">'+tx("קונים עם גביעים ומשתמשים במשחק נגד AI או נגד חבר. אפשר להחזיק עד "+MAXQ+" מכל פריט.","Buy with trophies, use them in a game against AI or a friend. You can hold up to "+MAXQ+" of each item.")+'</p><div class="shop">';
+ var h='<h2>🛒 '+tx("חנות","Shop")+'</h2><p class="mut">'+tx("קונים עם גביעים ומשתמשים במשחק נגד שחקן או נגד חבר. אפשר להחזיק עד "+MAXQ+" מכל פריט, ולהחזיר פריט בכל זמן ולקבל את כל הגביעים בחזרה.","Buy with trophies and use them in a game. You can hold up to "+MAXQ+" of each item, and return an item at any time for all its trophies back.")+'</p><div class="shop">';
  SHOP.forEach(function(it){
   var full=inv[it.id]>=MAXQ,mq=maxQty(it);
-  h+='<div class="sitem"><div class="se">'+it.e+'</div><div class="sinfo"><b>'+tx(it.he,it.en)+'</b><div class="mut">'+tx(it.dh,it.de)+'</div><div class="mut">'+tx("יש לך: ","You have: ")+inv[it.id]+(full?tx(" (מקסימום)"," (max)"):"")+'</div></div><button class="big" onclick="shopPick(\''+it.id+'\')"'+(mq<1?' disabled':'')+'>'+it.p+' 🏆</button></div>';
+  h+='<div class="sitem"><div class="se">'+it.e+'</div><div class="sinfo"><b>'+tx(it.he,it.en)+'</b><div class="mut">'+tx(it.dh,it.de)+'</div><div class="mut">'+tx("יש לך: ","You have: ")+inv[it.id]+(full?tx(" (מקסימום)"," (max)"):"")+'</div></div><div class="sbtns"><button class="big" onclick="shopPick(\''+it.id+'\',false)"'+(mq<1?' disabled':'')+'>'+it.p+' 🏆</button>'+(inv[it.id]>0?'<button class="sec ret" onclick="shopPick(\''+it.id+'\',true)">↩️ '+tx("החזרה","Return")+'</button>':'')+'</div></div>';
   if(shopSel&&shopSel.id===it.id){
-   var n=shopSel.n;
-   h+='<div class="sconf"><div>'+tx("כמה "+it.he+" לקנות?","How many "+it.en+"?")+'</div><div class="qty"><button class="sec" onclick="shopQty(-1)"'+(n<=1?' disabled':'')+'>−</button><b>'+n+'</b><button class="sec" onclick="shopQty(1)"'+(n>=mq?' disabled':'')+'>+</button></div><div>'+tx("סה\"כ: ","Total: ")+'<b>'+(n*it.p)+' 🏆</b></div><div class="row"><button class="big" onclick="buy()">'+tx("✅ אישור קנייה","✅ Confirm")+'</button><button class="big sec" onclick="shopPick(null)">'+tx("ביטול","Cancel")+'</button></div></div>';
+   var n=shopSel.n,sell=shopSel.sell,top=maxQty(it,sell);
+   h+='<div class="sconf'+(sell?' sell':'')+'"><div>'+(sell?tx("כמה "+it.he+" להחזיר?","How many "+it.en+" to return?"):tx("כמה "+it.he+" לקנות?","How many "+it.en+"?"))+'</div><div class="qty"><button class="sec" onclick="shopQty(-1)"'+(n<=1?' disabled':'')+'>−</button><b>'+n+'</b><button class="sec" onclick="shopQty(1)"'+(n>=top?' disabled':'')+'>+</button></div><div>'+(sell?tx("תקבל בחזרה: ","You get back: "):tx("סה\"כ: ","Total: "))+'<b>'+(n*it.p)+' 🏆</b></div><div class="row"><button class="big" onclick="buy()">'+(sell?tx("↩️ אישור החזרה","↩️ Confirm return"):tx("✅ אישור קנייה","✅ Confirm"))+'</button><button class="big sec" onclick="shopPick(null)">'+tx("ביטול","Cancel")+'</button></div></div>';
   }
  });
  h+='</div><p class="mut" id="shopmsg">'+(msg||"")+'</p><button class="big" style="margin-top:6px;background:var(--mut)" onclick="shopClose()">'+tx("סגור","Close")+'</button>';
  $("shopv").innerHTML=h;
  var cf=document.querySelector("#shopv .sconf");if(cf)cf.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
-function shopPick(id){var it=id&&shopItem(id);shopSel=it&&maxQty(it)>0?{id:id,n:1}:null;drawShop()}
-function shopQty(d){if(!shopSel)return;var it=shopItem(shopSel.id);shopSel.n=Math.max(1,Math.min(maxQty(it),shopSel.n+d));drawShop()}
+function shopPick(id,sell){var it=id&&shopItem(id);shopSel=it&&maxQty(it,sell)>0?{id:id,n:1,sell:!!sell}:null;drawShop()}
+function shopQty(d){if(!shopSel)return;var it=shopItem(shopSel.id);shopSel.n=Math.max(1,Math.min(maxQty(it,shopSel.sell),shopSel.n+d));drawShop()}
 function buy(){
- if(!shopSel)return;var it=shopItem(shopSel.id),n=shopSel.n;shopSel=null;
- if(!it||n<1||n>maxQty(it)){drawShop(tx("אין לך מספיק גביעים או שכבר יש לך "+MAXQ+".","Not enough trophies, or you already hold "+MAXQ+"."));return}
+ if(!shopSel)return;var it=shopItem(shopSel.id),n=shopSel.n,sell=shopSel.sell;shopSel=null;
+ if(!it||n<1||n>maxQty(it,sell)){drawShop(sell?tx("אין לך מספיק מהפריט הזה.","You don't have that many."):tx("אין לך מספיק גביעים או שכבר יש לך "+MAXQ+".","Not enough trophies, or you already hold "+MAXQ+"."));return}
+ if(sell){inv[it.id]-=n;invSave();addTro(it.p*n);drawShop(tx("↩️ החזרת "+n+" × "+it.e+" "+it.he+" וקיבלת "+(n*it.p)+" גביעים.","↩️ You returned "+n+" × "+it.e+" "+it.en+" and got "+(n*it.p)+" trophies."));drawItems();return}
  addTro(-it.p*n);inv[it.id]+=n;invSave();
  drawShop(tx("✅ קנית "+n+" × "+it.e+" "+it.he+"!","✅ You bought "+n+" × "+it.e+" "+it.en+"!"));drawItems();
 }
@@ -111,7 +113,7 @@ function useDel(){
 }
 
 function useEasy(){
- if(mode!=="bot"){fxShow(tx("🐣 עובד רק ברולטת AI.","🐣 Works only in the AI roulette."),2500,"info");return false}
+ if(mode!=="bot"){fxShow(tx("🐣 עובד רק ברולטת שחקן.","🐣 Works only in the Player Roulette."),2500,"info");return false}
  if(graceP>0){fxShow(tx("היריב כבר סיים.","Your opponent already finished."),2000,"info");return false}
  var easy=AGENTS.filter(function(a){return a.lv===0}),did=false,L=$("letter").textContent;
  aiSeq++;// drop AI words that are still on the way for the old bot
