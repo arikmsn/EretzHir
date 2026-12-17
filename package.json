@@ -1,9 +1,21 @@
 {
   "name": "eretz-ir",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
+  "type": "module",
   "description": "משחק ארץ עיר בעברית (ואנגלית) - נגד בוטים, אימון, תחרויות ואונליין",
   "scripts": {
-    "dev": "npx -y serve -l 5173 ."
+    "dev": "npx -y serve -l 5173 .",
+    "server": "node --env-file=.env.local server/local.js",
+    "server:2": "node --env-file=.env.local -e \"process.env.PORT=8788;import('./server/local.js')\""
+  },
+  "dependencies": {
+    "@neon/functions": "^0.11.0",
+    "hono": "^4.13.27",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@neon/config": "^1.16.0",
+    "ws": "^8.23.3"
   }
 }

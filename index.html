@@ -73,6 +73,8 @@
 <div id="gearm" class="modal hide"><div class="card"><h2>⚙️ הגדרות</h2><p>השם שלך: <b id="sn"></b></p><button class="big" onclick="gearGo('s-name')">✏️ החלפת שם</button><div class="row" style="margin-top:10px"><button class="big sec" onclick="setLang('he')">עברית</button><button class="big sec" onclick="setLang('en')">English</button></div><p class="mut" style="font-size:.85rem;margin:10px 0 0">❗ מי שיורד למינוס 50 גביעים לא יכול יותר לשחק על גביעים!</p><div class="row" style="margin-top:10px"><button class="big sec" onclick="gearGo('s-open')">מסך פתיחה</button><button class="big sec" onclick="gearGo('s-intro')">איך משחקים</button></div><button class="big sec" style="margin-top:10px" onclick="gearGo('s-mode')">🎮 בחירת סוג משחק</button><button class="big" style="margin-top:10px;background:var(--mut)" onclick="$('gearm').classList.add('hide')">סגור</button></div></div>
 <div id="invm" class="modal hide"><div class="card"><h2 id="invt"></h2><div class="row"><button class="big" id="invy" onclick="invYes()">אישור</button><button class="big" style="background:var(--mut)" onclick="invNo()">דחייה</button></div></div></div>
 
+<script src="js/config.js"></script>
+<script src="js/platform.js"></script>
 <script src="js/data.js"></script>
 <script src="js/game.js"></script>
 <script src="js/player.js"></script>

@@ -11,7 +11,7 @@
 })();
 function drawOn(){
  if(!$("oconn"))return;
- if(!room){$("oconn").textContent="אונליין לא זמין בדף הזה כרגע. הוא עובד רק לשחקנים שהוזמנו לדף כתורמים ופתחו אותו עכשיו.";return}
+ if(!room){$("oconn").textContent="אונליין לא זמין כרגע: אין חיבור לשרת המשחק. נסו לרענן את הדף בעוד רגע.";return}
  var box=$("ochips");box.textContent="";var c=0;
  room.peers().forEach(function(p){var n=p.presence&&p.presence.n;if(!n||p.isMe)return;c++;var b=document.createElement("button");b.className="pick";b.textContent=String(n).slice(0,16);b.onclick=function(){$("oname").value=this.textContent};box.appendChild(b)});
  $("oconn").textContent=c?"מחוברים עכשיו (לחצו על שם כדי לבחור):":"אין עכשיו שחקנים אחרים מחוברים. בקשו מחבר לפתוח את הדף ולהיכנס לאונליין.";

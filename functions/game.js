@@ -1,0 +1,45 @@
+// Neon Function: WebSocket relay for online play + LLM word judge.
+// Deployed with `neon deploy` (see neon.ts). Local equivalent: server/local.js.
+import { Hono } from "hono";
+import { upgradeWebSocket, attachDatabasePool } from "@neon/functions";
+import pg from "pg";
+import { createRelay, createJudge, parseJudgeRequest, corsFor } from "../server/core.js";
+
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+attachDatabasePool(pool);
+const relay = createRelay({ pool });
+const judge = createJudge({
+  baseUrl: process.env.NEON_AI_GATEWAY_BASE_URL,
+  token: process.env.NEON_AI_GATEWAY_TOKEN,
+  model: process.env.JUDGE_MODEL || undefined,
+});
+const cors = corsFor(process.env.ALLOWED_ORIGINS || "http://localhost:5173");
+
+const app = new Hono();
+app.get("/", (c) => c.json({ ok: true, judge: judge.enabled, sockets: relay.size }));
+app.options("/judge", (c) => new Response(null, { status: cors.isAllowed(c.req.header("origin")) ? 204 : 403, headers: cors.headers(c.req.header("origin")) }));
+app.post("/judge", async (c) => {
+  const origin = c.req.header("origin");
+  const headers = cors.headers(origin);
+  if (!cors.isAllowed(origin)) return c.json({}, 403, headers);
+  let parsed = null;
+  try { parsed = parseJudgeRequest(await c.req.json()); } catch (e) {}
+  if (!parsed) return c.json({ error: "bad request" }, 400, headers);
+  const ip = c.req.header("x-forwarded-for") || "?";
+  const ok = await judge.judge(parsed, ip);
+  return c.json({ ok }, 200, headers);
+});
+
+const handler = {
+  fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === "/ws" && request.headers.get("upgrade")?.toLowerCase() === "websocket") {
+      if (!cors.isAllowed(request.headers.get("origin"))) return new Response("forbidden", { status: 403 });
+      const { socket, response } = upgradeWebSocket(request);
+      relay.attach(socket);
+      return response; // returned unchanged so the runtime completes the upgrade
+    }
+    return app.fetch(request);
+  },
+};
+export default handler;

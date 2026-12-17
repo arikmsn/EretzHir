@@ -34,11 +34,48 @@ npm run dev
 
 הסקריפטים נטענים כסקריפטים רגילים (לא modules) בסדר הזה, כי הקוד משתמש במשתנים גלובליים ובמטפלי `onclick` בתוך ה-HTML.
 
-## מה תלוי בסביבת Claude Artifacts
+## בקאנד (Neon)
 
-שתי יכולות משתמשות ב-API של סביבת ה-Artifacts (`window.claude`):
+האונליין ושופט המילים רצים על **Neon Function** אחת (פרויקט Neon בשם `eretz-ir`, אזור `aws-eu-central-1`):
 
-- **אונליין** (`claude.use("room")`): מחוץ לסביבה הזו המסך מציג שהאונליין לא זמין.
-- **שופט AI למילים** (`claude.use("sample")`): מחוץ לסביבה כל מילה שמתחילה באות הנכונה ולא נמצאת במאגר מתקבלת כנכונה.
+| קובץ | תפקיד |
+|---|---|
+| `server/core.js` | ליבה בלתי תלויה בסביבת ריצה: relay של נוכחות ואירועים דרך Postgres, ושופט מילים דרך Neon AI Gateway |
+| `functions/game.js` | נקודת הכניסה של ה-Neon Function (Hono + WebSocket) |
+| `server/local.js` | אותה ליבה על Node + `ws` להרצה מקומית |
+| `server/smoke.mjs` | בדיקת עשן: שני לקוחות על שני תהליכי שרת שונים |
+| `server/schema.sql` | הטבלאות `ei_presence` ו-`ei_events` (כבר הוחלו על הפרויקט) |
+| `neon.ts` | הצהרת השירותים לפריסה עם `neon deploy` |
+| `js/platform.js` | ה-shim בצד הלקוח: מממש את `claude.use("room")` מעל WebSocket ואת `EI.judge` מעל HTTP |
+| `js/config.js` | כתובת הבקאנד (`?api=` בכתובת הדף דורס אותה לצורכי פיתוח) |
 
-שאר המשחק (בוטים, אימון, תחרויות, גביעים, שפות) עובד בכל דפדפן.
+### למה relay דרך Postgres?
+
+חיבורי WebSocket מקומיים ל-isolate אחד של הפונקציה, וב-production בקשות מתפזרות בין כמה isolates. לכן כל אירוע וכל שורת נוכחות נכתבים ל-Postgres, וכל תהליך סורק את הטבלאות (פעם ב-0.8 שניות, רק כשיש לו לקוחות מחוברים) ודוחף ללקוחות שלו. ככה שני שחקנים רואים זה את זה גם כשהם על תהליכים שונים. שימו לב: כל טאב פתוח של המשחק מחזיק חיבור WebSocket, והסריקה רצה כל עוד יש חיבור כזה, כך שה-DB ער כל עוד מישהו מחזיק את הדף פתוח, ונרדם רק כשכולם סגרו אותו.
+
+### הרצה מקומית
+
+```
+npm run server      # בקאנד על 8787 (קורא DATABASE_URL מ-.env.local)
+npm run server:2    # תהליך שני על 8788, לסימולציה של שני isolates
+npm run dev         # האתר על 5173
+node server/smoke.mjs
+```
+
+`.env.local` (לא בגיט) מכיל `DATABASE_URL`, `ALLOWED_ORIGINS` ואת משתני ה-AI Gateway; `neon deploy` ו-`neon link` ממלאים את משתני Neon אוטומטית. בלי בקאנד מקומי אפשר פשוט לפתוח את האתר: הוא פונה לפונקציה הפרוסה.
+
+### פריסה
+
+```
+npm i -g neon
+neon login
+neon link        # לבחור את הפרויקט eretz-ir
+neon deploy      # מפעיל AI Gateway ופורס את הפונקציה game
+neon functions get game
+```
+
+הפונקציה פרוסה בכתובת `https://br-ancient-night-bhpwqjyc-game.compute.c-10.eu-central-1.aws.neon.tech`, וזו ברירת המחדל ב-`js/config.js`. כשהאתר יתארח בדומיין משלו, מוסיפים את ה-origin שלו ל-`ALLOWED_ORIGINS` ב-`neon.ts` ומריצים `neon deploy` שוב.
+
+### שופט המילים
+
+מילה שמתחילה באות הנכונה אבל לא נמצאת במאגר נשלחת ל-`POST /judge`, והפונקציה שואלת מודל דרך Neon AI Gateway (ברירת מחדל `claude-haiku-5-5`). ה-Gateway דורש קרדיטים משולמים מראש (מינימום 5$) בחשבון Neon. בלי קרדיטים או בלי הגדרות, הפונקציה מחזירה `null` והמשחק מקבל כל מילה כזו כנכונה, כמו קודם.
