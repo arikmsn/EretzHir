@@ -16,9 +16,10 @@ var SHOP=[
  {id:"stop",e:"🛑",p:15,he:"עצירה",en:"Freeze",dh:"היריב לא יכול לכתוב 5 שניות",de:"Your opponent can't write for 5 seconds"},
  {id:"del",e:"🗑️",p:20,he:"מחיקה",en:"Erase",dh:"מוחק את כל המילים שהיריב כתב",de:"Erases every word your opponent wrote"},
  {id:"easy",e:"🐣",p:50,he:"החלפה לבוט מתחיל",en:"Swap to a beginner bot",dh:"ברולטת שחקן: היריב מתחלף לבוט ברמת מתחיל",de:"Player Roulette: your opponent changes to a beginner bot"},
+ {id:"time",e:"⏰",p:10,he:"עוד 10 שניות",en:"10 more seconds",dh:"בתחרויות: כשהזמן נגמר מקבלים עוד 10 שניות (או לוחצים על ⏰ באמצע הסיבוב)",de:"Tournaments: when time runs out you get 10 more seconds (or tap ⏰ during the round)"},
  {id:"win",e:"👑",p:50,he:"ניצחון אוטומטי",en:"Auto win",dh:"הסיבוב נגמר מיד בניצחון שלך",de:"The round ends now and you win it"}
 ];
-var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,easy:0,win:0},cool={},coolT={},frzT=null,fxT=null;
+var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,easy:0,win:0,time:0},cool={},coolT={},frzT=null,fxT=null;
 try{var iv=JSON.parse(localStorage.getItem("ei_inv")||"{}");SHOP.forEach(function(it){inv[it.id]=Math.max(0,parseInt(iv[it.id])||0)})}catch(e){}
 function invSave(){try{localStorage.setItem("ei_inv",JSON.stringify(inv))}catch(e){}}
 function shopItem(id){return SHOP.filter(function(it){return it.id===id})[0]}
@@ -55,10 +56,12 @@ function buy(){
 }
 
 // ---- the item bar in the game ----
-function itemsOn(){return curScreen==="s-game"&&(mode==="bot"||mode==="on")}
+function itemsOn(){return curScreen==="s-game"&&(mode==="bot"||mode==="on"||mode==="tour")}
+// ⏰ works only in tournaments; the other items only against a player or a friend
+function itemHere(id){return mode==="tour"?id==="time":id!=="time"}
 function drawItems(){
  var e=$("items");if(!e)return;
- var list=SHOP.filter(function(it){return inv[it.id]>0||cool[it.id]});
+ var list=SHOP.filter(function(it){return(inv[it.id]>0||cool[it.id])&&itemHere(it.id)});
  if(!itemsOn()){e.classList.add("hide");e.innerHTML="";return}
  e.classList.remove("hide");
  e.innerHTML='<button class="item mini" title="'+tx("חנות","Shop")+'" onclick="goShop()">🛒</button>'+list.map(function(it){
@@ -68,8 +71,10 @@ function drawItems(){
  }).join("");
 }
 function useItem(id){
- if(!itemsOn()||over||!inv[id]||cool[id])return;
- var ok=id==="hint"?useHint():id==="stop"?useStop():id==="del"?useDel():id==="easy"?useEasy():useWin();
+ if(!itemsOn()||!itemHere(id)||!inv[id]||cool[id])return;
+ if(id==="time"){if(!(tLeft>0))return;addTime(tx("⏰ עוד "+EXTRA_S+" שניות!","⏰ "+EXTRA_S+" more seconds!"))}
+ else if(over)return;
+ var ok=id==="time"?true:id==="hint"?useHint():id==="stop"?useStop():id==="del"?useDel():id==="easy"?useEasy():useWin();
  if(!ok)return;
  inv[id]--;invSave();cool[id]=Date.now();drawItems();
  clearTimeout(coolT[id]);coolT[id]=setTimeout(function(){delete cool[id];drawItems()},COOL_MS);
