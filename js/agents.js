@@ -21,7 +21,7 @@ AGENTS.forEach(function(a){var p=LVP[a.lv];a.miss=p.miss;a.t0=p.t0;a.dt=p.dt;a.i
 // finished, or from an earlier round or game) are dropped.
 function aiAsk(L){
  var my=++aiSeq;aiDone=false;
- if(!window.EI||!EI.opponent)return;
+ if(!window.EI||!EI.opponent||variant==="last")return;// reverse: the bots use the word bank
  EI.opponent(lang,L,foes.map(function(f){return f.id})).then(function(r){
   if(my!==aiSeq||aiDone||!r||!Array.isArray(r.bots))return;
   r.bots.forEach(function(rb,i){
@@ -31,7 +31,7 @@ function aiAsk(L){
     var keep=[];
     rb.a[k].slice(0,3).forEach(function(x,j){
      var w=nm2(x),v=rb.ok&&rb.ok[k]&&rb.ok[k][j];
-     if(!w||w.charAt(0).toUpperCase()!==L||(v!==true&&v!==false))return;
+     if(!fitL(w,L)||(v!==true&&v!==false))return;
      var key=c+"|"+w;
      if(vOK[key]===undefined){vOK[key]=v;vWhy[key]={src:"ai",why:String((rb.why&&rb.why[k]&&rb.why[k][j])||"").slice(0,60)}}
      keep.push(w);
@@ -52,9 +52,9 @@ function drawQuips(){
 // ---- AI roulette ----
 // The bet is chosen first (0 = no trophies) and locks when the wheel spins;
 // when it stops, the game starts on its own after a short countdown.
-var RW=132,roulPick=null,roulLast=-1,roulBusy=false,roulT=null,roulBet=null,RBETS=[0,5,10,20];
+var RW=132,roulPick=null,roulLast=-1,roulBusy=false,roulT=null,roulBet=null,roulVar=null,RBETS=[0,5,10,20];
 function goRoul(){
- stop();clearTimeout(spinT);clearTimeout(roulT);roulPick=null;roulBusy=false;roulBet=null;show("s-roul");
+ stop();clearTimeout(spinT);clearTimeout(roulT);roulPick=null;roulBusy=false;roulBet=null;roulVar=null;show("s-roul");
  var h="";for(var r=0;r<8;r++)AGENTS.forEach(function(a){h+='<div class="rcard"><img src="'+a.img+'" alt=""><b>'+esc(tx(a.n,a.nEn))+'</b><small>'+tx(LVN[a.lv][0],LVN[a.lv][1])+'</small></div>'});
  var s=$("rstrip");s.innerHTML=h;s.style.transition="none";s.style.transform="translateX("+(-AGENTS.length*RW-RW/2)+"px)";
  $("rres").innerHTML="";$("rspin").classList.remove("hide");drawRChips();
@@ -63,12 +63,15 @@ function drawRChips(){
  var c=cap();
  $("rchips").innerHTML=RBETS.map(function(b){var dis=roulBusy||roulPick||b>c;return '<button class="chip'+(roulBet===b?' on':'')+'"'+(dis?' disabled':'')+' onclick="roulSetBet('+b+')">'+(b?b+' 🏆':'0')+'</button>'}).join("");
  $("rnote").textContent=c<RBETS[RBETS.length-1]?tx("❗ יש לך מספיק גביעים רק להימור של עד "+c+".","❗ You only have enough trophies to bet up to "+c+"."):"";
- var sp=$("rspin");sp.disabled=roulBet===null||roulBusy;
- sp.textContent=roulBet===null?tx("בחרו קודם כמה גביעים ⬆","Pick a bet first ⬆"):(roulBet?tx("🎰 סובבו את הרולטה ("+roulBet+" 🏆)","🎰 Spin the roulette ("+roulBet+" 🏆)"):tx("🎰 סובבו את הרולטה","🎰 Spin the roulette"));
+ $("rvh").textContent=tx("2. איך משחקים?","2. How do you play?");
+ $("rvars").innerHTML=varChips(roulVar,roulBusy||!!roulPick,"roulSetVar");
+ var sp=$("rspin");sp.disabled=roulBet===null||roulVar===null||roulBusy;
+ sp.textContent=roulBet===null?tx("בחרו קודם כמה גביעים ⬆","Pick a bet first ⬆"):roulVar===null?tx("בחרו רגיל או הפוך ⬆","Pick normal or reverse ⬆"):(roulBet?tx("🎰 סובבו את הרולטה ("+roulBet+" 🏆)","🎰 Spin the roulette ("+roulBet+" 🏆)"):tx("🎰 סובבו את הרולטה","🎰 Spin the roulette"));
 }
+function roulSetVar(v){if(roulBusy||roulPick)return;roulVar=v;drawRChips()}
 function roulSetBet(b){if(roulBusy||roulPick||b>cap())return;roulBet=b;drawRChips()}
 function roulSpin(){
- if(roulBusy||roulBet===null)return;roulBusy=true;drawRChips();$("rres").innerHTML="";
+ if(roulBusy||roulBet===null||roulVar===null)return;roulBusy=true;drawRChips();$("rres").innerHTML="";
  var n=AGENTS.length,i,lastLv=roulLast>-1?AGENTS[roulLast].lv:-1;do{i=Math.floor(Math.random()*n)}while(AGENTS[i].lv===lastLv);roulLast=i;
  var s=$("rstrip");
  s.style.transition="none";s.style.transform="translateX("+(-n*RW-RW/2)+"px)";void s.offsetWidth;
@@ -81,4 +84,13 @@ function roulSpin(){
   var t=3;(function cd(){if($("s-roul").classList.contains("hide"))return;if(t<=0){roulGo();return}$("rcount").textContent=tx("⚔️ המשחק מתחיל בעוד "+t+"...","⚔️ Starting in "+t+"...");t--;roulT=setTimeout(cd,1000)})();
  },4300);
 }
-function roulGo(){if(!roulPick)return;startVs([roulPick],[Math.min(roulBet||0,cap())])}
+function roulGo(){if(!roulPick)return;variant=roulVar;startVs([roulPick],[Math.min(roulBet||0,cap())])}
+
+// Normal / reverse chips, used by the roulette and the friend screen.
+function varChips(cur,locked,fn){
+ return [["first",tx("🔤 רגיל","🔤 Normal"),tx("המילה מתחילה באות","The word starts with the letter")],["last",tx("🔄 הפוך","🔄 Reverse"),tx("המילה נגמרת באות","The word ends with the letter")]].map(function(v){
+  return '<button class="chip vchip'+(cur===v[0]?' on':'')+'"'+(locked?' disabled':'')+' onclick="'+fn+'(\''+v[0]+'\')">'+v[1]+'<small>'+v[2]+'</small></button>'}).join("");
+}
+function varName(v){return v==="last"?tx("🔄 הפוך: המילים נגמרות באות","🔄 Reverse: words end with the letter"):tx("🔤 רגיל: המילים מתחילות באות","🔤 Normal: words start with the letter")}
+RULES.he.splice(2,0,"🔄 מצב הפוך (ברולטת שחקן ובמשחק עם חבר): המילים צריכות להיגמר באות שיצאה, ולא להתחיל בה. למשל באות מ: שלום, ירושלים. אותיות סופיות נחשבות (ם = מ).");
+RULES.en.splice(2,0,"🔄 Reverse mode (Player Roulette and friend games): your words must end with the letter, not start with it.");

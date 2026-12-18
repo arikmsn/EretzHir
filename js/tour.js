@@ -6,7 +6,7 @@ function goTour(){
  $("tourp").textContent=tx("בחרו תחרות. בכל תחרות 5 סיבובים עם זמן קבוע שאי אפשר לשנות, ואין כפתור סיימתי: הסיבוב נגמר כשהזמן נגמר.","Pick a tournament. Each has 5 rounds with a fixed time that can't be changed, and there's no I'm done button: the round ends when time runs out.");
  $("tlist").innerHTML=TD.map(function(s,i){var f=TF[i],no=tro+50<f;return'<button class="mode" style="width:100%;margin:6px 0;background:'+TC[i]+'"'+(no?' disabled':'')+' onclick="tourStart('+s+')">⏱️ '+s+' '+tx("שניות","seconds")+' · 🏆 '+f+'</button>'}).join("")+'<p class="mut">'+tx("הכניסה עולה גביעים: מקום ראשון מקבל פי 3, שני פי 2, ושלישי מקבל את הכניסה בחזרה. כל שהסיבוב קצר יותר, הבוטים טובים ומהירים יותר.","Entry costs trophies: 1st place gets 3x, 2nd gets 2x, and 3rd gets the entry back. The shorter the round, the better and faster the bots.")+'</p>';
 }
-function tourStart(dur){var fee=TF[TD.indexOf(dur)];if(tro+50<fee)return;addTro(-fee);audio();// a click: the browser lets sound start now
+function tourStart(dur){variant="first";var fee=TF[TD.indexOf(dur)];if(tro+50<fee)return;addTro(-fee);audio();// a click: the browser lets sound start now
  var pool=TB.slice().sort(function(){return Math.random()-.5}).slice(0,7);
  T={dur:dur,fee:fee,round:0,rounds:5,P:[{e:"🙂",n:myName||tx("אני","Me"),me:1,tot:0,rt:0,miss:0}].concat(pool.map(function(b){return{e:b[0],n:tx(b[1],b[2]),tot:0,rt:0,miss:Math.min(.9,Math.max(.02,b[3]*(.25+.75*dur/120)))}}))};
  mode="tour";tourNext();

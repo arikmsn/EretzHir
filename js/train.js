@@ -1,6 +1,6 @@
 EN["אימון"]="Training";EN["❗ מי שיורד למינוס 50 גביעים לא יכול יותר לשחק על גביעים!"]="❗ Anyone who drops to -50 trophies can't play for trophies any more!";
 var ts=0,tlet="",tans=[];
-function goTrain(){ts=0;tlet="";tans=[];$("tletter").textContent="?";show("s-train");trRender()}
+function goTrain(){variant="first";ts=0;tlet="";tans=[];$("tletter").textContent="?";show("s-train");trRender()}
 function trMenu(){show("s-mode")}
 function trSpin(){var b=$("tsp");if(b)b.disabled=true;var prev=tlet,L;tlet="";do{L=LETTERS[Math.floor(Math.random()*LETTERS.length)]}while(L===prev);$("tletter").textContent="?";spin(L,function(){tlet=L;tans=[];trRender()},1)}
 function trStep(d){ts=Math.max(0,Math.min(3,ts+d));trRender()}

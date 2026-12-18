@@ -162,3 +162,6 @@ input.hinted::placeholder{color:#e67e22;opacity:1;font-weight:700}
 .sbtns button{margin:0;width:auto}
 .sbtns .ret{padding:6px 10px;font-size:.85rem}
 .sconf.sell{border-color:#2d7ff9}
+.vchip{display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.vchip small{font-weight:400;font-size:.75rem;opacity:.85}
+.vnote{text-align:center;font-weight:800;color:#fff;background:#8e44ad;border-radius:10px;padding:6px 10px;margin:4px auto 6px;max-width:420px}
