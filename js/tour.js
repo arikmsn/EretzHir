@@ -52,12 +52,11 @@ function tourShow(mp,bad){
 }
 
 // ---- the clock: suspense music in the last 10 seconds, ⏰ extra time from the shop ----
-var tLeft=0,TENSE_S=10,EXTRA_S=10;
+// ⏰ is used only when the player taps it, at most once in a round (timeRound = the round it was used in).
+var tLeft=0,TENSE_S=10,EXTRA_S=10,timeRound=-1;
 function tourTick(){
  tLeft--;
  if(tLeft<=0){
-  // ⏰ owned: the time is used up, so it gives 10 more seconds by itself
-  if(inv.time>0){inv.time--;invSave();addTime(tx("⏰ הזמן נגמר! קיבלת עוד "+EXTRA_S+" שניות","⏰ Time's up! You got "+EXTRA_S+" more seconds"));return}
   $("clock").textContent=0;clearInterval(ttm);tourEnd();return}
  $("clock").textContent=tLeft;$("clock").style.color=tLeft<=TENSE_S?"#d93025":"";
  tension(tLeft<=TENSE_S);

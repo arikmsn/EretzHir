@@ -16,7 +16,7 @@ var SHOP=[
  {id:"stop",e:"🛑",p:15,he:"עצירה",en:"Freeze",dh:"היריב לא יכול לכתוב 5 שניות",de:"Your opponent can't write for 5 seconds"},
  {id:"del",e:"🗑️",p:20,he:"מחיקה",en:"Erase",dh:"מוחק את כל המילים שהיריב כתב",de:"Erases every word your opponent wrote"},
  {id:"easy",e:"🐣",p:50,he:"החלפה לבוט מתחיל",en:"Swap to a beginner bot",dh:"ברולטת שחקן: היריב מתחלף לבוט ברמת מתחיל",de:"Player Roulette: your opponent changes to a beginner bot"},
- {id:"time",e:"⏰",p:10,he:"עוד 10 שניות",en:"10 more seconds",dh:"בתחרויות: כשהזמן נגמר מקבלים עוד 10 שניות (או לוחצים על ⏰ באמצע הסיבוב)",de:"Tournaments: when time runs out you get 10 more seconds (or tap ⏰ during the round)"},
+ {id:"time",e:"⏰",p:10,he:"עוד 10 שניות",en:"10 more seconds",dh:"בתחרויות: לוחצים על ⏰ ומקבלים עוד 10 שניות. פעם אחת בכל סיבוב",de:"Tournaments: tap ⏰ for 10 more seconds. Once per round"},
  {id:"win",e:"👑",p:50,he:"ניצחון אוטומטי",en:"Auto win",dh:"הסיבוב נגמר מיד בניצחון שלך",de:"The round ends now and you win it"}
 ];
 var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,easy:0,win:0,time:0},cool={},coolT={},frzT=null,fxT=null;
@@ -67,16 +67,18 @@ function drawItems(){
  e.innerHTML='<button class="item mini" title="'+tx("חנות","Shop")+'" onclick="goShop()">🛒</button>'+list.map(function(it){
   var left=cool[it.id]?Math.max(0,COOL_MS-(Date.now()-cool[it.id])):0;
   var ring=left?'<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" style="animation-duration:'+COOL_MS+'ms;animation-delay:-'+(COOL_MS-left)+'ms"/></svg>':'';
-  return '<button class="item'+(left?' cool':'')+'" title="'+tx(it.he,it.en)+'" onclick="useItem(\''+it.id+'\')"'+(left||!inv[it.id]?' disabled':'')+'>'+ring+'<span class="ie">'+it.e+'</span>'+(inv[it.id]>1?'<span class="ic">'+inv[it.id]+'</span>':'')+'</button>';
+  var spent=it.id==="time"&&mode==="tour"&&T&&timeRound===T.round;
+  return '<button class="item'+(left||spent?' cool':'')+'" title="'+tx(it.he,it.en)+'" onclick="useItem(\''+it.id+'\')"'+(left||spent||!inv[it.id]?' disabled':'')+'>'+ring+'<span class="ie">'+it.e+'</span>'+(inv[it.id]>1?'<span class="ic">'+inv[it.id]+'</span>':'')+'</button>';
  }).join("");
 }
 function useItem(id){
  if(!itemsOn()||!itemHere(id)||!inv[id]||cool[id])return;
- if(id==="time"){if(!(tLeft>0))return;addTime(tx("⏰ עוד "+EXTRA_S+" שניות!","⏰ "+EXTRA_S+" more seconds!"))}
+ if(id==="time"){if(!(tLeft>0))return;if(timeRound===T.round){fxShow(tx("⏰ כבר השתמשת ב-⏰ בסיבוב הזה.","⏰ You already used ⏰ this round."),2500,"info");return}timeRound=T.round;addTime(tx("⏰ עוד "+EXTRA_S+" שניות!","⏰ "+EXTRA_S+" more seconds!"))}
  else if(over)return;
  var ok=id==="time"?true:id==="hint"?useHint():id==="stop"?useStop():id==="del"?useDel():id==="easy"?useEasy():useWin();
  if(!ok)return;
- inv[id]--;invSave();cool[id]=Date.now();drawItems();
+ inv[id]--;invSave();if(id==="time"){drawItems();return}// ⏰: once per round, no waiting ring
+ cool[id]=Date.now();drawItems();
  clearTimeout(coolT[id]);coolT[id]=setTimeout(function(){delete cool[id];drawItems()},COOL_MS);
 }
 // Can the opponent still be attacked? Not after they finished.
