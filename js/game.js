@@ -27,7 +27,7 @@ function foeName(f){return tx(f.n,f.nEn)}
 function foeAv(f){return f.img?'<img class="av" src="'+f.img+'" alt="">':f.e}
 function nextRound(){
   if(pend){var rs=roundTotals();total=total.map(function(t,i){return t+rs[i]});pend=false}
-  round++;autoWin=false;
+  round++;autoWin=false;botMix=[];
   var L;do{L=LETTERS[Math.floor(Math.random()*LETTERS.length)]}while(L===lastL);lastL=L;
   $("letter").textContent="?";$("rnd").textContent=round;$("myname").textContent=names[0];
   var h="";h=ansRows();
@@ -67,6 +67,7 @@ async function finish(p){
   graceP=-1;
   stop();aiDone=true;
   answers=[CATS.map(function(c,k){return cellStr($("a"+k).value)})];
+  mixBots();
   for(var b=1;b<names.length;b++)answers[b]=window._bot[b];
   document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});
   // The player finished first: the bots get GRACE_S seconds, with a countdown on screen.

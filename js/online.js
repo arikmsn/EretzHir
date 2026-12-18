@@ -3,21 +3,21 @@ function letterFor(r){var h=0,s=curGid+r;for(var i=0;i<s.length;i++)h=(h*31+s.ch
 async function joinGame(gid){
  leaveOnline();curGid=gid;
  try{gr=await room.join(gid)}catch(e){gr=null;var st=$("ost");if(st)st.textContent=tx("לא הצלחתי להתחבר למשחק.","Couldn't connect to the game.");return false}
- mode="on";gr.on("nx",onNx);gr.on("fin",onFin);gr.on("ans",onAns);gr.on("bye",onBye);gr.on("frz",onFrz);gr.on("del",onDel);gr.on("aw",onAw);
+ mode="on";gr.on("nx",onNx);gr.on("fin",onFin);gr.on("ans",onAns);gr.on("bye",onBye);gr.on("frz",onFrz);gr.on("del",onDel);gr.on("aw",onAw);gr.on("mix",onMix);
  return true;
 }
 function onNx(m){var d=m.data||{};if(d.rnd!==round+1)return;onRound(letterFor(d.rnd))}
 function onNext(){if(gr)gr.emit("nx",{rnd:round+1}).catch(function(){})}
 function onRound(L){
  if(pend){var rs=roundTotals();total=total.map(function(t,i){return t+rs[i]});pend=false}
- round++;lastL=L;myAns=null;oppAns=null;shown=false;first="";autoWin=false;
+ round++;lastL=L;myAns=null;oppAns=null;shown=false;first="";autoWin=false;mixLeft=0;
  $("letter").textContent="?";$("rnd").textContent=round;$("myname").textContent=myName;
  var h=ansRows();
  $("mine").innerHTML=h;
  $("bots").innerHTML='<div class="card"><b>🌍 '+esc(names[1])+'</b><div class="mut">כותב...</div></div>';
  sec=0;$("clock").textContent=0;over=true;clearInterval(tm);show("s-game");window.scrollTo(0,0);spin(L,function(){over=false;sec=0;tm=setInterval(tick,1000)});
 }
-async function lockSend(){if(over||!gr)return;stop();var mine=CATS.map(function(c,k){return cellStr($("a"+k).value)});document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});await vcheck(mine,$("letter").textContent);myAns=mine;// per cell, per word: v = valid?, w = [judged by AI?, reason] (reasons only for rejected words, to keep the event small)
+async function lockSend(){if(over||!gr)return;mixAll();stop();var mine=CATS.map(function(c,k){return cellStr($("a"+k).value)});document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});await vcheck(mine,$("letter").textContent);myAns=mine;// per cell, per word: v = valid?, w = [judged by AI?, reason] (reasons only for rejected words, to keep the event small)
 var v=CATS.map(function(c,k){return words(mine[k]).map(function(a){return okWord(c,a)})});var w=CATS.map(function(c,k){return words(mine[k]).map(function(a){var x=vWhy[c+"|"+a];return x?[x.src==="ai"?1:0,vOK[c+"|"+a]===false?String(x.why||"").slice(0,30):""]:0})});// The relay drops events over 8 KB: with very many words, send them without the reasons.
 var ev={rnd:round,a:mine,v:v,w:w};if(JSON.stringify(ev).length>7500)ev.w=CATS.map(function(){return[]});if(gr)gr.emit("ans",ev).catch(function(){});tryShow()}
 function onFinish(){if(over||!gr)return;if(graceT){lockSend();return}first=myName;gr.emit("fin",{rnd:round,n:myName}).catch(function(){});lockSend();

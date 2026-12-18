@@ -15,11 +15,12 @@ var SHOP=[
  {id:"hint",e:"💡",p:5,he:"רמז",en:"Hint",dh:"מראה מילה לקטגוריה ריקה",de:"Shows a word for an empty category"},
  {id:"stop",e:"🛑",p:15,he:"עצירה",en:"Freeze",dh:"היריב לא יכול לכתוב 5 שניות",de:"Your opponent can't write for 5 seconds"},
  {id:"del",e:"🗑️",p:20,he:"מחיקה",en:"Erase",dh:"מוחק את כל המילים שהיריב כתב",de:"Erases every word your opponent wrote"},
+ {id:"mix",e:"🌀",p:15,he:"ערבוב",en:"Scramble",dh:"שתי המילים הבאות שהיריב כותב מתערבבות (תפוח ← פתוח)",de:"Your opponent's next two words get their letters mixed"},
  {id:"easy",e:"🐣",p:50,he:"החלפה לבוט מתחיל",en:"Swap to a beginner bot",dh:"ברולטת שחקן: היריב מתחלף לבוט ברמת מתחיל",de:"Player Roulette: your opponent changes to a beginner bot"},
  {id:"time",e:"⏰",p:10,he:"עוד 10 שניות",en:"10 more seconds",dh:"בתחרויות: לוחצים על ⏰ ומקבלים עוד 10 שניות. פעם אחת בכל סיבוב",de:"Tournaments: tap ⏰ for 10 more seconds. Once per round"},
  {id:"win",e:"👑",p:50,he:"ניצחון אוטומטי",en:"Auto win",dh:"הסיבוב נגמר מיד בניצחון שלך",de:"The round ends now and you win it"}
 ];
-var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,easy:0,win:0,time:0},cool={},coolT={},frzT=null,fxT=null;
+var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,mix:0,easy:0,win:0,time:0},cool={},coolT={},frzT=null,fxT=null;
 try{var iv=JSON.parse(localStorage.getItem("ei_inv")||"{}");SHOP.forEach(function(it){inv[it.id]=Math.max(0,parseInt(iv[it.id])||0)})}catch(e){}
 function invSave(){try{localStorage.setItem("ei_inv",JSON.stringify(inv))}catch(e){}}
 function shopItem(id){return SHOP.filter(function(it){return it.id===id})[0]}
@@ -75,7 +76,7 @@ function useItem(id){
  if(!itemsOn()||!itemHere(id)||!inv[id]||cool[id])return;
  if(id==="time"){if(!(tLeft>0))return;if(timeRound===T.round){fxShow(tx("⏰ כבר השתמשת ב-⏰ בסיבוב הזה.","⏰ You already used ⏰ this round."),2500,"info");return}timeRound=T.round;addTime(tx("⏰ עוד "+EXTRA_S+" שניות!","⏰ "+EXTRA_S+" more seconds!"))}
  else if(over)return;
- var ok=id==="time"?true:id==="hint"?useHint():id==="stop"?useStop():id==="del"?useDel():id==="easy"?useEasy():useWin();
+ var ok=id==="time"?true:id==="hint"?useHint():id==="stop"?useStop():id==="del"?useDel():id==="mix"?useMix():id==="easy"?useEasy():useWin();
  if(!ok)return;
  inv[id]--;invSave();if(id==="time"){drawItems();return}// ⏰: once per round, no waiting ring
  cool[id]=Date.now();drawItems();
@@ -147,6 +148,58 @@ function useWin(){
  autoWin=true;fxShow(tx("👑 ניצחון אוטומטי!","👑 Auto win!"),3000,"info");finish(0);return true;
 }
 
+
+// ---- 🌀 scramble: the opponent's next MIX_N words get their letters mixed ----
+var MIX_N=2,mixLeft=0,botMix=[];
+// Mix the letters of each part of the word; spaces and marks stay in place. Hebrew final
+// forms are fixed after the mix (a final letter inside the word becomes regular, and the
+// last letter becomes final). Words that can't change (one letter, "אאא") stay the same.
+var TOFIN={"כ":"ך","מ":"ם","נ":"ן","פ":"ף","צ":"ץ"};
+function scramble(w){
+ return String(w).split(" ").map(function(part){
+  var pos=[],ch=[];
+  for(var i=0;i<part.length;i++)if(/[\u05D0-\u05EAA-Za-z]/.test(part[i])){pos.push(i);ch.push(FIN[part[i]]||part[i])}
+  if(ch.length<2)return part;
+  var orig=ch.join(""),out=ch.slice(),n=0;
+  do{for(var j=out.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=out[j];out[j]=out[r];out[r]=t}n++}while(out.join("")===orig&&n<20);
+  var a=part.split("");pos.forEach(function(p,k){a[p]=out[k]});
+  var lastPos=pos[pos.length-1];if(TOFIN[a[lastPos]]&&/[\u05D0-\u05EA]/.test(a[lastPos]))a[lastPos]=TOFIN[a[lastPos]];
+  return a.join("");
+ }).join(" ");
+}
+function useMix(){
+ if(!oppWriting()){fxShow(tx("היריב כבר סיים.","Your opponent already finished."),2000,"info");return false}
+ if(mode==="on"){if(!gr)return false;gr.emit("mix",{rnd:round,n:myName}).catch(function(){});fxShow(tx("🌀 שתי המילים הבאות של "+names[1]+" יתערבבו!","🌀 "+names[1]+"'s next two words will be scrambled!"),2500,"info");return true}
+ var cards=document.querySelectorAll("#bots .mut");
+ for(var b=1;b<names.length;b++)if(tfin[b]>sec){botMix[b]=(botMix[b]||0)+MIX_N;if(cards[b-1])cards[b-1].textContent=tx("🌀 מבולבל, כותב...","🌀 Mixed up, writing...")}
+ return true;
+}
+// Bots: at the end of the round, their next MIX_N answers (in category order) are mixed.
+function mixBots(){
+ for(var b=1;b<names.length;b++){var left=botMix[b]||0;if(!left||!window._bot[b])continue;
+  window._bot[b]=window._bot[b].map(function(cell){return cell?words(cell).map(function(w){if(left>0){left--;return scramble(w)}return w}).join(", "):cell});
+ }
+ botMix=[];
+}
+// Online: the friend scrambled me. Each word I finish next (leave the box, or type a comma) is mixed.
+function onMix(m){
+ var d=m.data||{};if(m.isMe||d.rnd!==round||over)return;
+ document.querySelectorAll("#mine input").forEach(function(i){i.dataset.seen=JSON.stringify(words(i.value).map(nrm))});
+ mixLeft+=MIX_N;
+ fxShow(tx("🌀 "+(nm(d.n)||names[1])+" ערבב לך את "+MIX_N+" המילים הבאות!","🌀 "+(nm(d.n)||names[1])+" will scramble your next "+MIX_N+" words!"),3500,"bad");
+}
+function mixInput(inp,all){
+ if(mixLeft<=0||!inp)return;
+ var raw=inp.value,ends=/[,،]\s*$/.test(raw),ws=words(raw);if(!ws.length)return;
+ var seen=[];try{seen=JSON.parse(inp.dataset.seen||"[]")}catch(e){}
+ var lastOpen=!all&&!ends?ws.length-1:-1,changed=false;
+ ws=ws.map(function(w,i){if(i===lastOpen||seen.indexOf(nrm(w))>-1||mixLeft<=0)return w;var s=scramble(w);mixLeft--;changed=true;seen.push(nrm(s));return s});
+ seen=seen.concat(ws.map(nrm));inp.dataset.seen=JSON.stringify(seen);
+ if(changed){inp.value=ws.join(", ")+(ends?", ":"");inp.classList.add("mixed");setTimeout(function(){inp.classList.remove("mixed")},900)}
+}
+function mixAll(){document.querySelectorAll("#mine input").forEach(function(i){mixInput(i,true)})}
+document.addEventListener("input",function(e){var t=e.target;if(mixLeft>0&&t&&/^a\d+$/.test(t.id)&&/[,،]\s*$/.test(t.value))mixInput(t,false)});
+document.addEventListener("change",function(e){var t=e.target;if(mixLeft>0&&t&&/^a\d+$/.test(t.id))mixInput(t,true)});
 
 // ---- attacks that reach me (online) ----
 function onFrz(m){
