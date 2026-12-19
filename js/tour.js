@@ -69,10 +69,11 @@ var actx=null,drone=null;
 function audio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){actx=null}return actx}
 function tension(on){
  var a=actx;
- if(!on){if(drone&&a){var d=drone;drone=null;try{d.g.gain.setTargetAtTime(0,a.currentTime,.08);setTimeout(function(){try{d.o1.stop();d.o2.stop()}catch(e){}},500)}catch(e){}}return}
+ if(!on){if(drone&&typeof musicResume==="function")musicResume("tense");if(drone&&a){var d=drone;drone=null;try{d.g.gain.setTargetAtTime(0,a.currentTime,.08);setTimeout(function(){try{d.o1.stop();d.o2.stop()}catch(e){}},500)}catch(e){}}return}
  a=audio();if(!a)return;
  var t=a.currentTime,k=Math.max(0,TENSE_S-tLeft);
  if(!drone){
+  if(typeof musicPause==="function")musicPause("tense");// the calm music stops for the suspense music
   var g=a.createGain(),f=a.createBiquadFilter(),o1=a.createOscillator(),o2=a.createOscillator();
   g.gain.value=0;g.gain.setTargetAtTime(.05,t,.4);f.type="lowpass";f.frequency.value=300;
   o1.type=o2.type="sawtooth";o1.frequency.value=55;o2.frequency.value=55.7;

@@ -33,7 +33,7 @@ function seenIntro(){try{return localStorage.getItem("ei_intro")==="1"}catch(e){
 function goStart(){if(myName&&joinReq){friendJoin();return}show(!myName?"s-name":seenIntro()?"s-mode":"s-intro")}
 function rulesOpen(){$("rulesl").innerHTML=RULES[lang].map(function(s){return"<li>"+esc(s)+"</li>"}).join("");$("rulesm").classList.remove("hide")}
 function saveSet(){var n=nm($("sn").value);if(n)setName(n);$("gearm").classList.add("hide")}
-function gearOpen(){$("sn").textContent=myName;$("gearm").classList.remove("hide")}
+function gearOpen(){if(typeof musicBtn==="function")musicBtn();$("sn").textContent=myName;$("gearm").classList.remove("hide")}
 function gearGo(id){$("gearm").classList.add("hide");show(id)}
 // Tell the friend before leaving the room. emit and leave go out on the same
 // socket in this order, so "bye" arrives before the presence goes away.

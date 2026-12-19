@@ -1,7 +1,7 @@
 var foes=[],aiSeq=0,aiDone=true,wrong=[],names=[],total=[],round=0,answers=[],scores=[],lastL="",tm=null,sec=0,tfin=[],tfin0=[],over=true,pend=false,autoWin=false;
 function $(i){return document.getElementById(i)}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function show(id){document.body.className=id==="s-intro"?"blue":"sea";$("gear").classList.toggle("hide",id==="s-open");$("tbadge").classList.toggle("hide",id==="s-open");$("help").classList.toggle("hide",id==="s-open"||id==="s-intro");$("back").classList.toggle("hide",id==="s-open");$("shopb").classList.toggle("hide",id==="s-open");curScreen=id;if(id==="s-intro"){try{localStorage.setItem("ei_intro","1")}catch(e){}}if(id==="s-name"){$("nm").value=myName||"";$("nmmsg").textContent="";$("nmsug").textContent=""}if(id==="s-game"){$("fbtn").classList.toggle("hide",mode==="tour");var vn=$("vnote");vn.textContent=variant==="last"?tx("🔄 הפוך: המילים צריכות להיגמר באות הזו","🔄 Reverse: your words must end with this letter"):"";vn.classList.toggle("hide",variant!=="last")}if(mode==="on"&&["s-game","s-score","s-online"].indexOf(id)<0){if(typeof canPark==="function"&&canPark())park();else leaveOnline()}if(mode==="tour"&&["s-game","s-tres","s-tour"].indexOf(id)<0){clearInterval(ttm);mode=""}["s-open","s-name","s-intro","s-mode","s-roul","s-game","s-score","s-online","s-train","s-tour","s-tres"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});if(id!=="s-game"&&typeof tension==="function")tension(false);if(typeof drawItems==="function")drawItems();if(typeof bgApply==="function")bgApply(id);}
+function show(id){document.body.className=id==="s-intro"?"blue":"sea";$("gear").classList.toggle("hide",id==="s-open");$("tbadge").classList.toggle("hide",id==="s-open");$("help").classList.toggle("hide",id==="s-open"||id==="s-intro");$("back").classList.toggle("hide",id==="s-open");$("shopb").classList.toggle("hide",id==="s-open");curScreen=id;if(id==="s-intro"){try{localStorage.setItem("ei_intro","1")}catch(e){}}if(id==="s-name"){$("nm").value=myName||"";$("nmmsg").textContent="";$("nmsug").textContent=""}if(id==="s-game"){$("fbtn").classList.toggle("hide",mode==="tour");var vn=$("vnote");vn.textContent=variant==="last"?tx("🔄 הפוך: המילים צריכות להיגמר באות הזו","🔄 Reverse: your words must end with this letter"):"";vn.classList.toggle("hide",variant!=="last")}if(mode==="on"&&["s-game","s-score","s-online"].indexOf(id)<0){if(typeof canPark==="function"&&canPark())park();else leaveOnline()}if(mode==="tour"&&["s-game","s-tres","s-tour"].indexOf(id)<0){clearInterval(ttm);mode=""}["s-open","s-name","s-intro","s-mode","s-roul","s-game","s-score","s-online","s-train","s-tour","s-tres"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});if(id!=="s-game"&&typeof tension==="function")tension(false);if(id!=="s-game"&&id!=="s-train"&&typeof wheelSoundStop==="function")wheelSoundStop();if(typeof drawItems==="function")drawItems();if(typeof bgApply==="function")bgApply(id);}
 function stop(){clearInterval(tm);over=true;graceEnd();graceP=-1;if(typeof fxEnd==="function")fxEnd()}
 // When someone presses "סיימתי", the others get GRACE_S seconds to finish writing.
 var GRACE_S=3,graceT=null,graceP=-1;
@@ -27,7 +27,7 @@ function foeName(f){return tx(f.n,f.nEn)}
 function foeAv(f){return f.img?'<img class="av" src="'+f.img+'" alt="">':f.e}
 function nextRound(){
   if(pend){var rs=roundTotals();total=total.map(function(t,i){return t+rs[i]});pend=false}
-  round++;autoWin=false;botMix=[];
+  round++;autoWin=false;botMix=[];if(typeof mixLeft!=="undefined")mixLeft=0;// a scramble does not pass to the next round
   var L;do{L=LETTERS[Math.floor(Math.random()*LETTERS.length)]}while(L===lastL);lastL=L;
   $("letter").textContent="?";$("rnd").textContent=round;$("myname").textContent=names[0];
   var h="";h=ansRows();
@@ -47,7 +47,7 @@ function nextRound(){
     tfin[b]=f.t0+Math.floor(Math.random()*f.dt);
     bh+='<div class="card"><b>'+foeAv(f)+' '+esc(names[b])+'</b><div class="mut">'+tx("כותב...","Writing...")+'</div><div class="line" id="bl'+b+'"></div></div>';
   }
-  $("bots").innerHTML=bh;tfin0=tfin.slice();
+  $("bots").innerHTML=bh;tfin0=tfin.slice();if(typeof botAtkPlan==="function")botAtkPlan();
   aiAsk(L);
   sec=0;$("clock").textContent=0;over=true;clearInterval(tm);show("s-game");window.scrollTo(0,0);spin(L,function(){over=false;sec=0;tm=setInterval(tick,1000)});
 }
@@ -59,6 +59,7 @@ function tick(){
     
     if(sec>=tfin[b]&&tfin[b]<best){best=tfin[b];first=b}
   }
+  if(typeof botAtkTick==="function"&&botAtkTick())return;// a bot restarted the round
   if(first>0&&graceP<0){graceP=first;var bc=document.querySelectorAll("#bots .mut")[first-1];if(bc)bc.textContent=tx("סיים ✓","Done ✓");graceStart(graceThey(names[first]),function(){finish(graceP)})}
 }
 async function finish(p){

@@ -194,11 +194,11 @@ function mixBots(){
  botMix=[];
 }
 // Online: the friend scrambled me. Each word I finish next (leave the box, or type a comma) is mixed.
-function onMix(m){
- var d=m.data||{};if(m.isMe||d.rnd!==round||over)return;
+function onMix(m){var d=m.data||{};if(m.isMe||d.rnd!==round||over)return;mixMe(nm(d.n)||names[1])}
+function mixMe(who){
  document.querySelectorAll("#mine input").forEach(function(i){i.dataset.seen=JSON.stringify(words(i.value).map(nrm))});
  mixLeft+=MIX_N;
- fxShow(tx("🌀 "+(nm(d.n)||names[1])+" ערבב לך את "+MIX_N+" המילים הבאות!","🌀 "+(nm(d.n)||names[1])+" will scramble your next "+MIX_N+" words!"),3500,"bad");
+ fxShow(tx("🌀 "+who+" ערבב לך את "+MIX_N+" המילים הבאות!","🌀 "+who+" will scramble your next "+MIX_N+" words!"),3500,"bad");
 }
 function mixInput(inp,all){
  if(mixLeft<=0||!inp)return;
@@ -214,19 +214,43 @@ document.addEventListener("input",function(e){var t=e.target;if(mixLeft>0&&t&&/^
 document.addEventListener("change",function(e){var t=e.target;if(mixLeft>0&&t&&/^a\d+$/.test(t.id))mixInput(t,true)});
 
 // ---- attacks that reach me (online) ----
-function onFrz(m){
- var d=m.data||{};if(m.isMe||d.rnd!==round||over)return;
- var who=nm(d.n)||names[1],t=FRZ_S;
+function onFrz(m){var d=m.data||{};if(m.isMe||d.rnd!==round||over)return;frzMe(nm(d.n)||names[1])}
+function frzMe(who){
+ var t=FRZ_S;
  var setOff=function(off){document.querySelectorAll("#mine input").forEach(function(i){i.disabled=off});$("fbtn").disabled=off};
  setOff(true);clearInterval(frzT);
  var draw=function(){fxShow(tx("🛑 "+who+" עצר אותך! עוד "+t+" שניות","🛑 "+who+" froze you! "+t+" more seconds"),0,"bad")};
  draw();
  frzT=setInterval(function(){t--;if(t>0){draw();return}clearInterval(frzT);frzT=null;fxHide();if(!over)setOff(false)},1000);
 }
-function onDel(m){
- var d=m.data||{};if(m.isMe||d.rnd!==round||over)return;
+function onDel(m){var d=m.data||{};if(m.isMe||d.rnd!==round||over)return;delMe(nm(d.n)||names[1])}
+function delMe(who){
  document.querySelectorAll("#mine input").forEach(function(i){i.value=""});
- fxShow(tx("🗑️ "+(nm(d.n)||names[1])+" מחק לך את כל המילים!","🗑️ "+(nm(d.n)||names[1])+" erased all your words!"),3000,"bad");
+ fxShow(tx("🗑️ "+who+" מחק לך את כל המילים!","🗑️ "+who+" erased all your words!"),3000,"bad");
+}
+
+// ---- bots use shop items against the player too (never 👑 auto win) ----
+// In about one round of three, one bot uses one item at a random moment while both still write.
+var BOT_ATK_P=.35,BOT_ATK=[["stop",.3],["mix",.25],["jump",.2],["rr",.13],["del",.12]],botAtk=null;
+function botAtkPlan(){
+ botAtk=null;if(mode!=="bot"||Math.random()>=BOT_ATK_P)return;
+ var b=1+Math.floor(Math.random()*(names.length-1)),end=tfin[b]||30;if(end<12)return;
+ var r=Math.random(),type="stop";for(var i=0,acc=0;i<BOT_ATK.length;i++){acc+=BOT_ATK[i][1];if(r<acc){type=BOT_ATK[i][0];break}}
+ botAtk={b:b,type:type,t:6+Math.floor(Math.random()*(end-10))};
+}
+function botAtkTick(){
+ if(!botAtk||over||graceP>0||sec<botAtk.t)return;
+ var a=botAtk,who=names[a.b];botAtk=null;
+ if(!(tfin[a.b]>sec))return;
+ var card=document.querySelectorAll("#bots .mut")[a.b-1];
+ var said={stop:"🛑 השתמש בעצירה!",mix:"🌀 השתמש בערבוב!",jump:"😱 הפחיד אותך!",rr:"🔁 התחיל סיבוב חדש!",del:"🗑️ השתמש במחיקה!"},saidEn={stop:"🛑 used Freeze!",mix:"🌀 used Scramble!",jump:"😱 scared you!",rr:"🔁 started a new round!",del:"🗑️ used Erase!"};
+ if(card)card.textContent=tx(said[a.type],saidEn[a.type]);
+ if(a.type==="stop")frzMe(who);
+ else if(a.type==="mix")mixMe(who);
+ else if(a.type==="del")delMe(who);
+ else if(a.type==="jump")jumpShow("",false);
+ else if(a.type==="rr"){aiSeq++;stop();clearTimeout(spinT);round--;nextRound();setTimeout(function(){fxShow(tx("🔁 "+who+" התחיל את הסיבוב מחדש עם אות חדשה!","🔁 "+who+" restarted the round with a new letter!"),3000,"bad")},50);return true}
+ return false;
 }
 
 // ---- the red/blue message above the answer boxes ----
@@ -292,7 +316,7 @@ function useJump(){
  if(mode==="on"){if(!gr)return false;gr.emit("jump",{rnd:round,n:myName,img:jumpImg()}).catch(function(){});fxShow(tx("😱 הפחדת את "+names[1]+"!","😱 You scared "+names[1]+"!"),2500,"info");return true}
  var cards=document.querySelectorAll("#bots .mut");
  for(var b=1;b<names.length;b++)if(tfin[b]>sec){tfin[b]+=JUMP_S;if(cards[b-1])cards[b-1].textContent=tx("😱 נבהל! מאבד "+JUMP_S+" שניות","😱 Scared! Loses "+JUMP_S+" seconds")}
- jumpShow(jumpImg(),true);
+ fxShow(tx("😱 הפחדת את "+names[1]+"!","😱 You scared "+names[1]+"!"),2500,"info");// the one who uses it does not see or hear the scare
  return true;
 }
 // The friend scared me
@@ -301,8 +325,8 @@ function onJump(m){var d=m.data||{};if(m.isMe||d.rnd!==round||over)return;var u=
 function jumpShow(u,small){
  var o=$("jumpo");o.className="jumpo"+(small?" small":"");o.textContent="";
  if(u){o.style.backgroundImage=bgCss(u);o.classList.add("pic")}else{o.style.backgroundImage="";o.textContent="👹"}
- scream();// the friend who is scared, and the player who scared a bot, both hear it
- clearTimeout(o._t);o._t=setTimeout(function(){o.className="jumpo hide"},small?900:1400);
+ if(typeof musicPause==="function")musicPause("jump");scream();// only the one who is scared hears it
+ clearTimeout(o._t);o._t=setTimeout(function(){o.className="jumpo hide";if(typeof musicResume==="function")musicResume("jump")},small?900:1400);
 }
 // A loud, scary scream (1.4 s), made with Web Audio, no sound file. Four layers through one
 // compressor (very loud, without breaking up): a screech of three clashing tones that shakes,

@@ -182,3 +182,9 @@ body.ubg #bgwheel.rot{inset:auto;left:50%;top:50%;width:100vh;height:100vw;trans
 /* ---- game choice screen: only the buttons, no blue panel behind them ---- */
 #s-mode .card{background:none!important;border:0!important;box-shadow:none!important;padding:0}
 #s-mode .card h2{text-align:center;font-size:1.5rem;text-shadow:0 2px 0 #1d2f9e,0 3px 10px rgba(0,0,0,.6)}
+
+/* ---- shop and settings: only the buttons and items, no blue panel behind them ---- */
+#shopm .card,#gearm .card{background:none!important;border:0!important;box-shadow:none!important}
+#shopm .card h2,#gearm .card h2,#shopm .card>p,#gearm .card>p{text-align:center;text-shadow:0 2px 0 #1d2f9e,0 3px 10px rgba(0,0,0,.7)}
+#shopm .sitem{background:linear-gradient(#1d2c7c,#141f5e);box-shadow:0 4px 0 #0a1245,0 8px 16px rgba(0,0,0,.4)}
+#shopm,#gearm{background:rgba(5,10,40,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}

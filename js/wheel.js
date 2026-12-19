@@ -9,6 +9,7 @@ function spin(L,cb,t){
  // not depend on the frame width and stays right when the screen is resized.
  var x=-((7*n+LETTERS.indexOf(L))*64+32);
  strip.style.transition="transform 3.6s cubic-bezier(.12,.6,.1,1)";
+ if(typeof wheelSound==="function")wheelSound(Math.abs(x+n*64),64);// roulette clicks that follow the strip
  strip.style.transform="translateX("+x+"px)";
  clearTimeout(spinT);
  spinT=setTimeout(function(){if($(t?"s-train":"s-game").classList.contains("hide"))return;var le=$(P+"letter");le.textContent=t?L:dispL(L);le.classList.remove("reveal");void le.offsetWidth;le.classList.add("reveal");cb()},3700);
