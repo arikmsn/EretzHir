@@ -145,3 +145,11 @@ body.blue #bgwheel i{color:rgba(255,255,255,.14)}
 
 /* the light rays may go out of the card, but never make the page wider than the screen */
 html,body{overflow-x:clip}
+
+/* ---- your own background picture (Settings > 🖼️) ---- */
+body.ubg::before{background:var(--ubg) center/cover no-repeat!important}
+body.ubg #bgwheel{display:none}
+.open.ubg{background-size:cover;background-position:center;background-repeat:no-repeat}
+.open.ubg .beams{opacity:.35}
+.bgprev{height:150px;margin-top:10px;border-radius:14px;background:center/cover no-repeat;border:3px solid #ffd600;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#bgm .card{max-height:calc(100dvh - 32px);overflow-y:auto}
