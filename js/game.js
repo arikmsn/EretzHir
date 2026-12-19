@@ -67,7 +67,7 @@ async function finish(p){
   graceP=-1;
   stop();aiDone=true;
   answers=[CATS.map(function(c,k){return cellStr($("a"+k).value)})];
-  mixBots();
+  botsErr(p);mixBots();
   for(var b=1;b<names.length;b++)answers[b]=window._bot[b];
   document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});
   // The player finished first: the bots get GRACE_S seconds, with a countdown on screen.
