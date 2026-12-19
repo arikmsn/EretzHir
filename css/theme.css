@@ -147,16 +147,12 @@ body.blue #bgwheel i{color:rgba(255,255,255,.14)}
 html,body{overflow-x:clip}
 
 /* ---- your own background picture (Settings > 🖼️) ---- */
-/* The picture covers the whole screen. When its shape does not match the screen (a wide picture
-   on a phone held upright, or a tall picture on a wide screen) it is turned 90° (.rot), so it
-   fills the screen with little cut away. */
+/* The picture shows the way it was chosen (never turned), stretched to fill the whole screen. */
 body.ubg::before{background:#0a1240!important;filter:none}
-body.ubg #bgwheel{display:block;background:var(--ubg) center/cover no-repeat}
+body.ubg #bgwheel{display:block;background:var(--ubg) center/100% 100% no-repeat}
 body.ubg #bgwheel .brow{display:none}
-body.ubg #bgwheel.rot{inset:auto;left:50%;top:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
 .open.ubg{background:#0a1240}
-.open.ubg::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--obg) center/cover no-repeat;pointer-events:none}
-.open.ubg.rot::after{inset:auto;left:50%;top:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
+.open.ubg::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--obg) center/100% 100% no-repeat;pointer-events:none}
 .open.ubg .beams{opacity:.35}
 .bgprev{height:150px;margin-top:10px;border-radius:14px;background:#0b1340 center/contain no-repeat;border:3px solid #ffd600;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 #bgm .card{max-height:calc(100dvh - 32px);overflow-y:auto}
@@ -188,3 +184,8 @@ body.ubg #bgwheel.rot{inset:auto;left:50%;top:50%;width:100vh;height:100vw;trans
 #shopm .card h2,#gearm .card h2,#shopm .card>p,#gearm .card>p{text-align:center;text-shadow:0 2px 0 #1d2f9e,0 3px 10px rgba(0,0,0,.7)}
 #shopm .sitem{background:linear-gradient(#1d2c7c,#141f5e);box-shadow:0 4px 0 #0a1245,0 8px 16px rgba(0,0,0,.4)}
 #shopm,#gearm{background:rgba(5,10,40,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* music volume slider (Settings) */
+.mvol{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:800;text-shadow:0 2px 0 #1d2f9e}
+.mvol span{flex:none;min-width:120px}
+.mvol input[type=range]{flex:1;padding:0;height:28px;background:none!important;border:0;box-shadow:none;accent-color:#ffd600}

@@ -13,18 +13,11 @@ function bgApply(id){
  var p=bgPlace(id),u=p&&p!=="open"?bgGet(p):"";
  document.body.classList.toggle("ubg",!!u);
  if(u)document.body.style.setProperty("--ubg",bgCss(u));
- var w=$("bgwheel");if(w)w.classList.toggle("rot",!!u&&bgTurn(p,u,id));
+ var w=$("bgwheel");if(w)w.classList.remove("rot");
  var o=$("s-open"),uo=bgGet("open");
- if(o){o.classList.toggle("ubg",!!uo);if(uo)o.style.setProperty("--obg",bgCss(uo));o.classList.toggle("rot",!!uo&&bgTurn("open",uo,id))}
+ if(o){o.classList.toggle("ubg",!!uo);if(uo)o.style.setProperty("--obg",bgCss(uo));o.classList.remove("rot")}
 }
-// Turn the picture when its shape (wide / tall) is not the screen's shape.
-// The shape is saved with the picture; for a picture saved before that, it is read once.
-function bgTurn(p,u,id){
- var ar=parseFloat(localStorage.getItem("ei_bg_"+p+"_ar"))||bgArs[u];
- if(!ar){if(bgArs[u]!==0){bgArs[u]=0;var im=new Image();im.onload=function(){bgArs[u]=im.naturalWidth/im.naturalHeight;bgApply(curScreen)};im.src=u}return false}
- return(ar>1)!==(innerWidth>innerHeight);
-}
-addEventListener("resize",function(){bgApply(curScreen)});
+
 
 // ---- the window ----
 function bgOpen(){bgNew="";bgSel={};$("bgm").classList.remove("hide");drawBg()}
