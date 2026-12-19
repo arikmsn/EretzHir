@@ -55,8 +55,8 @@ function drawQuips(){
 var RW=132,roulPick=null,roulLast=-1,roulBusy=false,roulT=null,roulBet=null,roulVar=null,RBETS=[0,5,10,20];
 function goRoul(){
  stop();clearTimeout(spinT);clearTimeout(roulT);roulPick=null;roulBusy=false;roulBet=null;roulVar=null;show("s-roul");
- var h="";for(var r=0;r<8;r++)AGENTS.forEach(function(a){h+='<div class="rcard"><img src="'+a.img+'" alt=""><b>'+esc(tx(a.n,a.nEn))+'</b><small>'+tx(LVN[a.lv][0],LVN[a.lv][1])+'</small></div>'});
- var s=$("rstrip");s.innerHTML=h;s.style.transition="none";s.style.transform="translateX("+(-AGENTS.length*RW-RW/2)+"px)";
+ // the strip of 64 agent cards is built once per language and used again (building it took ~0.3s on slow phones)
+ var s=rStripBuild();s.style.transition="none";s.style.transform="translateX("+(-AGENTS.length*RW-RW/2)+"px)";
  $("rres").innerHTML="";$("rspin").classList.remove("hide");drawRChips();
 }
 function drawRChips(){
@@ -94,3 +94,11 @@ function varChips(cur,locked,fn){
 function varName(v){return v==="last"?tx("🔄 הפוך: המילים נגמרות באות","🔄 Reverse: words end with the letter"):tx("🔤 רגיל: המילים מתחילות באות","🔤 Normal: words start with the letter")}
 RULES.he.splice(2,0,"🔄 מצב הפוך (ברולטת שחקן ובמשחק עם חבר): המילים צריכות להיגמר באות שיצאה, ולא להתחיל בה. למשל באות מ: שלום, ירושלים. אותיות סופיות נחשבות (ם = מ).");
 RULES.en.splice(2,0,"🔄 Reverse mode (Player Roulette and friend games): your words must end with the letter, not start with it.");
+
+function rStripBuild(){
+ var s=$("rstrip");
+ if(s.dataset.k!==lang){var h="";for(var r=0;r<8;r++)AGENTS.forEach(function(a){h+='<div class="rcard"><img src="'+a.img+'" alt="" decoding="async"><b>'+esc(tx(a.n,a.nEn))+'</b><small>'+tx(LVN[a.lv][0],LVN[a.lv][1])+'</small></div>'});s.innerHTML=h;s.dataset.k=lang}
+ return s;
+}
+// build it while the page is idle after loading, so the first visit to the roulette is fast too
+(window.requestIdleCallback||function(f){setTimeout(f,1500)})(function(){try{rStripBuild()}catch(e){}});

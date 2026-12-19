@@ -1,12 +1,16 @@
 applyLang();
 
-// Decoration only: two big rings of letters turn slowly behind the game (no clicks, no effect on play).
+// Decoration only: rows of letters across the whole page, each row sliding sideways like a
+// roulette strip (rows go in opposite directions, at different speeds). No clicks, no effect on play.
 (function(){
  var box=document.createElement("div");box.id="bgwheel";box.setAttribute("aria-hidden","true");
- var ring=function(cls,letters,r){var h='<div class="ring '+cls+'">';letters.forEach(function(x,i){h+='<span style="transform:rotate('+(i*360/letters.length)+'deg) translateY(-'+r+'vmax)">'+x+'</span>'});return h+'</div>'};
- var he="אבגדהוזחטיכלמנסעפצקרשת".split("");
- box.innerHTML=ring("r1",he.concat(he),46)+ring("r2",he,30);
- document.body.insertBefore(box,document.body.firstChild);
+ var he="אבגדהוזחטיכלמנסעפצקרשת".split(""),h="";
+ for(var r=0;r<12;r++){
+  var row=he.slice(r%he.length).concat(he.slice(0,r%he.length)),cells=row.concat(row).map(function(x){return"<i>"+x+"</i>"}).join("");
+  // the row holds the letters twice, and moves by half its width: the loop has no jump
+  h+='<div class="brow" style="animation-duration:'+(38+(r*7)%23)+'s;animation-direction:'+(r%2?"reverse":"normal")+'">'+cells+'</div>';
+ }
+ box.innerHTML=h;document.body.insertBefore(box,document.body.firstChild);
 })();
 // iOS shows :active (the pressed look) only when the page listens to touches.
 document.addEventListener("touchstart",function(){},{passive:true});
