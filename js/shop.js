@@ -301,18 +301,36 @@ function onJump(m){var d=m.data||{};if(m.isMe||d.rnd!==round||over)return;var u=
 function jumpShow(u,small){
  var o=$("jumpo");o.className="jumpo"+(small?" small":"");o.textContent="";
  if(u){o.style.backgroundImage=bgCss(u);o.classList.add("pic")}else{o.style.backgroundImage="";o.textContent="👹"}
- if(!small)scream();
+ scream();// the friend who is scared, and the player who scared a bot, both hear it
  clearTimeout(o._t);o._t=setTimeout(function(){o.className="jumpo hide"},small?900:1400);
 }
-// A short scream: noise and a screeching tone that rise, then stop
-function scream(){
- var a=audio();if(!a)return;var t=a.currentTime;
- var len=a.sampleRate,buf=a.createBuffer(1,len,a.sampleRate),ch=buf.getChannelData(0);for(var i=0;i<len;i++)ch[i]=Math.random()*2-1;
- var n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=buf;f.type="bandpass";f.Q.value=3;
- f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(2600,t+.5);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+1);
- n.connect(f);f.connect(g);g.connect(a.destination);n.start(t);n.stop(t+1);
- var o=a.createOscillator(),g2=a.createGain();o.type="sawtooth";o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(1350,t+.35);o.frequency.exponentialRampToValueAtTime(900,t+.9);
- g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(.25,t+.03);g2.gain.exponentialRampToValueAtTime(.0001,t+.95);
- o.connect(g2);g2.connect(a.destination);o.start(t);o.stop(t+1);
+// A loud, scary scream (1.4 s), made with Web Audio, no sound file. Four layers through one
+// compressor (very loud, without breaking up): a screech of three clashing tones that shakes,
+// a rising noise burst, a low hit at the start, and a short sharp sting.
+// ctx: an AudioContext (or an OfflineAudioContext, to check the sound); the game's by default.
+function scream(ctx){
+ var a=ctx||audio();if(!a)return;var t=a.currentTime+.01,END=1.4;
+ var comp=a.createDynamicsCompressor();comp.threshold.value=-20;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.002;comp.release.value=.2;
+ var out=a.createGain();out.gain.value=1.6;comp.connect(out);out.connect(a.destination);
+ var env=function(g,peak,hold){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.012);g.gain.setValueAtTime(peak,t+hold);g.gain.exponentialRampToValueAtTime(.0001,t+END)};
+ // 1. screech: three clashing saw tones, up fast, then shaking down; a little distortion
+ var shp=a.createWaveShaper(),curve=new Float32Array(1024);for(var i=0;i<1024;i++){var x=i/512-1;curve[i]=Math.tanh(x*3)}shp.curve=curve;
+ var sg=a.createGain();env(sg,.55,.9);shp.connect(sg);sg.connect(comp);
+ var lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=11;lg.gain.value=60;lfo.connect(lg);lfo.start(t);lfo.stop(t+END);
+ [620,659,931].forEach(function(f){var o=a.createOscillator();o.type="sawtooth";
+  o.frequency.setValueAtTime(f*.7,t);o.frequency.exponentialRampToValueAtTime(f*2.1,t+.28);o.frequency.exponentialRampToValueAtTime(f*1.5,t+END);
+  lg.connect(o.frequency);o.connect(shp);o.start(t);o.stop(t+END)});
+ // 2. noise burst, rising
+ var len=Math.ceil(a.sampleRate*END),buf=a.createBuffer(1,len,a.sampleRate),ch=buf.getChannelData(0);for(var j=0;j<len;j++)ch[j]=Math.random()*2-1;
+ var n=a.createBufferSource(),bp=a.createBiquadFilter(),ng=a.createGain();n.buffer=buf;bp.type="bandpass";bp.Q.value=1.4;
+ bp.frequency.setValueAtTime(700,t);bp.frequency.exponentialRampToValueAtTime(3200,t+.45);env(ng,.9,.6);
+ n.connect(bp);bp.connect(ng);ng.connect(comp);n.start(t);n.stop(t+END);
+ // 3. low hit
+ var b=a.createOscillator(),bg=a.createGain();b.type="sine";b.frequency.setValueAtTime(110,t);b.frequency.exponentialRampToValueAtTime(34,t+.45);
+ bg.gain.setValueAtTime(.0001,t);bg.gain.exponentialRampToValueAtTime(1,t+.01);bg.gain.exponentialRampToValueAtTime(.0001,t+.6);
+ b.connect(bg);bg.connect(comp);b.start(t);b.stop(t+.65);
+ // 4. sharp sting
+ var st=a.createOscillator(),stg=a.createGain();st.type="square";st.frequency.setValueAtTime(1900,t);st.frequency.exponentialRampToValueAtTime(1400,t+.25);
+ stg.gain.setValueAtTime(.0001,t);stg.gain.exponentialRampToValueAtTime(.35,t+.005);stg.gain.exponentialRampToValueAtTime(.0001,t+.3);
+ st.connect(stg);stg.connect(comp);st.start(t);st.stop(t+.32);
 }
