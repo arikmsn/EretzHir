@@ -104,7 +104,7 @@ function friendAnswer(yes){
  $("olink").innerHTML="";startCountdown(false);
 }
 function startCountdown(host){
- fStarted=true;variant=fVar==="last"?"last":"first";curBet=fBet||0;names=[myName,fOpp];total=[0,0];round=0;pend=false;
+ fStarted=true;rrN=0;variant=fVar==="last"?"last":"first";curBet=fBet||0;names=[myName,fOpp];total=[0,0];round=0;pend=false;
  var t=5;$("ost").textContent=tx("המשחק נגד "+fOpp+" מתחיל בעוד:","Your game against "+fOpp+" starts in:");
  $("ocd").textContent=t;
  cdT=setInterval(function(){

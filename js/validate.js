@@ -5,7 +5,10 @@ var vWhy={};
 // In reverse, Hebrew final forms count as their letter (ם = מ, ן = נ, ץ = צ, ך = כ, ף = פ).
 var variant="first",FIN={"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"};
 function edgeOf(w){w=String(w||"");if(variant!=="last")return w.charAt(0).toUpperCase();w=w.replace(/[^\u05D0-\u05EAA-Za-z]+$/,"");var c=w.slice(-1);return(FIN[c]||c).toUpperCase()}
-function fitL(w,L){return!!w&&edgeOf(w)===L}
+function fitL(w,L){return!!w&&edgeOf(w)===(FIN[L]||L)}
+// How a letter is shown: in reverse mode as its final form (מ → ם), since the word ends with it.
+var FINOF={"כ":"ך","מ":"ם","נ":"ן","פ":"ף","צ":"ץ"};
+function dispL(L){return variant==="last"&&FINOF[L]||L}
 // A cell may hold many answers separated by commas ("דני, דקלה, דורית"); each valid one scores.
 // MAXW is only a technical ceiling (size of the online message, judge calls); no one reaches it in a real round.
 var MAXW=15;

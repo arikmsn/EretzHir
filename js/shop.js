@@ -16,11 +16,12 @@ var SHOP=[
  {id:"stop",e:"🛑",p:15,he:"עצירה",en:"Freeze",dh:"היריב לא יכול לכתוב 5 שניות",de:"Your opponent can't write for 5 seconds"},
  {id:"del",e:"🗑️",p:20,he:"מחיקה",en:"Erase",dh:"מוחק את כל המילים שהיריב כתב",de:"Erases every word your opponent wrote"},
  {id:"mix",e:"🌀",p:15,he:"ערבוב",en:"Scramble",dh:"שתי המילים הבאות שהיריב כותב מתערבבות (תפוח ← פתוח)",de:"Your opponent's next two words get their letters mixed"},
+ {id:"rr",e:"🔁",p:50,he:"סבב חדש",en:"New round",dh:"הסיבוב מתחיל מחדש עם אות חדשה, מול אותו יריב",de:"The round starts again with a new letter, against the same opponent"},
  {id:"easy",e:"🐣",p:50,he:"החלפה לבוט מתחיל",en:"Swap to a beginner bot",dh:"ברולטת שחקן: היריב מתחלף לבוט ברמת מתחיל",de:"Player Roulette: your opponent changes to a beginner bot"},
  {id:"time",e:"⏰",p:10,he:"עוד 10 שניות",en:"10 more seconds",dh:"בתחרויות: לוחצים על ⏰ ומקבלים עוד 10 שניות. פעם אחת בכל סיבוב",de:"Tournaments: tap ⏰ for 10 more seconds. Once per round"},
  {id:"win",e:"👑",p:50,he:"ניצחון אוטומטי",en:"Auto win",dh:"הסיבוב נגמר מיד בניצחון שלך",de:"The round ends now and you win it"}
 ];
-var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,mix:0,easy:0,win:0,time:0},cool={},coolT={},frzT=null,fxT=null;
+var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,mix:0,rr:0,easy:0,win:0,time:0},cool={},coolT={},frzT=null,fxT=null;
 try{var iv=JSON.parse(localStorage.getItem("ei_inv")||"{}");SHOP.forEach(function(it){inv[it.id]=Math.max(0,parseInt(iv[it.id])||0)})}catch(e){}
 function invSave(){try{localStorage.setItem("ei_inv",JSON.stringify(inv))}catch(e){}}
 function shopItem(id){return SHOP.filter(function(it){return it.id===id})[0]}
@@ -76,7 +77,7 @@ function useItem(id){
  if(!itemsOn()||!itemHere(id)||!inv[id]||cool[id])return;
  if(id==="time"){if(!(tLeft>0))return;if(timeRound===T.round){fxShow(tx("⏰ כבר השתמשת ב-⏰ בסיבוב הזה.","⏰ You already used ⏰ this round."),2500,"info");return}timeRound=T.round;addTime(tx("⏰ עוד "+EXTRA_S+" שניות!","⏰ "+EXTRA_S+" more seconds!"))}
  else if(over)return;
- var ok=id==="time"?true:id==="hint"?useHint():id==="stop"?useStop():id==="del"?useDel():id==="mix"?useMix():id==="easy"?useEasy():useWin();
+ var ok=id==="time"?true:id==="hint"?useHint():id==="stop"?useStop():id==="del"?useDel():id==="mix"?useMix():id==="rr"?useRr():id==="easy"?useEasy():useWin();
  if(!ok)return;
  inv[id]--;invSave();if(id==="time"){drawItems();return}// ⏰: once per round, no waiting ring
  cool[id]=Date.now();drawItems();
@@ -148,6 +149,15 @@ function useWin(){
  autoWin=true;fxShow(tx("👑 ניצחון אוטומטי!","👑 Auto win!"),3000,"info");finish(0);return true;
 }
 
+
+// ---- 🔁 new round: same opponent, new letter; the current round does not count ----
+function useRr(){
+ if(!oppWriting()){fxShow(tx("היריב כבר סיים.","Your opponent already finished."),2000,"info");return false}
+ if(mode==="on"){if(!gr)return false;var k=rrN+1;gr.emit("rr",{rnd:round,k:k,n:myName}).catch(function(){});rrRestart(k,"");return true}
+ aiSeq++;stop();clearTimeout(spinT);round--;nextRound();
+ setTimeout(function(){fxShow(tx("🔁 סיבוב חדש עם אות חדשה!","🔁 New round with a new letter!"),3000,"info")},50);
+ return true;
+}
 
 // ---- 🌀 scramble: the opponent's next MIX_N words get their letters mixed ----
 var MIX_N=2,mixLeft=0,botMix=[];
