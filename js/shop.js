@@ -16,12 +16,13 @@ var SHOP=[
  {id:"stop",e:"🛑",p:15,he:"עצירה",en:"Freeze",dh:"היריב לא יכול לכתוב 5 שניות",de:"Your opponent can't write for 5 seconds"},
  {id:"del",e:"🗑️",p:20,he:"מחיקה",en:"Erase",dh:"מוחק את כל המילים שהיריב כתב",de:"Erases every word your opponent wrote"},
  {id:"mix",e:"🌀",p:15,he:"ערבוב",en:"Scramble",dh:"שתי המילים הבאות שהיריב כותב מתערבבות (תפוח ← פתוח)",de:"Your opponent's next two words get their letters mixed"},
+ {id:"jump",e:"😱",p:10,he:"ג'מפסקר",en:"Jumpscare",dh:"תמונה מפחידה שבחרת קופצת ליריב על כל המסך, עם צעקה",de:"A scary picture you chose jumps onto your opponent's whole screen, with a scream"},
  {id:"rr",e:"🔁",p:50,he:"סבב חדש",en:"New round",dh:"הסיבוב מתחיל מחדש עם אות חדשה, מול אותו יריב",de:"The round starts again with a new letter, against the same opponent"},
  {id:"easy",e:"🐣",p:50,he:"החלפה לבוט מתחיל",en:"Swap to a beginner bot",dh:"ברולטת שחקן: היריב מתחלף לבוט ברמת מתחיל",de:"Player Roulette: your opponent changes to a beginner bot"},
  {id:"time",e:"⏰",p:10,he:"עוד 10 שניות",en:"10 more seconds",dh:"בתחרויות: לוחצים על ⏰ ומקבלים עוד 10 שניות. פעם אחת בכל סיבוב",de:"Tournaments: tap ⏰ for 10 more seconds. Once per round"},
  {id:"win",e:"👑",p:50,he:"ניצחון אוטומטי",en:"Auto win",dh:"הסיבוב נגמר מיד בניצחון שלך",de:"The round ends now and you win it"}
 ];
-var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,mix:0,rr:0,easy:0,win:0,time:0},cool={},coolT={},frzT=null,fxT=null;
+var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,mix:0,jump:0,rr:0,easy:0,win:0,time:0},cool={},coolT={},frzT=null,fxT=null;
 try{var iv=JSON.parse(localStorage.getItem("ei_inv")||"{}");SHOP.forEach(function(it){inv[it.id]=Math.max(0,parseInt(iv[it.id])||0)})}catch(e){}
 function invSave(){try{localStorage.setItem("ei_inv",JSON.stringify(inv))}catch(e){}}
 function shopItem(id){return SHOP.filter(function(it){return it.id===id})[0]}
@@ -55,6 +56,7 @@ function buy(){
  if(sell){inv[it.id]-=n;invSave();addTro(it.p*n);drawShop(tx("↩️ החזרת "+n+" × "+it.e+" "+it.he+" וקיבלת "+(n*it.p)+" גביעים.","↩️ You returned "+n+" × "+it.e+" "+it.en+" and got "+(n*it.p)+" trophies."));drawItems();return}
  addTro(-it.p*n);inv[it.id]+=n;invSave();
  drawShop(tx("✅ קנית "+n+" × "+it.e+" "+it.he+"!","✅ You bought "+n+" × "+it.e+" "+it.en+"!"));drawItems();
+ if(it.id==="jump"){shopClose();jumpOpen()}// right after buying: choose the jumpscare picture
 }
 
 // ---- the item bar in the game ----
@@ -77,7 +79,7 @@ function useItem(id){
  if(!itemsOn()||!itemHere(id)||!inv[id]||cool[id])return;
  if(id==="time"){if(!(tLeft>0))return;if(timeRound===T.round){fxShow(tx("⏰ כבר השתמשת ב-⏰ בסיבוב הזה.","⏰ You already used ⏰ this round."),2500,"info");return}timeRound=T.round;addTime(tx("⏰ עוד "+EXTRA_S+" שניות!","⏰ "+EXTRA_S+" more seconds!"))}
  else if(over)return;
- var ok=id==="time"?true:id==="hint"?useHint():id==="stop"?useStop():id==="del"?useDel():id==="mix"?useMix():id==="rr"?useRr():id==="easy"?useEasy():useWin();
+ var ok=id==="time"?true:id==="hint"?useHint():id==="stop"?useStop():id==="del"?useDel():id==="mix"?useMix():id==="jump"?useJump():id==="rr"?useRr():id==="easy"?useEasy():useWin();
  if(!ok)return;
  inv[id]--;invSave();if(id==="time"){drawItems();return}// ⏰: once per round, no waiting ring
  cool[id]=Date.now();drawItems();
@@ -231,3 +233,86 @@ function onDel(m){
 function fxShow(text,ms,kind){var e=$("fx");if(!e)return;e.textContent=text;e.className="fx "+(kind||"info");clearTimeout(fxT);if(ms)fxT=setTimeout(fxHide,ms)}
 function fxHide(){var e=$("fx");if(e)e.className="fx hide"}
 function fxEnd(){clearInterval(frzT);frzT=null;clearTimeout(fxT);fxHide();var f=$("fbtn");if(f)f.disabled=false}
+
+// ---- 😱 jumpscare ----
+// After buying, the player chooses the picture (paste, file or link). A file or pasted picture
+// is made very small (it travels to the friend inside one game message, under 8 KB); a link is
+// kept as a link. No picture: a scary face 👹. Friend game: the picture jumps onto the friend's
+// whole screen for 1.4 s, shaking, with a scream. Bots: the bot gets scared and loses 4 seconds.
+var JUMP_S=4,jumpNew="";
+function jumpImg(){try{return localStorage.getItem("ei_jump")||""}catch(e){return""}}
+function jumpOpen(msg){
+ var cur=jumpNew||jumpImg();
+ $("jumpv").innerHTML='<h2>😱 '+tx("בחר את התמונה של הג'מפסקר שלך","Choose your jumpscare picture")+'</h2>'+
+  '<p class="mut">'+tx("התמונה הזו תקפוץ ליריב על כל המסך. העתיקו תמונה מפחידה והדביקו, או בחרו מהמכשיר.","This picture jumps onto your opponent's whole screen. Copy a scary picture and paste it, or pick one from your device.")+'</p>'+
+  '<div class="row" style="flex-wrap:wrap"><button class="big" onclick="jumpPaste()">📋 '+tx("הדבקת התמונה שהעתקתי","Paste the copied picture")+'</button><button class="big sec" onclick="$(\'jumpfile\').click()">📁 '+tx("בחירה מהמכשיר","Pick from device")+'</button></div>'+
+  '<input id="jumplink" placeholder="'+tx("או הדביקו כאן קישור לתמונה (https://...)","Or paste a picture link (https://...)")+'" onchange="jumpLink(this.value)" style="margin-top:8px">'+
+  '<input type="file" id="jumpfile" accept="image/*" class="hide" onchange="if(this.files[0])jumpFile(this.files[0])">'+
+  '<div class="jprev" id="jprev">'+(cur?'':'👹')+'</div>'+
+  '<p class="mut" id="jumpmsg">'+(msg||(cur?"":tx("בלי תמונה, היריב יקבל פרצוף מפחיד 👹","With no picture, your opponent gets a scary face 👹")))+'</p>'+
+  '<button class="big" onclick="jumpSave()">✅ '+tx("שמירה","Save")+'</button>'+
+  '<button class="big" style="margin-top:8px;background:var(--mut)" onclick="$(\'jumpm\').classList.add(\'hide\');jumpNew=\'\'">'+tx("סגור","Close")+'</button>';
+ if(cur)$("jprev").style.backgroundImage=bgCss(cur);
+ $("jumpm").classList.remove("hide");
+}
+function jumpSave(){if(jumpNew){try{localStorage.setItem("ei_jump",jumpNew)}catch(e){}}jumpNew="";$("jumpm").classList.add("hide");fxShow(tx("😱 הג'מפסקר מוכן!","😱 Your jumpscare is ready!"),2000,"info")}
+async function jumpPaste(){
+ try{var items=await navigator.clipboard.read();
+  for(var i=0;i<items.length;i++){var t=items[i].types.filter(function(x){return x.indexOf("image/")===0})[0];if(t){jumpFile(await items[i].getType(t));return}
+   if(items[i].types.indexOf("text/plain")>-1){var s=(await(await items[i].getType("text/plain")).text()).trim();if(/^https?:/i.test(s)){jumpLink(s);return}}}
+  jumpOpen(tx("❗ לא מצאתי תמונה בהעתקה.","❗ No picture in the clipboard."));
+ }catch(e){jumpOpen(tx("❗ הדפדפן לא נתן לקרוא את ההעתקה. נסו Ctrl+V או בחירה מהמכשיר.","❗ The browser did not allow reading the clipboard. Try Ctrl+V or pick from device."))}
+}
+document.addEventListener("paste",function(e){
+ if($("jumpm").classList.contains("hide"))return;var d=e.clipboardData;if(!d)return;
+ var f=Array.prototype.filter.call(d.files||[],function(x){return/^image\//.test(x.type)})[0];if(f){e.preventDefault();jumpFile(f)}
+});
+function jumpFile(blob){
+ var url=URL.createObjectURL(blob),im=new Image();
+ im.onload=function(){
+  var size=240,d="";
+  for(var tries=0;tries<6;tries++){
+   var k=Math.min(1,size/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+   c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+   c.getContext("2d").drawImage(im,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",.6);
+   if(d.length<6500)break;size=Math.round(size*.8);
+  }
+  URL.revokeObjectURL(url);jumpNew=d;jumpOpen(tx("✅ התמונה מוכנה. לחצו שמירה.","✅ Picture ready. Press Save."));
+ };
+ im.onerror=function(){URL.revokeObjectURL(url);jumpOpen(tx("❗ זה לא קובץ תמונה.","❗ That is not a picture file."))};
+ im.src=url;
+}
+function jumpLink(u){
+ u=String(u||"").trim();if(!/^https?:\/\//i.test(u)||u.length>1500){jumpOpen(tx("❗ קישור לתמונה צריך להתחיל ב-https://","❗ A picture link must start with https://"));return}
+ var im=new Image();im.onload=function(){jumpNew=u;jumpOpen(tx("✅ התמונה מוכנה. לחצו שמירה.","✅ Picture ready. Press Save."))};
+ im.onerror=function(){jumpOpen(tx("❗ לא הצלחתי לפתוח את התמונה מהקישור.","❗ Could not open the picture from that link."))};im.src=u;
+}
+function useJump(){
+ if(!oppWriting()){fxShow(tx("היריב כבר סיים.","Your opponent already finished."),2000,"info");return false}
+ if(mode==="on"){if(!gr)return false;gr.emit("jump",{rnd:round,n:myName,img:jumpImg()}).catch(function(){});fxShow(tx("😱 הפחדת את "+names[1]+"!","😱 You scared "+names[1]+"!"),2500,"info");return true}
+ var cards=document.querySelectorAll("#bots .mut");
+ for(var b=1;b<names.length;b++)if(tfin[b]>sec){tfin[b]+=JUMP_S;if(cards[b-1])cards[b-1].textContent=tx("😱 נבהל! מאבד "+JUMP_S+" שניות","😱 Scared! Loses "+JUMP_S+" seconds")}
+ jumpShow(jumpImg(),true);
+ return true;
+}
+// The friend scared me
+function onJump(m){var d=m.data||{};if(m.isMe||d.rnd!==round||over)return;var u=String(d.img||"");if(!/^(https?:\/\/|data:image\/)/i.test(u))u="";jumpShow(u,false)}
+// small=true: a short preview for the player who used it on a bot
+function jumpShow(u,small){
+ var o=$("jumpo");o.className="jumpo"+(small?" small":"");o.textContent="";
+ if(u){o.style.backgroundImage=bgCss(u);o.classList.add("pic")}else{o.style.backgroundImage="";o.textContent="👹"}
+ if(!small)scream();
+ clearTimeout(o._t);o._t=setTimeout(function(){o.className="jumpo hide"},small?900:1400);
+}
+// A short scream: noise and a screeching tone that rise, then stop
+function scream(){
+ var a=audio();if(!a)return;var t=a.currentTime;
+ var len=a.sampleRate,buf=a.createBuffer(1,len,a.sampleRate),ch=buf.getChannelData(0);for(var i=0;i<len;i++)ch[i]=Math.random()*2-1;
+ var n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=buf;f.type="bandpass";f.Q.value=3;
+ f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(2600,t+.5);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+1);
+ n.connect(f);f.connect(g);g.connect(a.destination);n.start(t);n.stop(t+1);
+ var o=a.createOscillator(),g2=a.createGain();o.type="sawtooth";o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(1350,t+.35);o.frequency.exponentialRampToValueAtTime(900,t+.9);
+ g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(.25,t+.03);g2.gain.exponentialRampToValueAtTime(.0001,t+.95);
+ o.connect(g2);g2.connect(a.destination);o.start(t);o.stop(t+1);
+}

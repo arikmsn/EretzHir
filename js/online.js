@@ -6,7 +6,7 @@ function letterFor(r,salt){var h=0,s=curGid+r+(rrN?"#"+rrN:"")+(salt?"~"+salt:""
 async function joinGame(gid){
  leaveOnline();curGid=gid;
  try{gr=await room.join(gid)}catch(e){gr=null;var st=$("ost");if(st)st.textContent=tx("לא הצלחתי להתחבר למשחק.","Couldn't connect to the game.");return false}
- mode="on";gr.on("nx",onNx);gr.on("fin",onFin);gr.on("ans",onAns);gr.on("bye",onBye);gr.on("frz",onFrz);gr.on("del",onDel);gr.on("aw",onAw);gr.on("mix",onMix);gr.on("rr",onRr);
+ mode="on";gr.on("nx",onNx);gr.on("fin",onFin);gr.on("ans",onAns);gr.on("bye",onBye);gr.on("frz",onFrz);gr.on("del",onDel);gr.on("aw",onAw);gr.on("mix",onMix);gr.on("rr",onRr);gr.on("jump",onJump);
  return true;
 }
 function onNx(m){var d=m.data||{};if(d.rnd!==round+1)return;onRound(letterFor(d.rnd))}

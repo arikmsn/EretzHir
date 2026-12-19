@@ -4,7 +4,7 @@
 // Pictures are kept in this browser (localStorage) as a smaller JPEG; links are kept as links.
 EN["🖼️ החלפת תמונת רקע"]="🖼️ Change background picture";
 var BG_PLACES=[["open","מסך פתיחה","Opening screen"],["mode","בחירת משחק","Game choice"],["game","משחק","Game"]];
-var bgNew="",bgSel={},BG_MAX=1600;
+var bgNew="",bgNewAr=0,bgSel={},BG_MAX=1600,bgArs={};
 function bgGet(p){try{return localStorage.getItem("ei_bg_"+p)||""}catch(e){return""}}
 function bgPlace(id){return id==="s-open"?"open":id==="s-mode"?"mode":["s-game","s-score","s-tres"].indexOf(id)>-1?"game":""}
 function bgCss(u){return'url("'+String(u).replace(/["\\\n\r]/g,encodeURIComponent)+'")'}
@@ -13,9 +13,18 @@ function bgApply(id){
  var p=bgPlace(id),u=p&&p!=="open"?bgGet(p):"";
  document.body.classList.toggle("ubg",!!u);
  if(u)document.body.style.setProperty("--ubg",bgCss(u));
+ var w=$("bgwheel");if(w)w.classList.toggle("rot",!!u&&bgTurn(p,u,id));
  var o=$("s-open"),uo=bgGet("open");
- if(o){o.classList.toggle("ubg",!!uo);if(uo)o.style.setProperty("--obg",bgCss(uo))}
+ if(o){o.classList.toggle("ubg",!!uo);if(uo)o.style.setProperty("--obg",bgCss(uo));o.classList.toggle("rot",!!uo&&bgTurn("open",uo,id))}
 }
+// Turn the picture when its shape (wide / tall) is not the screen's shape.
+// The shape is saved with the picture; for a picture saved before that, it is read once.
+function bgTurn(p,u,id){
+ var ar=parseFloat(localStorage.getItem("ei_bg_"+p+"_ar"))||bgArs[u];
+ if(!ar){if(bgArs[u]!==0){bgArs[u]=0;var im=new Image();im.onload=function(){bgArs[u]=im.naturalWidth/im.naturalHeight;bgApply(curScreen)};im.src=u}return false}
+ return(ar>1)!==(innerWidth>innerHeight);
+}
+addEventListener("resize",function(){bgApply(curScreen)});
 
 // ---- the window ----
 function bgOpen(){bgNew="";bgSel={};$("bgm").classList.remove("hide");drawBg()}
@@ -74,7 +83,7 @@ function bgFile(blob){
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
   c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
   var q=.82,d=c.toDataURL("image/jpeg",q);while(d.length>900000&&q>.4){q-=.12;d=c.toDataURL("image/jpeg",q)}
-  bgNew=d;drawBg(tx("✅ התמונה מוכנה. עכשיו בחרו איפה לשים אותה.","✅ The picture is ready. Now choose where it shows."));
+  bgNew=d;bgNewAr=c.width/c.height;drawBg(tx("✅ התמונה מוכנה. עכשיו בחרו איפה לשים אותה.","✅ The picture is ready. Now choose where it shows."));
  };
  im.onerror=function(){URL.revokeObjectURL(url);drawBg(tx("❗ זה לא קובץ תמונה שאפשר לפתוח.","❗ That is not a picture file that can be opened."))};
  im.src=url;
@@ -84,7 +93,7 @@ function bgLink(u){
  u=String(u||"").trim();if(!u)return;
  if(!/^(https?:\/\/|data:image\/)/i.test(u)){drawBg(tx("❗ קישור לתמונה צריך להתחיל ב-https://","❗ A picture link must start with https://"));return}
  var im=new Image();
- im.onload=function(){bgNew=u;drawBg(tx("✅ התמונה מוכנה. עכשיו בחרו איפה לשים אותה.","✅ The picture is ready. Now choose where it shows."))};
+ im.onload=function(){bgNew=u;bgNewAr=im.naturalWidth/im.naturalHeight;drawBg(tx("✅ התמונה מוכנה. עכשיו בחרו איפה לשים אותה.","✅ The picture is ready. Now choose where it shows."))};
  im.onerror=function(){drawBg(tx("❗ לא הצלחתי לפתוח את התמונה מהקישור. נסו להעתיק את התמונה עצמה.","❗ Could not open the picture from that link. Try copying the picture itself."))};
  im.src=u;
 }
@@ -92,13 +101,13 @@ function bgLink(u){
 // ---- saving ----
 function bgSave(){
  if(!bgNew)return;var done=[];
- try{BG_PLACES.forEach(function(p){if(bgSel[p[0]]){localStorage.setItem("ei_bg_"+p[0],bgNew);done.push(tx(p[1],p[2]))}})}
+ try{BG_PLACES.forEach(function(p){if(bgSel[p[0]]){localStorage.setItem("ei_bg_"+p[0],bgNew);localStorage.setItem("ei_bg_"+p[0]+"_ar",String(bgNewAr||""));done.push(tx(p[1],p[2]))}})}
  catch(e){drawBg(tx("❗ אין מספיק מקום לשמור את התמונה. נסו תמונה קטנה יותר.","❗ Not enough space to save the picture. Try a smaller one."));return}
  bgApply(curScreen);bgNew="";bgSel={};
  drawBg(tx("✅ נשמר: ","✅ Saved: ")+done.join(", "));
 }
 function bgReset(){
- var done=[];BG_PLACES.forEach(function(p){if(bgSel[p[0]]){try{localStorage.removeItem("ei_bg_"+p[0])}catch(e){}done.push(tx(p[1],p[2]))}});
+ var done=[];BG_PLACES.forEach(function(p){if(bgSel[p[0]]){try{localStorage.removeItem("ei_bg_"+p[0]);localStorage.removeItem("ei_bg_"+p[0]+"_ar")}catch(e){}done.push(tx(p[1],p[2]))}});
  bgApply(curScreen);bgSel={};drawBg(tx("↩️ רקע רגיל ב: ","↩️ Normal background on: ")+done.join(", "));
 }
 bgApply("s-open");
