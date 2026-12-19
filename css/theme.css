@@ -110,3 +110,38 @@ td.sc button:disabled{filter:none}
 /* style.css gives some buttons a flat color with a stronger selector: give them the block gradient here */
 button.sec,button.pick,button.pick.on,.chip,.chip.on,td.sc button,td.sc button.s5,td.sc button.s10,td.sc button.bad,
 .gear,.gear.back,body.blue button.big,.item.mini{background:linear-gradient(var(--c1),var(--c2))}
+
+/* ---- no delay on taps: no double-tap zoom wait, no press animation time ---- */
+html,button,input,a{touch-action:manipulation}
+button{transition:none;-webkit-tap-highlight-color:transparent}
+
+/* ---- the round's letter comes out in gold, with a flash and turning light rays ---- */
+.letter{position:relative;z-index:1;color:#fff;-webkit-text-stroke:2px #8a4b00;paint-order:stroke fill;
+ background:linear-gradient(#fff3a6,#ffd21f 45%,#f0a500);text-shadow:0 3px 0 #a35a00,0 0 18px rgba(255,240,170,.9);
+ box-shadow:inset 0 6px 0 rgba(255,255,255,.6),inset 0 -7px 0 rgba(150,80,0,.35),0 6px 0 #a35a00,0 0 26px rgba(255,200,40,.75),0 12px 22px rgba(0,0,0,.45)}
+.letter::before{content:"";position:absolute;left:50%;top:50%;width:280px;height:280px;margin:-140px 0 0 -140px;z-index:-1;border-radius:50%;pointer-events:none;
+ background:repeating-conic-gradient(rgba(255,215,60,.55) 0 9deg,transparent 9deg 22deg);
+ -webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);
+ opacity:0;animation:rays 14s linear infinite}
+.letter.reveal{animation:pop-gold .9s cubic-bezier(.2,1.6,.4,1)}
+.letter.reveal::before{opacity:1;transition:opacity .4s}
+.letter.reveal::after{content:"";position:absolute;inset:-60px;z-index:-1;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,rgba(255,250,200,.95),rgba(255,200,40,.55) 35%,transparent 70%);animation:flash 1.1s ease-out forwards}
+@keyframes pop-gold{0%{transform:scale(.2) rotate(-12deg);filter:brightness(2.2)}60%{transform:scale(1.25) rotate(4deg);filter:brightness(1.5)}100%{transform:none;filter:none}}
+@keyframes flash{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes rays{to{transform:rotate(360deg)}}
+.card:has(.letter){overflow:visible}
+
+/* ---- background: rings of letters turning slowly (decoration only) ---- */
+#bgwheel{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#bgwheel .ring{position:absolute;left:50%;top:50%;width:0;height:0;animation:bgspin 90s linear infinite}
+#bgwheel .r2{animation-duration:60s;animation-direction:reverse}
+#bgwheel span{position:absolute;left:0;top:0;width:8vmax;margin-left:-4vmax;margin-top:-4vmax;text-align:center;line-height:8vmax;
+ font-size:6vmax;font-weight:900;color:rgba(255,226,120,.16);-webkit-text-stroke:1px rgba(255,255,255,.12)}
+#bgwheel .r2 span{font-size:5vmax;color:rgba(255,255,255,.12)}
+@keyframes bgspin{to{transform:rotate(360deg)}}
+body.blue #bgwheel span{color:rgba(255,255,255,.1)}
+@media (prefers-reduced-motion:reduce){#bgwheel .ring,.letter::before{animation:none}.letter.reveal,.letter.reveal::after{animation:none}}
+
+/* the light rays may go out of the card, but never make the page wider than the screen */
+html,body{overflow-x:clip}
