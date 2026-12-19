@@ -53,36 +53,42 @@ function drawQuips(){
 // The bet is chosen first (0 = no trophies) and locks when the wheel spins;
 // when it stops, the game starts on its own after a short countdown.
 var RW=132,roulPick=null,roulLast=-1,roulBusy=false,roulT=null,roulBet=null,roulVar=null,RBETS=[0,5,10,20];
+// Pick a bet and normal/reverse, press Play: the game opens at once, and the opponent's box
+// "searches" (agents flash by, slower and slower, like chess.com) and stops on a random agent.
+// Then the letter wheel turns. The agent's level differs from the last game's.
 function goRoul(){
- stop();clearTimeout(spinT);clearTimeout(roulT);roulPick=null;roulBusy=false;roulBet=null;roulVar=null;show("s-roul");
- // the strip of 64 agent cards is built once per language and used again (building it took ~0.3s on slow phones)
- var s=rStripBuild();s.style.transition="none";s.style.transform="translateX("+(-AGENTS.length*RW-RW/2)+"px)";
- $("rres").innerHTML="";$("rspin").classList.remove("hide");drawRChips();
+ stop();clearTimeout(spinT);clearTimeout(roulT);roulSeq++;roulPick=null;roulBusy=false;roulBet=null;roulVar=null;show("s-roul");drawRChips();
 }
 function drawRChips(){
  var c=cap();
- $("rchips").innerHTML=RBETS.map(function(b){var dis=roulBusy||roulPick||b>c;return '<button class="chip'+(roulBet===b?' on':'')+'"'+(dis?' disabled':'')+' onclick="roulSetBet('+b+')">'+(b?b+' 🏆':'0')+'</button>'}).join("");
+ $("rchips").innerHTML=RBETS.map(function(b){return '<button class="chip'+(roulBet===b?' on':'')+'"'+(roulBusy||b>c?' disabled':'')+' onclick="roulSetBet('+b+')">'+(b?b+' 🏆':'0')+'</button>'}).join("");
  $("rnote").textContent=c<RBETS[RBETS.length-1]?tx("❗ יש לך מספיק גביעים רק להימור של עד "+c+".","❗ You only have enough trophies to bet up to "+c+"."):"";
  $("rvh").textContent=tx("2. איך משחקים?","2. How do you play?");
- $("rvars").innerHTML=varChips(roulVar,roulBusy||!!roulPick,"roulSetVar");
+ $("rvars").innerHTML=varChips(roulVar,roulBusy,"roulSetVar");
  var sp=$("rspin");sp.disabled=roulBet===null||roulVar===null||roulBusy;
- sp.textContent=roulBet===null?tx("בחרו קודם כמה גביעים ⬆","Pick a bet first ⬆"):roulVar===null?tx("בחרו רגיל או הפוך ⬆","Pick normal or reverse ⬆"):(roulBet?tx("🎰 סובבו את הרולטה ("+roulBet+" 🏆)","🎰 Spin the roulette ("+roulBet+" 🏆)"):tx("🎰 סובבו את הרולטה","🎰 Spin the roulette"));
+ sp.textContent=roulBet===null?tx("בחרו קודם כמה גביעים ⬆","Pick a bet first ⬆"):roulVar===null?tx("בחרו רגיל או הפוך ⬆","Pick normal or reverse ⬆"):(roulBet?tx("▶️ שחק ("+roulBet+" 🏆)","▶️ Play ("+roulBet+" 🏆)"):tx("▶️ שחק","▶️ Play"));
 }
-function roulSetVar(v){if(roulBusy||roulPick)return;roulVar=v;drawRChips()}
-function roulSetBet(b){if(roulBusy||roulPick||b>cap())return;roulBet=b;drawRChips()}
+function roulSetVar(v){if(roulBusy)return;roulVar=v;drawRChips()}
+function roulSetBet(b){if(roulBusy||b>cap())return;roulBet=b;drawRChips()}
+var roulSeq=0;
 function roulSpin(){
- if(roulBusy||roulBet===null||roulVar===null)return;roulBusy=true;drawRChips();$("rres").innerHTML="";
+ if(roulBusy||roulBet===null||roulVar===null)return;
  var n=AGENTS.length,i,lastLv=roulLast>-1?AGENTS[roulLast].lv:-1;do{i=Math.floor(Math.random()*n)}while(AGENTS[i].lv===lastLv);roulLast=i;
- var s=$("rstrip");
- s.style.transition="none";s.style.transform="translateX("+(-n*RW-RW/2)+"px)";void s.offsetWidth;
- var x=-((5*n+i)*RW+RW/2); // strip starts at the middle of the frame (CSS), so resizing keeps the pick centred
- s.style.transition="transform 4.2s cubic-bezier(.12,.6,.1,1)";s.style.transform="translateX("+x+"px)";
- roulT=setTimeout(function(){
-  if($("s-roul").classList.contains("hide"))return;
-  var a=AGENTS[i];roulPick=a;roulBusy=false;$("rspin").classList.add("hide");drawRChips();
-  $("rres").innerHTML='<div class="rwin"><img src="'+a.img+'" alt=""><div><h2>'+esc(tx(a.n,a.nEn))+'</h2><div class="lvl l'+a.lv+'">'+tx("רמה: ","Level: ")+tx(LVN[a.lv][0],LVN[a.lv][1])+'</div><p>'+esc(tx(a.d,a.dEn))+'</p></div></div><p class="win" id="rcount"></p>';
-  var t=3;(function cd(){if($("s-roul").classList.contains("hide"))return;if(t<=0){roulGo();return}$("rcount").textContent=tx("⚔️ המשחק מתחיל בעוד "+t+"...","⚔️ Starting in "+t+"...");t--;roulT=setTimeout(cd,1000)})();
- },4300);
+ var pick=AGENTS[i],bet=Math.min(roulBet||0,cap()),my=++roulSeq;
+ // the game screen, before the opponent is known
+ variant=roulVar;mode="bot";bb=[0];names=[myName||tx("אני","Me")];over=true;clearInterval(tm);
+ $("letter").textContent="?";$("letter").classList.remove("reveal");$("rnd").textContent=1;$("myname").textContent=names[0];$("clock").textContent=0;
+ $("mine").innerHTML=ansRows();document.querySelectorAll("#mine input").forEach(function(e){e.disabled=true});
+ $("bots").innerHTML='<div class="card rsearch"><img id="rsimg" alt=""><div class="rsinfo"><b id="rsname"></b><div id="rslvl" class="lvl"></div><div id="rsmsg" class="mut">'+tx("🔍 מחפש יריב...","🔍 Finding an opponent...")+'</div></div></div>';
+ show("s-game");window.scrollTo(0,0);
+ var prev=-1,d=60,put=function(a){$("rsimg").src=a.img;$("rsname").textContent=tx(a.n,a.nEn);var l=$("rslvl");l.className="lvl l"+a.lv;l.textContent=tx(LVN[a.lv][0],LVN[a.lv][1])};
+ (function flick(){
+  if(my!==roulSeq||curScreen!=="s-game")return;
+  if(d<380){var k;do{k=Math.floor(Math.random()*n)}while(k===prev);prev=k;put(AGENTS[k]);d*=1.15;roulT=setTimeout(flick,d);return}
+  put(pick);$("bots").firstChild.classList.add("found");
+  $("rsmsg").textContent=tx("⚔️ נמצא יריב! ","⚔️ Opponent found! ")+tx(pick.d,pick.dEn);
+  roulT=setTimeout(function(){if(my!==roulSeq||curScreen!=="s-game")return;roulPick=pick;startVs([pick],[bet])},1300);
+ })();
 }
 function roulGo(){if(!roulPick)return;variant=roulVar;startVs([roulPick],[Math.min(roulBet||0,cap())])}
 
@@ -95,13 +101,7 @@ function varName(v){return v==="last"?tx("🔄 הפוך: המילים נגמרו
 RULES.he.splice(2,0,"🔄 מצב הפוך (ברולטת שחקן ובמשחק עם חבר): המילים צריכות להיגמר באות שיצאה, ולא להתחיל בה. למשל באות מ: שלום, ירושלים. אותיות סופיות נחשבות (ם = מ).");
 RULES.en.splice(2,0,"🔄 Reverse mode (Player Roulette and friend games): your words must end with the letter, not start with it.");
 
-function rStripBuild(){
- var s=$("rstrip");
- if(s.dataset.k!==lang){var h="";for(var r=0;r<8;r++)AGENTS.forEach(function(a){h+='<div class="rcard"><img src="'+a.img+'" alt="" decoding="async"><b>'+esc(tx(a.n,a.nEn))+'</b><small>'+tx(LVN[a.lv][0],LVN[a.lv][1])+'</small></div>'});s.innerHTML=h;s.dataset.k=lang}
- return s;
-}
-// build it while the page is idle after loading, so the first visit to the roulette is fast too
-(window.requestIdleCallback||function(f){setTimeout(f,1500)})(function(){try{rStripBuild()}catch(e){}});
+
 
 // ---- Bots make mistakes ----
 // A bot that pressed "סיימתי" first must fill every box: where it has no word it writes a
@@ -111,21 +111,37 @@ function rStripBuild(){
 var TYPO=[.18,.1,.05,.02];// chance to misspell a word, by level (beginner → master)
 function bankFit(c,L){return BANK[c].split(",").filter(function(w){return fitL(w,L)})}
 function inBank(c,w){return BANK[c].split(",").map(nrm).indexOf(nrm(w))>-1}
-// Change one letter inside the word: swap two neighbours, drop one, or write one twice.
-// The letter at the round's end of the word stays.
+// Mistakes real players make (the letter at the round's end of the word never changes):
+//  - letters that sound the same: כ/ח, ט/ת, א/ע, ק/כ, ס/ש, ב/ו
+//  - full / short spelling: an extra or a missing ו or י
+//  - a regular letter at the end instead of a final one (ם → מ)
+// English (or when nothing fits): two letters swapped, or one written twice.
+var SOUND={"כ":"ח","ח":"כ","ט":"ת","ת":"ט","א":"ע","ע":"א","ק":"כ","ס":"ש","ש":"ס","ב":"ו"};
 function misspell(w){
- var a=w.split(""),n=a.length;if(n<3)return w+w.charAt(n-1);
- var lo=variant==="last"?0:1,hi=variant==="last"?n-2:n-1,i=lo+Math.floor(Math.random()*Math.max(1,hi-lo)),k=Math.floor(Math.random()*3);
- if(a[i]===" "||a[i+1]===" ")i=lo;
- if(k===0&&i+1<=hi){var t=a[i];a[i]=a[i+1];a[i+1]=t}
- else if(k===1&&n>3)a.splice(i,1);
- else a.splice(i,0,a[i]);
- var s=a.join("");return s===w?w+a[n-1]:s;
+ var a=w.split(""),n=a.length,edge=variant==="last"?n-1:0,opts=[];
+ var ok=function(i){return i!==edge&&/[\u05D0-\u05EA]/.test(a[i])};
+ a.forEach(function(ch,i){
+  if(!ok(i))return;var base=FIN[ch]||ch,to=SOUND[base];
+  if(to)opts.push(function(){var b=a.slice();b[i]=(i===n-1||b[i+1]===" ")&&FINOF[to]?FINOF[to]:to;return b.join("")});
+  if((base==="ו"||base==="י")&&i>0&&i<n-1)opts.push(function(){var b=a.slice();b.splice(i,1);return b.join("")});// short spelling
+  if(i>0&&i<n-1&&!/[ויא ]/.test(base)&&!/[ויא ]/.test(a[i+1]||" "))opts.push(function(){var b=a.slice();b.splice(i+1,0,Math.random()<.5?"ו":"י");return b.join("")});// full spelling
+ });
+ var last=a[n-1];
+ if(variant!=="last"&&FIN[last])opts.push(function(){var b=a.slice();b[n-1]=FIN[last];return b.join("")});// ם written as מ
+ if(opts.length){for(var t=0;t<4;t++){var s=opts[Math.floor(Math.random()*opts.length)]();if(s!==w)return s}}
+ if(n<3)return w+w.charAt(n-1);
+ var lo=variant==="last"?0:1,hi=variant==="last"?n-2:n-1,i=lo+Math.floor(Math.random()*Math.max(1,hi-lo));
+ var c=a.slice();if(Math.random()<.5&&i+1<=hi){var tt=c[i];c[i]=c[i+1];c[i+1]=tt}else c.splice(i,0,c[i]);
+ var r=c.join("");return r===w?w+a[n-1]:r;
 }
+// Categories a real player can mix up (by position in CATS): country/city, animal/plant/food...
+var NEAR={0:[1],1:[0],2:[3,7],3:[7,2],4:[7,3],5:[9,6],6:[8,5],7:[3,4],8:[6,9],9:[5,8]};
 function wrongWord(c,L,used){
  used=used||[];var fresh=function(w){return used.indexOf(nrm(w))<0};
- var others=CATS.filter(function(x){return x!==c}).sort(function(){return Math.random()-.5});
- if(Math.random()<.55)for(var i=0;i<others.length;i++){
+ // first the categories that are easy to mix up with this one, then the rest
+ var near=(NEAR[CATS.indexOf(c)]||[]).map(function(k){return CATS[k]}).sort(function(){return Math.random()-.5});
+ var others=near.concat(CATS.filter(function(x){return x!==c&&near.indexOf(x)<0}).sort(function(){return Math.random()-.5}));
+ if(Math.random()<.5)for(var i=0;i<others.length;i++){
   var m=bankFit(others[i],L).filter(function(w){return!inBank(c,w)&&fresh(w)});
   if(m.length)return m[Math.floor(Math.random()*m.length)];
  }
