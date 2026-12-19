@@ -14,7 +14,7 @@ function bgApply(id){
  document.body.classList.toggle("ubg",!!u);
  if(u)document.body.style.setProperty("--ubg",bgCss(u));
  var o=$("s-open"),uo=bgGet("open");
- if(o){o.classList.toggle("ubg",!!uo);o.style.backgroundImage=uo?bgCss(uo):""}
+ if(o){o.classList.toggle("ubg",!!uo);if(uo)o.style.setProperty("--obg",bgCss(uo))}
 }
 
 // ---- the window ----
@@ -30,6 +30,7 @@ function drawBg(msg){
   '<input type="file" id="bgfile" accept="image/*" class="hide" onchange="if(this.files[0])bgFile(this.files[0])">'+
   (bgNew?'<div class="bgprev" id="bgprev"></div>':'')+
   '<p style="margin-top:12px"><b>'+tx("2. איפה לשים את התמונה?","2. Where should it show?")+'</b></p><div class="chips">'+
+  (function(){var all=BG_PLACES.every(function(p){return bgSel[p[0]]});return'<button class="chip'+(all?' on':'')+'" onclick="bgAll()">'+(all?'✓ ':'')+'✨ '+tx("הכל","All")+'</button>'})()+
   BG_PLACES.map(function(p){return'<button class="chip'+(bgSel[p[0]]?' on':'')+'" onclick="bgToggle(\''+p[0]+'\')">'+(bgSel[p[0]]?'✓ ':'')+tx(p[1],p[2])+'</button>'}).join("")+'</div>'+
   '<p class="mut" id="bgmsg">'+(msg||"")+'</p>'+
   '<button class="big" onclick="bgSave()"'+(bgNew&&any?'':' disabled')+'>✅ '+tx("שמירה","Save")+'</button>'+
@@ -39,6 +40,8 @@ function drawBg(msg){
  var pv=$("bgprev");if(pv)pv.style.backgroundImage=bgCss(bgNew);// set here: the picture's address may hold quotes
 }
 function bgToggle(p){bgSel[p]=!bgSel[p];drawBg()}
+// "All": choose the three places at once (or none, if all three are already chosen)
+function bgAll(){var all=BG_PLACES.every(function(p){return bgSel[p[0]]});BG_PLACES.forEach(function(p){bgSel[p[0]]=!all});drawBg()}
 
 // ---- getting the picture ----
 async function bgPaste(){

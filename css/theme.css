@@ -147,11 +147,16 @@ body.blue #bgwheel i{color:rgba(255,255,255,.14)}
 html,body{overflow-x:clip}
 
 /* ---- your own background picture (Settings > 🖼️) ---- */
-body.ubg::before{background:var(--ubg) center/cover no-repeat!important}
-body.ubg #bgwheel{display:none}
-.open.ubg{background-size:cover;background-position:center;background-repeat:no-repeat}
+/* The whole picture shows, made smaller to fit (contain); behind it the same picture, blurred
+   and darker, fills the rest of the screen. */
+body.ubg::before{background:var(--ubg) center/cover no-repeat!important;filter:blur(22px) brightness(.55);transform:scale(1.15)}
+body.ubg #bgwheel{display:block;background:var(--ubg) center/contain no-repeat}
+body.ubg #bgwheel .brow{display:none}
+.open.ubg{background:#0a1240}
+.open.ubg::before,.open.ubg::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--obg) center/contain no-repeat;pointer-events:none}
+.open.ubg::before{background-size:cover;filter:blur(22px) brightness(.55);transform:scale(1.15)}
 .open.ubg .beams{opacity:.35}
-.bgprev{height:150px;margin-top:10px;border-radius:14px;background:center/cover no-repeat;border:3px solid #ffd600;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.bgprev{height:150px;margin-top:10px;border-radius:14px;background:#0b1340 center/contain no-repeat;border:3px solid #ffd600;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 #bgm .card{max-height:calc(100dvh - 32px);overflow-y:auto}
 
 /* ---- finding an opponent (Player Roulette), in the opponent's box ---- */
