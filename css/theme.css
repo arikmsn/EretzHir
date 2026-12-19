@@ -1,0 +1,112 @@
+/* "Glossy blocks" theme: the look of a block-puzzle game, on top of style.css.
+   Only colors, shapes and shadows change; the pictures (background scene, agents) stay.
+   Every button is a candy block: a vertical gradient (--c1 → --c2), a light line on top,
+   a dark edge below (--c3) and a drop shadow. Press = the block goes down 3px. */
+
+:root:root:root{
+ --bg:#0f1a4d;--card:#17246a;--tx:#fff;--mut:#a9b5ec;--bd:#2f43a8;
+ --ac:#ff8a1f;--ac2:#3a7bf5;--ok:#33c75a;
+ --r1:#ff6b6b;--r2:#e32d3d;--r3:#9c1222;
+ --o1:#ffb547;--o2:#ff7a10;--o3:#b24a00;
+ --y1:#ffe45c;--y2:#ffc400;--y3:#b88700;
+ --g1:#6ff08a;--g2:#24b84a;--g3:#137a2d;
+ --b1:#6fd2ff;--b2:#1f9df0;--b3:#0b5fa0;
+ --u1:#7aa0ff;--u2:#3a62f0;--u3:#1d33a3;
+ --p1:#d08cff;--p2:#9a3ff0;--p3:#5e1aa5;
+ color-scheme:dark;
+}
+body{font-family:Rubik,Heebo,"Segoe UI",Arial,sans-serif}
+
+/* ---- title: thick white letters with a blue outline ---- */
+h1,body.sea h1{font-size:2.6rem;font-weight:900;letter-spacing:1px;color:#fff;
+ -webkit-text-stroke:2px #1d2f9e;paint-order:stroke fill;
+ text-shadow:0 4px 0 #1d2f9e,0 6px 0 #0d1760,0 9px 14px rgba(0,0,0,.45)}
+h2{font-weight:800}
+
+/* ---- panels ---- */
+.card,body.sea .card,.modal .card{background:linear-gradient(#1d2c7c,#141f5e)!important;color:#fff!important;
+ border:2px solid #3d55c9!important;border-radius:18px;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 6px 0 #0a1245,0 10px 24px rgba(0,0,0,.45)}
+.modal h2,.card h2{color:#fff!important}
+.mut{color:var(--mut)}
+.bots .card{border-color:#5b6fd6!important}
+
+/* ---- buttons: glossy blocks ---- */
+button{--c1:var(--o1);--c2:var(--o2);--c3:var(--o3);
+ background:linear-gradient(var(--c1),var(--c2));color:#fff;font-weight:800;border-radius:12px;
+ text-shadow:0 2px 0 rgba(0,0,0,.25);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.18),0 4px 0 var(--c3),0 7px 12px rgba(0,0,0,.35);
+ transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(3px);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.18),0 1px 0 var(--c3),0 3px 6px rgba(0,0,0,.35)}
+button:disabled{filter:grayscale(.6) brightness(.8);cursor:default}
+button.sec,button.pick.on{--c1:var(--u1);--c2:var(--u2);--c3:var(--u3)}
+button.pick{--c1:#8a93b8;--c2:#5c668f;--c3:#353d5e}
+body.blue button.big{--c1:var(--y1);--c2:var(--y2);--c3:var(--y3);color:#0a2585;text-shadow:none}
+
+/* the four game modes are big blocks (their colors stay as set in the page) */
+.mode{border-radius:20px;font-weight:900;
+ box-shadow:inset 0 5px 0 rgba(255,255,255,.35),inset 0 -6px 0 rgba(0,0,0,.25),0 6px 0 rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.4)}
+
+/* bet / mode chips */
+.chip{--c1:#8a93b8;--c2:#5c668f;--c3:#353d5e;border-radius:12px}
+.chip.on{--c1:var(--b1);--c2:var(--b2);--c3:var(--b3);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 4px 0 var(--b3),0 0 0 3px #ffd600,0 0 16px #ffd600}
+.chip:disabled{opacity:.5}
+
+/* top buttons: rounded squares */
+.gear{--c1:#ffffff;--c2:#dfe6ff;--c3:#8f9cd6;border-radius:14px;border:0;color:#1d2f9e}
+.gear.back{--c1:#ffffff;--c2:#dfe6ff;--c3:#8f9cd6;color:#1d2f9e}
+.tbadge{background:linear-gradient(#ffe45c,#ffc400);border-radius:14px;color:#0a2585;
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 4px 0 #b88700,0 7px 12px rgba(0,0,0,.35)}
+
+/* ---- inputs: dark sunken boxes ---- */
+input,#mine input,.trow input{background:#0b1340!important;color:#fff;border:2px solid #2c3f9e;border-radius:12px;
+ box-shadow:inset 0 3px 6px rgba(0,0,0,.5)}
+input:focus{outline:none;border-color:#6fd2ff;box-shadow:inset 0 3px 6px rgba(0,0,0,.5),0 0 0 3px rgba(111,210,255,.35)}
+input::placeholder{color:#7d89c4}
+input.hinted::placeholder{color:#ffb547}
+
+/* ---- letter wheel: every letter is a block; the colors go around ---- */
+.wheel,.rwheel{background:linear-gradient(#0b1340,#16246e);border:3px solid #ffd600;border-radius:18px;
+ box-shadow:inset 0 0 22px rgba(0,0,0,.7),0 5px 0 #0a1245}
+.strip i{height:64px;line-height:56px;border:4px solid transparent;background-clip:padding-box;border-radius:14px;
+ font-size:2.3rem;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);
+ --c1:var(--r1);--c2:var(--r2);background-image:linear-gradient(var(--c1),var(--c2));
+ box-shadow:inset 0 4px 0 rgba(255,255,255,.4),inset 0 -5px 0 rgba(0,0,0,.25)}
+.strip i:nth-child(7n+2){--c1:var(--o1);--c2:var(--o2)}
+.strip i:nth-child(7n+3){--c1:var(--y1);--c2:var(--y2)}
+.strip i:nth-child(7n+4){--c1:var(--g1);--c2:var(--g2)}
+.strip i:nth-child(7n+5){--c1:var(--b1);--c2:var(--b2)}
+.strip i:nth-child(7n+6){--c1:var(--u1);--c2:var(--u2)}
+.strip i:nth-child(7n+7){--c1:var(--p1);--c2:var(--p2)}
+.mark{border-radius:16px;border-width:4px}
+
+/* the round's letter: one big purple block */
+.letter{width:112px;height:112px;margin:6px auto 8px;border-radius:24px;line-height:112px;font-size:4.4rem;font-weight:900;
+ color:#fff;background:linear-gradient(var(--p1),var(--p2));text-shadow:0 3px 0 rgba(0,0,0,.3);
+ box-shadow:inset 0 6px 0 rgba(255,255,255,.4),inset 0 -7px 0 rgba(0,0,0,.25),0 6px 0 var(--p3),0 12px 22px rgba(0,0,0,.45)}
+
+/* ---- score table ---- */
+th,td{border-color:#2c3f9e}
+th{background:#0f1a55;color:#fff}
+td.sc button{--c1:#8a93b8;--c2:#5c668f;--c3:#353d5e;border-radius:10px}
+td.sc button.s5{--c1:var(--b1);--c2:var(--b2);--c3:var(--b3)}
+td.sc button.s10{--c1:var(--g1);--c2:var(--g2);--c3:var(--g3)}
+td.sc button.bad{--c1:var(--r1);--c2:var(--r2);--c3:var(--r3)}
+td.sc button:disabled{filter:none}
+
+/* ---- shop, items, messages ---- */
+.sitem{background:#101b55;border:2px solid #2f43a8;border-radius:16px;box-shadow:inset 0 2px 0 rgba(255,255,255,.08)}
+.sconf{background:#0f1a50}
+.item{background:linear-gradient(#ffffff,#dfe6ff);border-color:#ffd600;
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.8),0 4px 0 #8f9cd6,0 7px 12px rgba(0,0,0,.4)}
+.item.mini{--c1:var(--g1);--c2:var(--g2);--c3:var(--g3);background:linear-gradient(var(--c1),var(--c2));border-color:#fff}
+.grace,.fx,.vnote{border-radius:14px;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 4px 0 rgba(0,0,0,.3)}
+.fside{border-color:#3d55c9;background:#101b55}
+.qr{box-shadow:0 4px 0 #8f9cd6}
+.win{color:#ffe45c}
+
+/* style.css gives some buttons a flat color with a stronger selector: give them the block gradient here */
+button.sec,button.pick,button.pick.on,.chip,.chip.on,td.sc button,td.sc button.s5,td.sc button.s10,td.sc button.bad,
+.gear,.gear.back,body.blue button.big,.item.mini{background:linear-gradient(var(--c1),var(--c2))}
