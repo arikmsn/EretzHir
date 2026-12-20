@@ -362,35 +362,73 @@ function scream(ctx){
  st.connect(stg);stg.connect(comp);st.start(t);st.stop(t+.32);
 }
 
-// ---- 🤡 helper clown: pops up next to an empty box and types a correct word in it, letter by
-// letter, then goes to the next one: 3 boxes. Words come from the word bank for the round's
-// letter (first or last letter, by the mode) and are not words the player already wrote.
-var CLOWN_N=3;
+// ---- 🤡 helper clown ----
+// A big drawn clown (SVG) rises slowly from the bottom and hides the board; while he writes
+// with his pencil, the page is covered with a white "chaos" full of ! and ? marks. He fills 3
+// empty boxes with correct words (word bank, the round's letter, normal or reverse, not words
+// already written), then goes down in under a second.
+var CLOWN_N=3,CLOWN_UP=1400,CLOWN_DOWN=800;
+var CLOWN_SVG='<svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg">'+
+ // body: purple suit with yellow dots, white collar
+ '<path d="M60 380 L80 250 Q150 225 220 250 L240 380 Z" fill="#8e44ad" stroke="#4a1f63" stroke-width="5"/>'+
+ '<g fill="#ffd600"><circle cx="110" cy="300" r="9"/><circle cx="160" cy="280" r="9"/><circle cx="190" cy="330" r="9"/><circle cx="125" cy="350" r="9"/><circle cx="205" cy="280" r="7"/></g>'+
+ '<path d="M70 250 l20 18 l20 -16 l20 18 l20 -16 l20 18 l20 -16 l20 18 l20 -16 l20 16 l-4 -22 q-80 -25 -160 0 z" fill="#fff" stroke="#c9c9d6" stroke-width="3"/>'+
+ // hair: orange and red curls
+ '<g fill="#ff7a10" stroke="#b24a00" stroke-width="3"><circle cx="62" cy="140" r="30"/><circle cx="50" cy="180" r="26"/><circle cx="238" cy="140" r="30"/><circle cx="250" cy="180" r="26"/></g>'+
+ '<g fill="#e32d3d"><circle cx="75" cy="112" r="20"/><circle cx="225" cy="112" r="20"/></g>'+
+ // face
+ '<ellipse cx="150" cy="160" rx="78" ry="86" fill="#fffaf2" stroke="#3a2a2a" stroke-width="5"/>'+
+ // hat with stripes and a pompom
+ '<path d="M95 92 L150 8 L205 92 Z" fill="#3a7bf5" stroke="#1d33a3" stroke-width="5"/>'+
+ '<path d="M110 70 L190 70 M124 48 L176 48 M137 28 L163 28" stroke="#ffd600" stroke-width="8"/>'+
+ '<circle cx="150" cy="10" r="13" fill="#ff4fa3" stroke="#9c1a5e" stroke-width="3"/>'+
+ // eyes with blue make-up
+ '<path d="M100 118 L120 100 L140 118 Z M160 118 L180 100 L200 118 Z" fill="#3a7bf5"/>'+
+ '<ellipse cx="120" cy="140" rx="17" ry="21" fill="#fff" stroke="#3a2a2a" stroke-width="4"/><ellipse cx="180" cy="140" rx="17" ry="21" fill="#fff" stroke="#3a2a2a" stroke-width="4"/>'+
+ '<circle cx="124" cy="146" r="8" fill="#1b1b1b"/><circle cx="176" cy="146" r="8" fill="#1b1b1b"/><circle cx="127" cy="142" r="2.5" fill="#fff"/><circle cx="179" cy="142" r="2.5" fill="#fff"/>'+
+ // red nose and big smile
+ '<circle cx="150" cy="178" r="20" fill="#e32d3d" stroke="#9c1222" stroke-width="3"/><circle cx="143" cy="171" r="6" fill="#ff9a9a"/>'+
+ '<path d="M95 200 Q150 260 205 200 Q150 232 95 200 Z" fill="#e32d3d" stroke="#9c1222" stroke-width="4"/>'+
+ '<path d="M118 214 Q150 236 182 214" fill="none" stroke="#fff" stroke-width="5"/>'+
+ '<circle cx="98" cy="195" r="11" fill="#ff8fb0" opacity=".7"/><circle cx="202" cy="195" r="11" fill="#ff8fb0" opacity=".7"/>'+
+ // arm with a pencil (it moves while he writes)
+ '<g class="carm"><path d="M215 300 Q258 270 262 225" stroke="#8e44ad" stroke-width="26" stroke-linecap="round" fill="none"/>'+
+ '<circle cx="262" cy="222" r="17" fill="#fffaf2" stroke="#3a2a2a" stroke-width="4"/>'+
+ '<g transform="rotate(-35 262 222)"><rect x="252" y="140" width="20" height="78" fill="#ffd600" stroke="#8a6d00" stroke-width="3"/>'+
+ '<rect x="252" y="132" width="20" height="12" fill="#ff8fb0" stroke="#9c1a5e" stroke-width="3"/><path d="M252 218 L262 242 L272 218 Z" fill="#f3d2a2" stroke="#8a6d00" stroke-width="3"/><path d="M258 232 L262 242 L266 232 Z" fill="#333"/></g></g>'+
+ '</svg>';
+function clownChaos(){
+ var c=$("clownx"),h="",marks="!?!?‼⁉?!";
+ for(var i=0;i<46;i++){var m=marks[Math.floor(Math.random()*marks.length)],sz=24+Math.floor(Math.random()*70),col=["#e32d3d","#3a7bf5","#ff7a10","#8e44ad","#24b84a","#1b1b1b","#ff4fa3"][i%7];
+  h+='<b style="left:'+Math.floor(Math.random()*96)+'%;top:'+Math.floor(Math.random()*92)+'%;font-size:'+sz+'px;color:'+col+';transform:rotate('+(Math.floor(Math.random()*70)-35)+'deg);animation-delay:'+(Math.random()*.6).toFixed(2)+'s">'+m+'</b>'}
+ c.innerHTML=h;c.className="clownx";
+}
 function useClown(){
  var L=$("letter").textContent,used=[],plan=[];
  document.querySelectorAll("#mine input").forEach(function(i){words(i.value).forEach(function(w){used.push(nrm(w))})});
  CATS.forEach(function(c,k){
-  var inp=$("a"+k);if(plan.length>=CLOWN_N||!inp||inp.value.trim()||inp.disabled||inp===document.activeElement)return;
+  var inp=$("a"+k);if(plan.length>=CLOWN_N||!inp||inp.value.trim()||inp.disabled)return;
   var m=BANK[c].split(",").filter(function(w){return fitL(w,L)&&used.indexOf(nrm(w))<0});
   if(!m.length)return;var w=m[Math.floor(Math.random()*m.length)];used.push(nrm(w));plan.push([inp,w]);
  });
  if(!plan.length){fxShow(tx("🤡 הליצן לא מצא תיבה ריקה שהוא יודע מה לכתוב בה.","🤡 The clown found no empty box he knows a word for."),2500,"info");return false}
- var o=$("clowno");o.className="clowno pop";o.innerHTML='🤡<span class="say">'+tx("אני אעזור!","I'll help!")+'</span>';
- var place=function(inp){var r=inp.getBoundingClientRect();o.style.left=Math.max(4,Math.min(innerWidth-70,r.left-30))+"px";o.style.top=Math.max(4,r.top-62)+"px"};
- place(plan[0][0]);
- var step=function(i){
-  if(i>=plan.length||over||curScreen!=="s-game"){o.className="clowno pop";o.innerHTML='🤡<span class="say">'+tx("הנה, עזרתי לך!","There, I helped!")+'</span>';setTimeout(function(){o.className="clowno hide"},1100);return}
-  var inp=plan[i][0],w=plan[i][1],j=0;inp.scrollIntoView({block:"center",behavior:"smooth"});
-  setTimeout(function(){
-   place(inp);o.className="clowno typing";inp.classList.add("clowned");
-   (function type(){
-    if(over||inp.disabled){step(plan.length);return}
-    if(inp.value.length>j&&j===0){step(i+1);return}// the player started writing here: leave it
-    inp.value=w.slice(0,++j);
-    if(j<w.length)setTimeout(type,90);else{setTimeout(function(){inp.classList.remove("clowned");step(i+1)},350)}
-   })();
-  },i?250:450);
- };
- step(0);
+ if(document.activeElement)document.activeElement.blur();
+ var o=$("clowno");o.innerHTML=CLOWN_SVG+'<div class="say">'+tx("אני אעזור לך!","I'll help you!")+'</div>';
+ o.className="clowno";void o.offsetWidth;o.classList.add("up");// rises slowly
+ setTimeout(function(){
+  if(curScreen!=="s-game"){clownDown();return}
+  clownChaos();o.classList.add("writing");
+  var i=0;
+  (function next(){
+   if(i>=plan.length||over){setTimeout(clownDone,250);return}
+   var inp=plan[i][0],w=plan[i][1],j=0;
+   if(inp.value.trim()){i++;next();return}// the player wrote here meanwhile
+   (function type(){inp.value=w.slice(0,++j);if(j<w.length)setTimeout(type,45);else{i++;setTimeout(next,160)}})();
+  })();
+ },CLOWN_UP);
  return true;
 }
+function clownDone(){var o=$("clowno");o.classList.remove("writing");var s=o.querySelector(".say");if(s)s.textContent=tx("הנה, עזרתי לך!","There, I helped!");setTimeout(clownDown,350)}
+// goes down in under a second, and the chaos goes away
+function clownDown(){var o=$("clowno"),c=$("clownx");o.classList.remove("up","writing");o.classList.add("down");c.className="clownx out";
+ setTimeout(function(){o.className="clowno hide";o.innerHTML="";c.className="clownx hide";c.innerHTML=""},CLOWN_DOWN)}

@@ -211,12 +211,19 @@ body.ubg #bgwheel .brow{display:none}
 #rulesm .card h2,#s-intro .card h2{text-align:center;text-shadow:0 2px 0 #1d2f9e,0 3px 10px rgba(0,0,0,.7)}
 #rulesm .rules li{background:linear-gradient(#1d2c7c,#141f5e);border:2px solid #3d55c9;border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:0 4px 0 #0a1245;list-style-position:inside}
 
-/* ---- 🤡 the helper clown ---- */
-.clowno{position:fixed;z-index:70;font-size:64px;line-height:1;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));transition:left .35s cubic-bezier(.3,1.4,.5,1),top .35s cubic-bezier(.3,1.4,.5,1)}
+/* ---- 🤡 the helper clown: a big drawn clown that rises from the bottom over the board ---- */
+.clowno{position:fixed;left:50%;bottom:0;z-index:72;width:min(92vw,430px);transform:translate(-50%,105%);pointer-events:none;
+ transition:transform 1.4s cubic-bezier(.45,.05,.35,1);filter:drop-shadow(0 -6px 18px rgba(0,0,0,.45))}
+.clowno svg{display:block;width:100%;height:auto}
+.clowno.up{transform:translate(-50%,0)}
+.clowno.down{transform:translate(-50%,105%);transition:transform .8s cubic-bezier(.5,0,.9,.4)}
 .clowno.hide{display:none}
-.clowno.pop{animation:clownpop .45s cubic-bezier(.2,1.6,.4,1)}
-.clowno .say{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.9rem;font-weight:800;background:#fff;color:#1d2f9e;border-radius:12px;padding:4px 10px;box-shadow:0 3px 0 #8f9cd6}
-@keyframes clownpop{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
-@keyframes clownbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.clowno.typing{animation:clownbob .3s ease-in-out infinite}
-input.clowned{box-shadow:0 0 0 3px #ff4fa3,inset 0 3px 6px rgba(0,0,0,.5)!important}
+.clowno .say{position:absolute;top:2%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:1.2rem;font-weight:900;background:#fff;color:#1d2f9e;border-radius:16px;padding:6px 14px;box-shadow:0 4px 0 #8f9cd6}
+.clowno.writing .carm{transform-origin:215px 300px;animation:carm .22s ease-in-out infinite alternate}
+@keyframes carm{from{transform:rotate(-7deg) translateX(-6px)}to{transform:rotate(7deg) translateX(6px)}}
+/* the white chaos with ! and ? marks over the page while he writes */
+.clownx{position:fixed;inset:0;z-index:71;background:rgba(255,255,255,.93);pointer-events:auto;opacity:0;animation:fade .25s forwards;overflow:hidden}
+.clownx.hide{display:none}
+.clownx.out{animation:none;opacity:0;transition:opacity .5s}
+.clownx b{position:absolute;font-weight:900;line-height:1;animation:chaos .5s ease-in-out infinite alternate}
+@keyframes chaos{from{scale:.75}to{scale:1.25}}
