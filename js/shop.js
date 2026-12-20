@@ -17,12 +17,13 @@ var SHOP=[
  {id:"del",e:"🗑️",p:20,he:"מחיקה",en:"Erase",dh:"מוחק את כל המילים שהיריב כתב",de:"Erases every word your opponent wrote"},
  {id:"mix",e:"🌀",p:15,he:"ערבוב",en:"Scramble",dh:"שתי המילים הבאות שהיריב כותב מתערבבות (תפוח ← פתוח)",de:"Your opponent's next two words get their letters mixed"},
  {id:"jump",e:"😱",p:10,he:"ג'מפסקר",en:"Jumpscare",dh:"תמונה מפחידה שבחרת קופצת ליריב על כל המסך, עם צעקה",de:"A scary picture you chose jumps onto your opponent's whole screen, with a scream"},
+ {id:"clown",e:"🤡",p:20,he:"ליצן עוזר",en:"Helper clown",dh:"ליצן מופיע וכותב לך 3 מילים נכונות בתיבות ריקות",de:"A clown pops up and writes 3 correct words in your empty boxes"},
  {id:"rr",e:"🔁",p:50,he:"סבב חדש",en:"New round",dh:"הסיבוב מתחיל מחדש עם אות חדשה, מול אותו יריב",de:"The round starts again with a new letter, against the same opponent"},
  {id:"easy",e:"🐣",p:50,he:"החלפה לבוט מתחיל",en:"Swap to a beginner bot",dh:"ברולטת שחקן: היריב מתחלף לבוט ברמת מתחיל",de:"Player Roulette: your opponent changes to a beginner bot"},
  {id:"time",e:"⏰",p:10,he:"עוד 10 שניות",en:"10 more seconds",dh:"בתחרויות: לוחצים על ⏰ ומקבלים עוד 10 שניות. פעם אחת בכל סיבוב",de:"Tournaments: tap ⏰ for 10 more seconds. Once per round"},
  {id:"win",e:"👑",p:50,he:"ניצחון אוטומטי",en:"Auto win",dh:"הסיבוב נגמר מיד בניצחון שלך",de:"The round ends now and you win it"}
 ];
-var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,mix:0,jump:0,rr:0,easy:0,win:0,time:0},cool={},coolT={},frzT=null,fxT=null;
+var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,mix:0,jump:0,clown:0,rr:0,easy:0,win:0,time:0},cool={},coolT={},frzT=null,fxT=null;
 try{var iv=JSON.parse(localStorage.getItem("ei_inv")||"{}");SHOP.forEach(function(it){inv[it.id]=Math.max(0,parseInt(iv[it.id])||0)})}catch(e){}
 function invSave(){try{localStorage.setItem("ei_inv",JSON.stringify(inv))}catch(e){}}
 function shopItem(id){return SHOP.filter(function(it){return it.id===id})[0]}
@@ -81,7 +82,7 @@ function useItem(id){
  if(!itemsOn()||!itemHere(id)||!inv[id]||cool[id])return;
  if(id==="time"){if(!(tLeft>0))return;if(timeRound===T.round){fxShow(tx("⏰ כבר השתמשת ב-⏰ בסיבוב הזה.","⏰ You already used ⏰ this round."),2500,"info");return}timeRound=T.round;addTime(tx("⏰ עוד "+EXTRA_S+" שניות!","⏰ "+EXTRA_S+" more seconds!"))}
  else if(over)return;
- var ok=id==="time"?true:id==="hint"?useHint():id==="stop"?useStop():id==="del"?useDel():id==="mix"?useMix():id==="jump"?useJump():id==="rr"?useRr():id==="easy"?useEasy():useWin();
+ var ok=id==="time"?true:id==="hint"?useHint():id==="stop"?useStop():id==="del"?useDel():id==="mix"?useMix():id==="jump"?useJump():id==="clown"?useClown():id==="rr"?useRr():id==="easy"?useEasy():useWin();
  if(!ok)return;
  inv[id]--;invSave();if(id==="time"){drawItems();return}// ⏰: once per round, no waiting ring
  cool[id]=Date.now();drawItems();
@@ -359,4 +360,37 @@ function scream(ctx){
  var st=a.createOscillator(),stg=a.createGain();st.type="square";st.frequency.setValueAtTime(1900,t);st.frequency.exponentialRampToValueAtTime(1400,t+.25);
  stg.gain.setValueAtTime(.0001,t);stg.gain.exponentialRampToValueAtTime(.35,t+.005);stg.gain.exponentialRampToValueAtTime(.0001,t+.3);
  st.connect(stg);stg.connect(comp);st.start(t);st.stop(t+.32);
+}
+
+// ---- 🤡 helper clown: pops up next to an empty box and types a correct word in it, letter by
+// letter, then goes to the next one: 3 boxes. Words come from the word bank for the round's
+// letter (first or last letter, by the mode) and are not words the player already wrote.
+var CLOWN_N=3;
+function useClown(){
+ var L=$("letter").textContent,used=[],plan=[];
+ document.querySelectorAll("#mine input").forEach(function(i){words(i.value).forEach(function(w){used.push(nrm(w))})});
+ CATS.forEach(function(c,k){
+  var inp=$("a"+k);if(plan.length>=CLOWN_N||!inp||inp.value.trim()||inp.disabled||inp===document.activeElement)return;
+  var m=BANK[c].split(",").filter(function(w){return fitL(w,L)&&used.indexOf(nrm(w))<0});
+  if(!m.length)return;var w=m[Math.floor(Math.random()*m.length)];used.push(nrm(w));plan.push([inp,w]);
+ });
+ if(!plan.length){fxShow(tx("🤡 הליצן לא מצא תיבה ריקה שהוא יודע מה לכתוב בה.","🤡 The clown found no empty box he knows a word for."),2500,"info");return false}
+ var o=$("clowno");o.className="clowno pop";o.innerHTML='🤡<span class="say">'+tx("אני אעזור!","I'll help!")+'</span>';
+ var place=function(inp){var r=inp.getBoundingClientRect();o.style.left=Math.max(4,Math.min(innerWidth-70,r.left-30))+"px";o.style.top=Math.max(4,r.top-62)+"px"};
+ place(plan[0][0]);
+ var step=function(i){
+  if(i>=plan.length||over||curScreen!=="s-game"){o.className="clowno pop";o.innerHTML='🤡<span class="say">'+tx("הנה, עזרתי לך!","There, I helped!")+'</span>';setTimeout(function(){o.className="clowno hide"},1100);return}
+  var inp=plan[i][0],w=plan[i][1],j=0;inp.scrollIntoView({block:"center",behavior:"smooth"});
+  setTimeout(function(){
+   place(inp);o.className="clowno typing";inp.classList.add("clowned");
+   (function type(){
+    if(over||inp.disabled){step(plan.length);return}
+    if(inp.value.length>j&&j===0){step(i+1);return}// the player started writing here: leave it
+    inp.value=w.slice(0,++j);
+    if(j<w.length)setTimeout(type,90);else{setTimeout(function(){inp.classList.remove("clowned");step(i+1)},350)}
+   })();
+  },i?250:450);
+ };
+ step(0);
+ return true;
 }

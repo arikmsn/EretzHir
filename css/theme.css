@@ -203,3 +203,20 @@ body.ubg #bgwheel .brow{display:none}
 .sitem .sbtns button{width:100%;padding:8px 6px;font-size:1rem}
 .sitem .sbtns .ret{font-size:.85rem;padding:6px}
 .sconf{grid-column:1/-1}
+
+/* ---- how to play (rules window and first-time screen): no blue panel, only the rules ---- */
+#rulesm .card,#s-intro .card,body.blue #s-intro .card{background:none!important;border:0!important;box-shadow:none!important}
+#rulesm{background:rgba(5,10,40,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#rulesm .card{max-height:calc(100dvh - 32px);overflow-y:auto}
+#rulesm .card h2,#s-intro .card h2{text-align:center;text-shadow:0 2px 0 #1d2f9e,0 3px 10px rgba(0,0,0,.7)}
+#rulesm .rules li{background:linear-gradient(#1d2c7c,#141f5e);border:2px solid #3d55c9;border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:0 4px 0 #0a1245;list-style-position:inside}
+
+/* ---- 🤡 the helper clown ---- */
+.clowno{position:fixed;z-index:70;font-size:64px;line-height:1;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));transition:left .35s cubic-bezier(.3,1.4,.5,1),top .35s cubic-bezier(.3,1.4,.5,1)}
+.clowno.hide{display:none}
+.clowno.pop{animation:clownpop .45s cubic-bezier(.2,1.6,.4,1)}
+.clowno .say{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.9rem;font-weight:800;background:#fff;color:#1d2f9e;border-radius:12px;padding:4px 10px;box-shadow:0 3px 0 #8f9cd6}
+@keyframes clownpop{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
+@keyframes clownbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.clowno.typing{animation:clownbob .3s ease-in-out infinite}
+input.clowned{box-shadow:0 0 0 3px #ff4fa3,inset 0 3px 6px rgba(0,0,0,.5)!important}
