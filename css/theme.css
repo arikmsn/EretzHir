@@ -189,3 +189,5 @@ body.ubg #bgwheel .brow{display:none}
 .mvol{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:800;text-shadow:0 2px 0 #1d2f9e}
 .mvol span{flex:none;min-width:120px}
 .mvol input[type=range]{flex:1;padding:0;height:28px;background:none!important;border:0;box-shadow:none;accent-color:#ffd600}
+.mstyleh{margin:10px 0 6px;text-align:center;text-shadow:0 2px 0 #1d2f9e}
+#mstyles .chip{flex:1 1 40%}

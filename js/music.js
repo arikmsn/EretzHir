@@ -1,4 +1,5 @@
-// Sound: calm background music, and the letter wheel's roulette clicks.
+// Sound: background music in four styles (calm, tension, pressure, bouncy), and the letter
+// wheel's roulette clicks.
 // Everything is made with Web Audio (no sound files). audio() is in tour.js.
 //
 // Calm music: soft pad chords that change every 4 s, with a few quiet bell notes on top.
@@ -27,29 +28,72 @@ function musicStart(){
  mNext=a.currentTime+.05;mStep=0;
  mTimer=setInterval(musicTick,250);musicTick();
 }
-// Schedule the next chord a little before it is due. Each chord (4 s) has: a soft pad, a bass
-// note on beats 1 and 3, and a clear plucked melody that walks up and down the chord in eighths.
+// ---- music styles (Settings > 🎶): calm, tension, pressure, bouncy ----
+// Each style has chords (Hz), the length of one chord in seconds, and play(t,ch,len,h), which
+// schedules one chord's notes from time t. h has the small sound makers below.
+EN["🎶 סוג מוזיקה"]="🎶 Music style";
+var mStyle="calm";try{mStyle=localStorage.getItem("ei_mstyle")||"calm"}catch(e){}
 var M_ARP=[0,1,2,3,2,1,2,3];
+var M_STYLES={
+ calm:{he:"🌙 רגועה",en:"🌙 Calm",len:4,
+  chords:M_CHORDS,
+  play:function(t,ch,len,h){var beat=len/4;
+   ch.forEach(function(f,i){h.pad(i?"sine":"triangle",f,t,len,.03,(i-1.5)*4)});
+   h.note("sine",ch[0]/2,t,.13,beat*1.8,.02);h.note("sine",ch[0]/2,t+beat*2,.1,beat*1.8,.02);
+   for(var k=0;k<8;k++)h.note("triangle",ch[M_ARP[k]]*4,t+k*beat/2,k%4?.045:.06,.7,.005);
+   if(Math.random()<.5)h.note("sine",M_BELL[Math.floor(Math.random()*M_BELL.length)]*2,t+beat*3,.025,1.6,.01)}},
+ // tension: A minor, F, D minor, E (with G#); slow heartbeat, a low pulse, high notes that rub
+ tense:{he:"😰 מתח",en:"😰 Tension",len:4,
+  chords:[[110,130.8,164.8],[87.3,110,130.8],[73.4,87.3,110],[82.4,103.8,123.5]],
+  play:function(t,ch,len,h){var beat=len/4;
+   ch.forEach(function(f,i){h.pad("triangle",f,t,len,.035,i*6)});
+   for(var b=0;b<4;b+=2){h.note("sine",55,t+b*beat,.22,.22,.005);h.note("sine",50,t+b*beat+.24,.16,.22,.005)}// heartbeat
+   for(var k=0;k<8;k++)h.note("triangle",ch[0],t+k*beat/2,.05,.18,.005);// low pulse
+   h.note("sine",ch[2]*4,t+beat,.03,1.4,.02);h.note("sine",ch[2]*4*1.0595,t+beat*3,.03,1.4,.02)}},// a half step apart
+ // pressure: fast (150 a minute), E minor, C, D, B; a ticking clock, a beat, short sharp notes
+ press:{he:"⏱️ לחץ",en:"⏱️ Pressure",len:3.2,
+  chords:[[82.4,98,123.5],[65.4,82.4,98],[73.4,92.5,110],[61.7,77.8,92.5]],
+  play:function(t,ch,len,h){var beat=len/8;
+   for(var k=0;k<32;k++)h.hat(t+k*beat/4,k%4?.02:.045);// the clock: 16ths
+   for(var b=0;b<8;b++)h.kick(t+b*beat,.5);
+   for(var j=0;j<16;j++)h.note("sawtooth",(j%2?ch[2]:ch[0])*2,t+j*beat/2,.035,.09,.003);
+   h.pad("sawtooth",ch[1]*2,t,len,.012,0)}},
+ // bouncy: 120 a minute, C, G, A minor, F; kick and snare, a jumping bass, a skipping melody
+ bouncy:{he:"🎉 מקפיצה",en:"🎉 Bouncy",len:4,
+  chords:[[130.8,164.8,196],[98,123.5,146.8],[110,130.8,164.8],[87.3,110,130.8]],
+  play:function(t,ch,len,h){var beat=len/8;
+   for(var b=0;b<8;b++){if(b%2===0)h.kick(t+b*beat,.6);else h.snare(t+b*beat,.22);h.hat(t+b*beat+beat/2,.03)}
+   for(var j=0;j<16;j++)h.note("triangle",j%2?ch[0]:ch[0]/2,t+j*beat/2,.09,.2,.005);// bass jumps an octave
+   var mel=[0,2,-1,1,2,-1,0,2,1,-1,2,1,0,-1,2,1];
+   mel.forEach(function(m,j){if(m>=0)h.note("square",ch[m]*4,t+j*beat/2,.025,.16,.003)});
+   ch.forEach(function(f){h.pad("sine",f*2,t,len,.018,0)})}}
+};
+// Sound makers for one style: note, pad (a held chord note), kick, snare, hat (short noise).
+var mNoise=null;
+function mHelpers(a){
+ if(!mNoise||mNoise.sampleRate!==a.sampleRate){mNoise=a.createBuffer(1,a.sampleRate,a.sampleRate);var d=mNoise.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ var env=function(g,t,peak,len,attack){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+(attack||.01));g.gain.exponentialRampToValueAtTime(.0001,t+len)};
+ var noise=function(t,peak,len,type,freq){var n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=mNoise;f.type=type;f.frequency.value=freq;env(g,t,peak,len,.002);n.connect(f);f.connect(g);g.connect(mGain);n.start(t,Math.random()*.5);n.stop(t+len+.02)};
+ return{
+  note:function(type,f,t,peak,len,attack){var o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;env(g,t,peak,len,attack);o.connect(g);g.connect(mGain);o.start(t);o.stop(t+len+.05)},
+  pad:function(type,f,t,len,peak,det){var o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;o.detune.value=det||0;
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+Math.min(.9,len/3));g.gain.setValueAtTime(peak,t+len-.4);g.gain.exponentialRampToValueAtTime(.0001,t+len+.4);
+   o.connect(g);g.connect(mGain);o.start(t);o.stop(t+len+.5)},
+  kick:function(t,peak){var o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);env(g,t,peak,.2,.003);o.connect(g);g.connect(mGain);o.start(t);o.stop(t+.25)},
+  snare:function(t,peak){noise(t,peak,.15,"bandpass",1800)},
+  hat:function(t,peak){noise(t,peak,.04,"highpass",7000)}
+ };
+}
 function musicTick(){
  var a=actx;if(!a||!mGain)return;
- var note=function(type,f,t,peak,len,attack){var o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+(attack||.01));g.gain.exponentialRampToValueAtTime(.0001,t+len);
-  o.connect(g);g.connect(mGain);o.start(t);o.stop(t+len+.05)};
+ var st=M_STYLES[mStyle]||M_STYLES.calm,h=mHelpers(a);
  while(mNext<a.currentTime+.6){
-  var t=mNext,ch=M_CHORDS[mStep%M_CHORDS.length],beat=M_CHORD_S/4;
-  // pad
-  ch.forEach(function(f,i){var o=a.createOscillator(),g=a.createGain();o.type=i?"sine":"triangle";o.frequency.value=f;o.detune.value=(i-1.5)*4;
-   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.03,t+.9);g.gain.setValueAtTime(.03,t+M_CHORD_S-.6);g.gain.exponentialRampToValueAtTime(.0001,t+M_CHORD_S+.5);
-   o.connect(g);g.connect(mGain);o.start(t);o.stop(t+M_CHORD_S+.6)});
-  // bass: the chord's root, an octave lower, on beats 1 and 3
-  note("sine",ch[0]/2,t,.13,beat*1.8,.02);note("sine",ch[0]/2,t+beat*2,.1,beat*1.8,.02);
-  // melody: the chord's notes two octaves up, plucked, eight notes per chord
-  for(var k=0;k<8;k++)note("triangle",ch[M_ARP[k]]*4,t+k*beat/2,k%4?.045:.06,.7,.005);
-  // now and then a soft bell on top
-  if(Math.random()<.5)note("sine",M_BELL[Math.floor(Math.random()*M_BELL.length)]*2,t+beat*3,.025,1.6,.01);
-  mNext+=M_CHORD_S;mStep++;
+  var ch=st.chords[mStep%st.chords.length];st.play(mNext,ch,st.len,h);
+  mNext+=st.len;mStep++;
  }
 }
+// change the style: saved, and heard at once if music is playing
+function musicSetStyle(k){if(!M_STYLES[k])return;mStyle=k;try{localStorage.setItem("ei_mstyle",k)}catch(e){}if(mGain){musicStop();setTimeout(musicStart,450)}musicBtn()}
 function musicStop(){
  if(!mGain)return;clearInterval(mTimer);mTimer=null;
  var g=mGain,a=actx;mGain=null;
@@ -58,7 +102,7 @@ function musicStop(){
 function musicPause(why){mHold[why]=1;musicStop()}
 function musicResume(why){delete mHold[why];if(!Object.keys(mHold).length)setTimeout(musicStart,300)}
 function musicToggle(){musicOn=!musicOn;try{localStorage.setItem("ei_music",musicOn?"1":"0")}catch(e){}if(musicOn)musicStart();else musicStop();musicBtn()}
-function musicBtn(){var b=$("musicb");if(b)b.textContent=musicOn?tx("🎵 מוזיקה: פועלת","🎵 Music: on"):tx("🎵 מוזיקה: כבויה","🎵 Music: off");var r=$("musicvol");if(r){r.value=Math.round(mVol*100);$("musicvl").textContent=tx("🔊 ווליום: ","🔊 Volume: ")+Math.round(mVol*100)+"%"}}
+function musicBtn(){var sc=$("mstyles");if(sc)sc.innerHTML=Object.keys(M_STYLES).map(function(k){var x=M_STYLES[k];return'<button class="chip'+(mStyle===k?' on':'')+'" onclick="musicSetStyle(\''+k+'\')">'+tx(x.he,x.en)+'</button>'}).join("");var b=$("musicb");if(b)b.textContent=musicOn?tx("🎵 מוזיקה: פועלת","🎵 Music: on"):tx("🎵 מוזיקה: כבויה","🎵 Music: off");var r=$("musicvol");if(r){r.value=Math.round(mVol*100);$("musicvl").textContent=tx("🔊 ווליום: ","🔊 Volume: ")+Math.round(mVol*100)+"%"}}
 // the volume slider in Settings (0-100); changes are heard at once, and saved
 function musicSetVol(v){mVol=Math.max(0,Math.min(1,v/100));try{localStorage.setItem("ei_mvol",String(mVol))}catch(e){}
  if(mGain&&actx)mGain.gain.setTargetAtTime(mLevel(),actx.currentTime,.05);
