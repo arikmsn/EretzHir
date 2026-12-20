@@ -36,13 +36,15 @@ var MAXQ=10,shopSel=null;// {id, n, sell}
 function maxQty(it,sell){return sell?inv[it.id]:Math.max(0,Math.min(MAXQ-inv[it.id],Math.floor(Math.max(0,tro)/it.p)))}
 function drawShop(msg){
  var h='<h2>🛒 '+tx("חנות","Shop")+'</h2><p class="mut">'+tx("קונים עם גביעים ומשתמשים במשחק נגד שחקן או נגד חבר. אפשר להחזיק עד "+MAXQ+" מכל פריט, ולהחזיר פריט בכל זמן ולקבל את כל הגביעים בחזרה.","Buy with trophies and use them in a game. You can hold up to "+MAXQ+" of each item, and return an item at any time for all its trophies back.")+'</p><div class="shop">';
- SHOP.forEach(function(it){
+ var conf="";// the confirm box opens under the pair of items (two in a row), not between them
+ SHOP.forEach(function(it,idx){
   var full=inv[it.id]>=MAXQ,mq=maxQty(it);
   h+='<div class="sitem"><div class="se">'+it.e+'</div><div class="sinfo"><b>'+tx(it.he,it.en)+'</b><div class="mut">'+tx(it.dh,it.de)+'</div><div class="mut">'+tx("יש לך: ","You have: ")+inv[it.id]+(full?tx(" (מקסימום)"," (max)"):"")+'</div></div><div class="sbtns"><button class="big" onclick="shopPick(\''+it.id+'\',false)"'+(mq<1?' disabled':'')+'>'+it.p+' 🏆</button>'+(inv[it.id]>0?'<button class="sec ret" onclick="shopPick(\''+it.id+'\',true)">↩️ '+tx("החזרה","Return")+'</button>':'')+'</div></div>';
   if(shopSel&&shopSel.id===it.id){
    var n=shopSel.n,sell=shopSel.sell,top=maxQty(it,sell);
-   h+='<div class="sconf'+(sell?' sell':'')+'"><div>'+(sell?tx("כמה "+it.he+" להחזיר?","How many "+it.en+" to return?"):tx("כמה "+it.he+" לקנות?","How many "+it.en+"?"))+'</div><div class="qty"><button class="sec" onclick="shopQty(-1)"'+(n<=1?' disabled':'')+'>−</button><b>'+n+'</b><button class="sec" onclick="shopQty(1)"'+(n>=top?' disabled':'')+'>+</button></div><div>'+(sell?tx("תקבל בחזרה: ","You get back: "):tx("סה\"כ: ","Total: "))+'<b>'+(n*it.p)+' 🏆</b></div><div class="row"><button class="big" onclick="buy()">'+(sell?tx("↩️ אישור החזרה","↩️ Confirm return"):tx("✅ אישור קנייה","✅ Confirm"))+'</button><button class="big sec" onclick="shopPick(null)">'+tx("ביטול","Cancel")+'</button></div></div>';
+   conf='<div class="sconf'+(sell?' sell':'')+'"><div>'+(sell?tx("כמה "+it.he+" להחזיר?","How many "+it.en+" to return?"):tx("כמה "+it.he+" לקנות?","How many "+it.en+"?"))+'</div><div class="qty"><button class="sec" onclick="shopQty(-1)"'+(n<=1?' disabled':'')+'>−</button><b>'+n+'</b><button class="sec" onclick="shopQty(1)"'+(n>=top?' disabled':'')+'>+</button></div><div>'+(sell?tx("תקבל בחזרה: ","You get back: "):tx("סה\"כ: ","Total: "))+'<b>'+(n*it.p)+' 🏆</b></div><div class="row"><button class="big" onclick="buy()">'+(sell?tx("↩️ אישור החזרה","↩️ Confirm return"):tx("✅ אישור קנייה","✅ Confirm"))+'</button><button class="big sec" onclick="shopPick(null)">'+tx("ביטול","Cancel")+'</button></div></div>';
   }
+  if(conf&&(idx%2===1||idx===SHOP.length-1)){h+=conf;conf=""}
  });
  h+='</div><p class="mut" id="shopmsg">'+(msg||"")+'</p><button class="big" style="margin-top:6px;background:var(--mut)" onclick="shopClose()">'+tx("סגור","Close")+'</button>';
  $("shopv").innerHTML=h;

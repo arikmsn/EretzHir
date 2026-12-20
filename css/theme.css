@@ -192,3 +192,14 @@ body.ubg #bgwheel .brow{display:none}
 .mstyleh{margin:10px 0 6px;text-align:center;text-shadow:0 2px 0 #1d2f9e}
 #mstyles .chip{flex:1 1 40%}
 #gear2m .card{max-height:calc(100dvh - 32px);overflow-y:auto}
+
+/* ---- shop: two items in each row; each card shows the item, what it does, and its buttons ---- */
+.shop{grid-template-columns:1fr 1fr;gap:10px}
+.sitem{flex-direction:column;align-items:stretch;text-align:center;gap:6px;padding:12px 8px}
+.sitem .se{font-size:2.8rem;line-height:1.1}
+.sitem .sinfo b{display:block;font-size:1.05rem}
+.sitem .sinfo .mut{font-size:.82rem;line-height:1.35}
+.sitem .sbtns{flex-direction:column;gap:6px;margin-top:auto}
+.sitem .sbtns button{width:100%;padding:8px 6px;font-size:1rem}
+.sitem .sbtns .ret{font-size:.85rem;padding:6px}
+.sconf{grid-column:1/-1}
