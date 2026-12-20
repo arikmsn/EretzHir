@@ -75,7 +75,7 @@ function drawItems(){
   var left=cool[it.id]?Math.max(0,COOL_MS-(Date.now()-cool[it.id])):0;
   var ring=left?'<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" style="animation-duration:'+COOL_MS+'ms;animation-delay:-'+(COOL_MS-left)+'ms"/></svg>':'';
   var spent=it.id==="time"&&mode==="tour"&&T&&timeRound===T.round;
-  return '<button class="item'+(left||spent?' cool':'')+'" title="'+tx(it.he,it.en)+'" onclick="useItem(\''+it.id+'\')"'+(left||spent||!inv[it.id]?' disabled':'')+'>'+ring+'<span class="ie">'+it.e+'</span>'+(inv[it.id]>1?'<span class="ic">'+inv[it.id]+'</span>':'')+'</button>';
+  return '<button class="item'+(left||spent?' cool':'')+'" title="'+tx(it.he,it.en)+'" onclick="useItem(\''+it.id+'\')"'+(left||spent||!inv[it.id]?' disabled':'')+'>'+ring+'<span class="ie">'+it.e+'</span>'+(inv[it.id]>1?'<span class="cnt">'+inv[it.id]+'</span>':'')+'</button>';
  }).join("");
 }
 function useItem(id){

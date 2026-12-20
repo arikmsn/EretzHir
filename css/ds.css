@@ -1,0 +1,173 @@
+/* Design system "ארץ עיר": tokens and the cube recipe, applied to the game.
+   Source of truth: the design system artifact (tokens.json, README). Loads after style.css and
+   theme.css and overrides their look; the pictures (sea scene, agents, clown) are not touched.
+   The cube: one hue in 4 steps (300 top, 500 body, 700 bottom facet, 900 extrusion),
+   four facets, a 6px extrusion, a gloss band and a specular dot; pressed = down 5px. */
+
+:root{
+ --bg-950:#070e38;--bg-900:#0c1754;--bg-800:#15256f;--bg-700:#1e338f;--bg-600:#2a47b4;
+ --panel:#1a2b7a;--panel-edge:#0b1446;--ink:#ffffff;--ink-muted:#b9c6ff;--ink-outline:#0e1d5e;--ink-on-gold:#4a3200;
+ --field:#0a1346;--field-border:#2c45ad;
+ --red-300:#ff6b6b;--red-500:#ea3443;--red-700:#b3151f;--red-900:#7a0a12;
+ --orange-300:#ffb34d;--orange-500:#ff7f1f;--orange-700:#c24d00;--orange-900:#853400;
+ --yellow-300:#ffe86b;--yellow-500:#ffc61a;--yellow-700:#c28f00;--yellow-900:#8a6400;
+ --green-300:#7df28c;--green-500:#32c65a;--green-700:#1a8a3a;--green-900:#0f5f27;
+ --cyan-300:#84e6ff;--cyan-500:#26b9f3;--cyan-700:#0c73ad;--cyan-900:#074f78;
+ --blue-300:#86adff;--blue-500:#3b6cf6;--blue-700:#1f41b8;--blue-900:#142c80;
+ --purple-300:#d6a2ff;--purple-500:#9d4ff5;--purple-700:#6221b5;--purple-900:#43167d;
+ --pink-300:#ff9fd3;--pink-500:#ff4fa6;--pink-700:#bb1d6b;--pink-900:#82124a;
+ --gold-300:#fff0a0;--gold-500:#ffcc33;--gold-700:#d29a00;--gold-900:#8f6600;
+ --slate-300:#9aa8c7;--slate-500:#5f6e92;--slate-700:#3a4663;--slate-900:#232b40;
+ --radius-sm:10px;--radius-md:14px;--radius-lg:20px;--radius-xl:28px;
+ --glow-gold:0 0 0 3px var(--gold-500),0 0 28px rgba(255,204,51,.7);
+}
+/* the old theme's variables take the new palette, so anything left in theme.css matches */
+:root:root:root{--card:var(--panel);--tx:var(--ink);--mut:var(--ink-muted);--bd:var(--bg-600);--ac:var(--green-500);--ac2:var(--blue-500);--ok:var(--green-500);
+ --r1:var(--red-300);--r2:var(--red-500);--r3:var(--red-900);--o1:var(--orange-300);--o2:var(--orange-500);--o3:var(--orange-900);
+ --y1:var(--yellow-300);--y2:var(--yellow-500);--y3:var(--yellow-900);--g1:var(--green-300);--g2:var(--green-500);--g3:var(--green-900);
+ --b1:var(--cyan-300);--b2:var(--cyan-500);--b3:var(--cyan-900);--u1:var(--blue-300);--u2:var(--blue-500);--u3:var(--blue-900);--p1:var(--purple-300);--p2:var(--purple-500);--p3:var(--purple-900)}
+
+/* ---- hue classes: set the 4 steps of one hue ---- */
+.hue-red,.h-red{--c3:var(--red-300);--c5:var(--red-500);--c7:var(--red-700);--c9:var(--red-900)}
+.hue-orange{--c3:var(--orange-300);--c5:var(--orange-500);--c7:var(--orange-700);--c9:var(--orange-900)}
+.hue-yellow{--c3:var(--yellow-300);--c5:var(--yellow-500);--c7:var(--yellow-700);--c9:var(--yellow-900)}
+.hue-green{--c3:var(--green-300);--c5:var(--green-500);--c7:var(--green-700);--c9:var(--green-900)}
+.hue-cyan{--c3:var(--cyan-300);--c5:var(--cyan-500);--c7:var(--cyan-700);--c9:var(--cyan-900)}
+.hue-blue{--c3:var(--blue-300);--c5:var(--blue-500);--c7:var(--blue-700);--c9:var(--blue-900)}
+.hue-purple{--c3:var(--purple-300);--c5:var(--purple-500);--c7:var(--purple-700);--c9:var(--purple-900)}
+.hue-pink{--c3:var(--pink-300);--c5:var(--pink-500);--c7:var(--pink-700);--c9:var(--pink-900)}
+.hue-gold{--c3:var(--gold-300);--c5:var(--gold-500);--c7:var(--gold-700);--c9:var(--gold-900)}
+.hue-slate{--c3:var(--slate-300);--c5:var(--slate-500);--c7:var(--slate-700);--c9:var(--slate-900)}
+
+/* ---- page ---- */
+body{background:linear-gradient(180deg,var(--bg-700),var(--bg-900)) fixed;font-family:Rubik,Heebo,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+h1,body.sea h1{font-size:2.7rem;font-weight:900;letter-spacing:1px;color:#fff;-webkit-text-stroke:3px var(--ink-outline);paint-order:stroke fill;transform:none;
+ text-shadow:0 4px 0 var(--ink-outline),0 7px 16px rgba(0,0,0,.45)}
+h2{font-weight:800}
+.mut{color:var(--ink-muted)}
+
+/* ---- panels ---- */
+.card,body.sea .card,.modal .card{background:var(--panel)!important;border:0!important;border-radius:var(--radius-lg)!important;color:#fff!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 6px 0 var(--panel-edge),0 14px 28px rgba(0,0,0,.45)!important}
+.bots .card{box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 5px 0 var(--panel-edge),0 10px 20px rgba(0,0,0,.4)!important}
+th{background:var(--bg-900)}th,td{border-color:var(--bg-600)}
+
+/* ---- the cube: every button ---- */
+button{--c3:var(--green-300);--c5:var(--green-500);--c7:var(--green-700);--c9:var(--green-900);
+ position:relative;isolation:isolate;color:#fff;font-weight:800;border-radius:var(--radius-md);
+ background:linear-gradient(180deg,var(--c3) 0%,var(--c5) 55%,var(--c7) 100%);text-shadow:0 2px 0 rgba(0,0,0,.35);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -6px 0 rgba(0,0,0,.22),inset 3px 0 0 rgba(255,255,255,.14),inset -3px 0 0 rgba(0,0,0,.14),0 6px 0 var(--c9),0 12px 20px rgba(0,0,0,.35);
+ transition:none}
+button::after{content:"";position:absolute;left:6%;right:6%;top:5%;height:38%;border-radius:999px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0))}
+button::before{content:"";position:absolute;left:8%;top:9%;width:12%;max-width:22px;height:9%;max-height:8px;border-radius:50%;background:rgba(255,255,255,.65);filter:blur(1px);pointer-events:none}
+button:active:not(:disabled){transform:translateY(5px);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.22),0 1px 0 var(--c9),0 3px 6px rgba(0,0,0,.3)}
+button:disabled{filter:saturate(.25) brightness(.75);cursor:default}
+button.sec,button.pick.on,.gear.help{--c3:var(--blue-300);--c5:var(--blue-500);--c7:var(--blue-700);--c9:var(--blue-900)}
+button.pick,.chip,td.sc button{--c3:var(--slate-300);--c5:var(--slate-500);--c7:var(--slate-700);--c9:var(--slate-900)}
+button.sec,button.pick,button.pick.on,.chip,.chip.on,td.sc button,td.sc button.s5,td.sc button.s10,td.sc button.bad,body.blue button.big,.gear,.gear.back,.item.mini,.mode{background:linear-gradient(180deg,var(--c3) 0%,var(--c5) 55%,var(--c7) 100%)}
+body.blue button.big{--c3:var(--gold-300);--c5:var(--gold-500);--c7:var(--gold-700);--c9:var(--gold-900);color:var(--ink-on-gold);text-shadow:0 1px 0 rgba(255,255,255,.45)}
+button.big{font-size:1.25rem;padding:15px 18px;border-radius:var(--radius-lg)}
+.chip{border-radius:var(--radius-sm);font-weight:800}
+.chip.on{--c3:var(--green-300);--c5:var(--green-500);--c7:var(--green-700);--c9:var(--green-900);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -6px 0 rgba(0,0,0,.22),0 6px 0 var(--c9),var(--glow-gold)}
+.chip:disabled{opacity:1}
+td.sc button{border-radius:var(--radius-sm);min-width:54px;padding:8px 10px}
+td.sc button.s5{--c3:var(--blue-300);--c5:var(--blue-500);--c7:var(--blue-700);--c9:var(--blue-900)}
+td.sc button.s10{--c3:var(--green-300);--c5:var(--green-500);--c7:var(--green-700);--c9:var(--green-900)}
+td.sc button.bad{--c3:var(--red-300);--c5:var(--red-500);--c7:var(--red-700);--c9:var(--red-900)}
+td.sc button:disabled{filter:none;color:#fff}
+.sbtns .ret{--c3:var(--blue-300);--c5:var(--blue-500);--c7:var(--blue-700);--c9:var(--blue-900)}
+/* the game modes: big cubes, each in its own hue (set in the page) */
+.mode{border-radius:var(--radius-lg);font-weight:900;font-size:1.45rem;line-height:1.25;padding:22px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+ box-shadow:inset 0 4px 0 rgba(255,255,255,.45),inset 0 -8px 0 rgba(0,0,0,.22),inset 4px 0 0 rgba(255,255,255,.12),inset -4px 0 0 rgba(0,0,0,.12),0 7px 0 var(--c9),0 14px 22px rgba(0,0,0,.4)}
+.mode::before{display:none}
+.mode .mic{width:58px;height:58px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.35))}
+.mode.wide{flex-direction:row;gap:14px;padding:16px 10px}
+
+/* ---- icons ---- */
+img.ic{height:1.2em;width:auto;vertical-align:-.25em;margin:0 .15em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+button img.ic{height:1.35em;vertical-align:-.3em}
+h2 img.ic,h3 img.ic{height:1.1em}
+/* top buttons: the icon is the cube */
+.gear,.gear.back,.gear.help,.gear.shopb{background:none!important;box-shadow:none!important;border:0;padding:0;width:46px;height:46px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+.gear::before,.gear::after{display:none}
+.gear img{width:100%;height:100%;display:block}
+.gear:active:not(:disabled){transform:translateY(3px)}
+/* trophies: a gold pill */
+.tbadge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 16px;font-weight:900;font-size:1.1rem;color:var(--ink-on-gold);
+ background:linear-gradient(180deg,var(--gold-300),var(--gold-500) 60%,var(--gold-700));
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 var(--gold-900),0 8px 14px rgba(0,0,0,.35)}
+.tbadge img.ic{height:22px;margin:0;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+
+/* ---- inputs: sunken fields ---- */
+input,#mine input,.trow input{background:var(--field)!important;color:#fff;border:2px solid var(--field-border);border-radius:var(--radius-sm);font-weight:600;
+ box-shadow:inset 0 3px 6px rgba(0,0,0,.55)}
+input:focus{outline:none;border-color:var(--cyan-500);box-shadow:inset 0 3px 6px rgba(0,0,0,.55),0 0 0 3px rgba(38,185,243,.35)}
+input::placeholder{color:#7d89c4}
+input.hinted::placeholder{color:var(--orange-300)}
+input.mvol[type=range],.mvol input[type=range]{background:none!important;border:0;box-shadow:none;accent-color:var(--gold-500)}
+
+/* ---- the letter wheel: letter cubes in 7 hues ---- */
+.wheel,.rwheel{background:linear-gradient(var(--bg-950),var(--bg-800));border:3px solid var(--gold-500);border-radius:var(--radius-lg);box-shadow:inset 0 0 22px rgba(0,0,0,.7),0 6px 0 var(--panel-edge)}
+.strip i{--c3:var(--red-300);--c5:var(--red-500);--c7:var(--red-700);height:60px;line-height:54px;border-radius:var(--radius-md);font-size:2.2rem;font-weight:900;color:#fff;
+ background-image:linear-gradient(180deg,var(--c3) 0%,var(--c5) 55%,var(--c7) 100%);text-shadow:0 2px 0 rgba(0,0,0,.3);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(0,0,0,.22),inset 2px 0 0 rgba(255,255,255,.14),inset -2px 0 0 rgba(0,0,0,.14)}
+.strip i:nth-child(7n+2){--c3:var(--orange-300);--c5:var(--orange-500);--c7:var(--orange-700)}
+.strip i:nth-child(7n+3){--c3:var(--yellow-300);--c5:var(--yellow-500);--c7:var(--yellow-700)}
+.strip i:nth-child(7n+4){--c3:var(--green-300);--c5:var(--green-500);--c7:var(--green-700)}
+.strip i:nth-child(7n+5){--c3:var(--cyan-300);--c5:var(--cyan-500);--c7:var(--cyan-700)}
+.strip i:nth-child(7n+6){--c3:var(--blue-300);--c5:var(--blue-500);--c7:var(--blue-700)}
+.strip i:nth-child(7n+7){--c3:var(--purple-300);--c5:var(--purple-500);--c7:var(--purple-700)}
+.mark{border-radius:var(--radius-md);border-width:3px;border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.6)}
+/* the round's letter: a gold cube with the glow; the light rays stay (theme.css) */
+.letter{border-radius:var(--radius-xl);background:linear-gradient(180deg,var(--gold-300),var(--gold-500) 50%,var(--gold-700));-webkit-text-stroke:2px var(--gold-900);
+ box-shadow:inset 0 6px 0 rgba(255,255,255,.6),inset 0 -8px 0 rgba(0,0,0,.2),inset 4px 0 0 rgba(255,255,255,.15),inset -4px 0 0 rgba(0,0,0,.12),0 8px 0 var(--gold-900),var(--glow-gold),0 14px 24px rgba(0,0,0,.45)}
+
+/* ---- messages: cube bars (yellow time, red attack, cyan info) ---- */
+.grace,.fx,.vnote{border-radius:var(--radius-md);font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.3);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.2),0 5px 0 rgba(0,0,0,.35)}
+.grace{background:linear-gradient(180deg,var(--yellow-300),var(--yellow-500) 55%,var(--yellow-700));color:var(--ink-on-gold);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.fx.info{background:linear-gradient(180deg,var(--cyan-300),var(--cyan-500) 55%,var(--cyan-700))}
+.fx.bad{background:linear-gradient(180deg,var(--red-300),var(--red-500) 55%,var(--red-700))}
+.vnote{background:linear-gradient(180deg,var(--purple-300),var(--purple-500) 55%,var(--purple-700))}
+
+/* ---- shop cards, buy box, side panel, rules ---- */
+.sitem,#shopm .sitem{background:var(--panel)!important;border:0;border-radius:var(--radius-lg);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 6px 0 var(--panel-edge),0 10px 18px rgba(0,0,0,.4)}
+.sitem .se{font-size:1rem;line-height:1}
+.sitem .se img.ic{height:72px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+.sconf{background:var(--bg-900);border-radius:var(--radius-lg);border-color:var(--gold-500)}
+.sconf.sell{border-color:var(--cyan-500)}
+.fside{background:var(--bg-900);border:0;border-radius:var(--radius-lg);box-shadow:inset 0 2px 0 rgba(255,255,255,.1),0 5px 0 var(--panel-edge)}
+#rulesm .rules li{background:var(--panel);border:0;border-radius:var(--radius-md);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 5px 0 var(--panel-edge)}
+body.blue ol li{border-radius:var(--radius-md);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.2),0 5px 0 rgba(0,0,0,.35)}
+#shopm,#gearm,#gear2m,#rulesm,#bgm,#jumpm{background:rgba(7,14,56,.9)}
+.lvl{border-radius:999px;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 2px 0 rgba(0,0,0,.3)}
+.rsearch img{border-radius:var(--radius-md);border-color:var(--bg-600)}
+.rsearch.found{box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 6px 0 var(--panel-edge),var(--glow-gold)!important}
+
+/* ---- the item bar: the icon is the cube; a red count; the cooldown ring ---- */
+.item{background:none;border:0;box-shadow:none;width:56px;height:56px;padding:0;border-radius:var(--radius-md);filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.item::before,.item::after{display:none}
+.item .ie{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:0}
+.item .ie img.ic{height:100%;width:100%;margin:0;filter:none}
+.item.cool .ie{opacity:.4}
+.item .cnt{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:12px;font-size:13px;font-weight:900;padding:0 6px;color:#fff;
+ background:linear-gradient(180deg,var(--red-300),var(--red-500));box-shadow:0 3px 0 var(--red-900);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.item .ring{inset:0;width:100%;height:100%}
+.item .ring circle{stroke:var(--cyan-300);stroke-width:5}
+.item.mini{width:48px;height:48px;border-radius:var(--radius-sm);background:none;border:0}
+.item.mini img{width:100%;height:100%;display:block}
+.item:active:not(:disabled){transform:translateY(3px)}
+@media (max-width:520px){.item{width:48px;height:48px}.item.mini{width:40px;height:40px}}
+
+/* ---- misc ---- */
+.qr{border-radius:var(--radius-md)}
+.countdown{color:var(--gold-500);text-shadow:0 4px 0 var(--ink-outline)}
+.win{color:var(--gold-300)}
+@media (prefers-reduced-motion:reduce){button,.gear,.item{transition:none}}
+/* back arrows point right in Hebrew */
+.gear.back{transform:none}html[dir=ltr] .gear.back{transform:none}
+html[dir=rtl] img.ic[src$="back.svg"],html[dir=rtl] .gear.back img{transform:scaleX(-1)}
+/* the item bar: nothing behind the icon cube, in every state */
+.item,.item.mini,.item.cool,.item:disabled{background:none!important;border:0!important;box-shadow:none!important;opacity:1}
+.item .ie,.item.mini img{filter:none}

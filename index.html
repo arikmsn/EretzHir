@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/theme.css">
-<link rel="stylesheet" href="css/blocky.css">
+<link rel="stylesheet" href="css/ds.css">
 <title>ארץ עיר</title>
 <meta name="claude:search" content="משחק ארץ עיר בעברית נגד בוטים או אונליין נגד חברים. יש הוראות, אות אקראית, קטגוריות וכפתור סיימתי. תשובות הבוטים נסתרות עד שמישהו מסיים, ואז משווים וסופרים ניקוד. דומה למשחק Scattergories.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -36,7 +36,7 @@
 
 <section id="s-name" class="hide"><div class="card"><h2>בחירת שם</h2><p class="mut">איך יקראו לך במשחק?</p><input id="nm" maxlength="16" placeholder="השם שלך"><div id="nmmsg" style="margin-top:8px;color:#d93025;font-weight:700"></div><div id="nmsug" class="row" style="flex-wrap:wrap"></div><button class="big" style="margin-top:12px" onclick="saveName()">המשך</button></div></section>
 
-<section id="s-mode" class="hide"><div class="card"><h2>איך תרצה לשחק?</h2><div class="modes"><button class="mode" onclick="goOnline()">👫<br>שחק עם חבר</button><button class="mode" style="background:linear-gradient(135deg,#6c5ce7,#e84393)" onclick="goRoul()">🎰<br>רולטת שחקן</button><button class="mode" style="grid-column:1/-1;background:#8e44ad" onclick="goTrain()">🎓<br>אימון</button><button class="mode" style="grid-column:1/-1;background:#d98a00" onclick="goTour()">🏆<br>תחרויות</button><button class="mode" style="grid-column:1/-1;background:#16a085" onclick="goShop()">🛒<br>חנות</button></div></div></section>
+<section id="s-mode" class="hide"><div class="card"><h2>איך תרצה לשחק?</h2><div class="modes"><button class="mode hue-orange" onclick="goOnline()"><img class="mic" src="img/icons/friend.svg" alt="">שחק עם חבר</button><button class="mode hue-purple" onclick="goRoul()"><img class="mic" src="img/icons/roulette.svg" alt="">רולטת שחקן</button><button class="mode wide hue-blue" style="grid-column:1/-1" onclick="goTrain()"><img class="mic" src="img/icons/training.svg" alt="">אימון</button><button class="mode wide hue-gold" style="grid-column:1/-1" onclick="goTour()"><img class="mic" src="img/icons/tournament.svg" alt="">תחרויות</button><button class="mode wide hue-green" style="grid-column:1/-1" onclick="goShop()"><img class="mic" src="img/icons/shop.svg" alt="">חנות</button></div></div></section>
 
 <section id="s-online" class="hide"><div class="card"><h2>👫 שחק עם חבר</h2><p class="mut">משחקים רק מול מי שאתם מכירים: יוצרים קישור, שולחים לחבר, וכשהוא מתחבר המשחק מתחיל.</p><div id="oview"></div></div></section>
 
@@ -74,10 +74,10 @@
  </div>
 </section>
 </main>
-<button id="gear" class="gear hide" onclick="gearOpen()" aria-label="הגדרות">⚙️</button>
-<button id="back" class="gear back hide" onclick="goBack()" aria-label="חזרה">→</button>
-<button id="help" class="gear help hide" onclick="rulesOpen()" aria-label="כללי המשחק">❔</button>
-<button id="shopb" class="gear shopb hide" onclick="goShop()" aria-label="חנות">🛒</button>
+<button id="gear" class="gear hide" onclick="gearOpen()" aria-label="הגדרות"><img src="img/icons/settings.svg" alt=""></button>
+<button id="back" class="gear back hide" onclick="goBack()" aria-label="חזרה"><img src="img/icons/back.svg" alt=""></button>
+<button id="help" class="gear help hide" onclick="rulesOpen()" aria-label="כללי המשחק"><img src="img/icons/help.svg" alt=""></button>
+<button id="shopb" class="gear shopb hide" onclick="goShop()" aria-label="חנות"><img src="img/icons/shop.svg" alt=""></button>
 <div id="rulesm" class="modal hide" onclick="if(event.target===this)this.classList.add('hide')"><div class="card"><h2>📜 כללי המשחק</h2><ol id="rulesl" class="rules"></ol><button class="big" onclick="$('rulesm').classList.add('hide')">סגור</button></div></div>
 <div id="tbadge" class="tbadge hide">🏆 <b id="tn">50</b></div>
 <div id="leftm" class="modal hide"><div class="card"><h2 id="leftt"></h2><p id="leftp" class="mut"></p><button id="leftb" class="big" onclick="leftOk()"></button></div></div>
@@ -93,6 +93,7 @@
 </div>
 
 <script src="js/config.js"></script>
+<script src="js/ui.js"></script>
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/platform.js"></script>
 <script src="js/data.js"></script>

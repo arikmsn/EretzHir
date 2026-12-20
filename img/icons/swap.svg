@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<defs>
+ <linearGradient id="bi25" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6a2ff"/><stop offset=".55" stop-color="#9d4ff5"/><stop offset="1" stop-color="#6221b5"/></linearGradient>
+ <linearGradient id="si25" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="di25" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="1" flood-color="#000" flood-opacity=".4"/></filter>
+</defs>
+<rect x="3" y="9" width="58" height="52" rx="14" fill="#43167d"/>
+<rect x="3" y="3" width="58" height="52" rx="14" fill="url(#bi25)"/>
+<rect x="3" y="3" width="58" height="52" rx="14" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+<rect x="7" y="6" width="50" height="20" rx="10" fill="url(#si25)"/>
+<ellipse cx="18" cy="12" rx="6" ry="3" fill="#fff" fill-opacity=".55"/>
+<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#di25)"><path d="M15 24h30M38 16l8 8-8 8M49 40H19M26 32l-8 8 8 8" fill="none"/></g>
+</svg>
