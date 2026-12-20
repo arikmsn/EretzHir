@@ -31,5 +31,5 @@ function applyLang(){
  $("nm").placeholder=tx("השם שלך","Your name");document.title=tx("ארץ עיר","Categories");
  $("strip").innerHTML="";$("tstrip").innerHTML="";drawTro();
 }
-function setLang(l){lang=l;try{localStorage.setItem("ei_lang",l)}catch(e){}applyLang();$("gearm").classList.add("hide");leaveOnline();stop();show(myName?"s-mode":"s-name")}
+function setLang(l){lang=l;try{localStorage.setItem("ei_lang",l)}catch(e){}applyLang();gearClose();leaveOnline();stop();show(myName?"s-mode":"s-name")}
 new MutationObserver(function(ms){if(lang!=="en")return;ms.forEach(function(m){if(m.type==="characterData")trNode(m.target);else m.addedNodes.forEach(function(n){if(n.nodeType===3)trNode(n);else if(n.nodeType===1&&n.nodeName!=="SCRIPT")walkT(n,trNode)})})}).observe(document.body,{childList:true,subtree:true,characterData:true});

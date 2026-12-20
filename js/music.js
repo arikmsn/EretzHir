@@ -7,7 +7,7 @@
 // Settings (saved), and stops while the page is hidden. Other sounds can pause it for a time:
 // musicPause("tense") in the tournament's last 10 seconds, musicPause("jump") for a jumpscare;
 // musicResume() with the same name brings it back when nothing else holds it.
-EN["🎵 מוזיקה: פועלת"]="🎵 Music: on";EN["🎵 מוזיקה: כבויה"]="🎵 Music: off";
+EN["🛠️ כל ההגדרות"]="🛠️ All settings";EN["→ חזרה"]="→ Back";EN["🎵 מוזיקה: פועלת"]="🎵 Music: on";EN["🎵 מוזיקה: כבויה"]="🎵 Music: off";
 var musicOn=true,mVol=.7,mGain=null,mTimer=null,mNext=0,mStep=0,mHold={};
 try{musicOn=localStorage.getItem("ei_music")!=="0";var mv=parseFloat(localStorage.getItem("ei_mvol"));if(mv>=0&&mv<=1)mVol=mv}catch(e){}
 // the ear hears volume on a curve: the slider's value is squared

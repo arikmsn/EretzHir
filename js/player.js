@@ -32,9 +32,14 @@ function goBack(){
 function seenIntro(){try{return localStorage.getItem("ei_intro")==="1"}catch(e){return false}}
 function goStart(){if(myName&&joinReq){friendJoin();return}show(!myName?"s-name":seenIntro()?"s-mode":"s-intro")}
 function rulesOpen(){$("rulesl").innerHTML=RULES[lang].map(function(s){return"<li>"+esc(s)+"</li>"}).join("");$("rulesm").classList.remove("hide")}
-function saveSet(){var n=nm($("sn").value);if(n)setName(n);$("gearm").classList.add("hide")}
+function saveSet(){var n=nm($("sn").value);if(n)setName(n);gearClose()}
 function gearOpen(){if(typeof musicBtn==="function")musicBtn();$("sn").textContent=myName;$("gearm").classList.remove("hide")}
-function gearGo(id){$("gearm").classList.add("hide");show(id)}
+function gearGo(id){gearClose();show(id)}
+// Settings: a short first window (game choice, all settings); "🛠️ All settings" opens a second
+// page with everything else. Back returns to the first window.
+function gearClose(){$("gearm").classList.add("hide");$("gear2m").classList.add("hide")}
+function gear2Open(){if(typeof musicBtn==="function")musicBtn();$("sn").textContent=myName;$("gearm").classList.add("hide");$("gear2m").classList.remove("hide")}
+function gear2Back(){$("gear2m").classList.add("hide");$("gearm").classList.remove("hide")}
 // Tell the friend before leaving the room. emit and leave go out on the same
 // socket in this order, so "bye" arrives before the presence goes away.
 function leaveOnline(){if(typeof parkClear==="function")parkClear();clearInterval(ttm);clearTimeout(goneT);goneT=null;if(gr&&fOpp)gr.emit("bye",{n:myName}).catch(function(){});if(typeof fReset==="function"&&!fStarted)fReset();if(gr){try{gr.leave()}catch(e){}gr=null}mode="";stop()}

@@ -180,10 +180,10 @@ body.ubg #bgwheel .brow{display:none}
 #s-mode .card h2{text-align:center;font-size:1.5rem;text-shadow:0 2px 0 #1d2f9e,0 3px 10px rgba(0,0,0,.6)}
 
 /* ---- shop and settings: only the buttons and items, no blue panel behind them ---- */
-#shopm .card,#gearm .card{background:none!important;border:0!important;box-shadow:none!important}
-#shopm .card h2,#gearm .card h2,#shopm .card>p,#gearm .card>p{text-align:center;text-shadow:0 2px 0 #1d2f9e,0 3px 10px rgba(0,0,0,.7)}
+#shopm .card,#gearm .card,#gear2m .card{background:none!important;border:0!important;box-shadow:none!important}
+#shopm .card h2,#gearm .card h2,#gear2m .card h2,#shopm .card>p,#gearm .card>p,#gear2m .card>p{text-align:center;text-shadow:0 2px 0 #1d2f9e,0 3px 10px rgba(0,0,0,.7)}
 #shopm .sitem{background:linear-gradient(#1d2c7c,#141f5e);box-shadow:0 4px 0 #0a1245,0 8px 16px rgba(0,0,0,.4)}
-#shopm,#gearm{background:rgba(5,10,40,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#shopm,#gearm,#gear2m{background:rgba(5,10,40,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 
 /* music volume slider (Settings) */
 .mvol{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:800;text-shadow:0 2px 0 #1d2f9e}
@@ -191,3 +191,4 @@ body.ubg #bgwheel .brow{display:none}
 .mvol input[type=range]{flex:1;padding:0;height:28px;background:none!important;border:0;box-shadow:none;accent-color:#ffd600}
 .mstyleh{margin:10px 0 6px;text-align:center;text-shadow:0 2px 0 #1d2f9e}
 #mstyles .chip{flex:1 1 40%}
+#gear2m .card{max-height:calc(100dvh - 32px);overflow-y:auto}
