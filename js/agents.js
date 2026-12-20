@@ -2,7 +2,8 @@
 // server), and the AI roulette picks a random agent with its own level and style.
 // Without a backend the bots keep their word-bank answers.
 
-var LVP=[{miss:0.55,t0:60,dt:50},{miss:0.3,t0:40,dt:40},{miss:0.12,t0:28,dt:27},{miss:0.02,t0:25,dt:18}];
+// finish time: t0 + up to dt seconds (beginner 80-140 s, medium 60-105, hard 45-80, master 38-62)
+var LVP=[{miss:0.55,t0:80,dt:60},{miss:0.3,t0:60,dt:45},{miss:0.12,t0:45,dt:35},{miss:0.02,t0:38,dt:24}];
 var LVN=[["מתחיל","Beginner"],["בינוני","Medium"],["קשה","Hard"],["מאסטר","Master"]];
 // Placeholder avatars in img/agents/<id>.svg; ids must match PERSONAS in server/core.js.
 var AGENTS=[
@@ -108,7 +109,7 @@ RULES.en.splice(2,0,"🔄 Reverse mode (Player Roulette and friend games): your 
 // mistake (a word of another category, or a misspelled word). Every bot can also misspell a
 // word it knew, more at low levels. Mistakes keep the round's letter in its place (first
 // letter, or last in reverse), so they look like real answers.
-var TYPO=[.18,.1,.05,.02];// chance to misspell a word, by level (beginner → master)
+var TYPO=[.3,.2,.12,.06];// chance to misspell a word, by level (beginner → master)
 function bankFit(c,L){return BANK[c].split(",").filter(function(w){return fitL(w,L)})}
 function inBank(c,w){return BANK[c].split(",").map(nrm).indexOf(nrm(w))>-1}
 // Mistakes real players make (the letter at the round's end of the word never changes):

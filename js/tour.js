@@ -31,6 +31,8 @@ async function tourEnd(){
  await vcheck(mine,L);
  if(mode!=="tour")return;
  T.ans[0]=mine;
+ // the other players misspell some words, like real people (the round letter stays in place)
+ for(var bi=1;bi<T.ans.length;bi++)T.ans[bi]=T.ans[bi].map(function(w,k){if(!w||Math.random()>=.15)return w;var s=misspell(w);return inBank(CATS[k],s)?w:s});
  var sr=scoreAll(T.ans,L),pts=sr.scores,bad=sr.wrong[0];
  T.P.forEach(function(p,i){p.rt=pts[i].reduce(function(a,b){return a+b},0);p.tot+=p.rt});
  $("clock").style.color="";
