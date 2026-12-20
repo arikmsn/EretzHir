@@ -227,3 +227,5 @@ body.ubg #bgwheel .brow{display:none}
 .clownx.out{animation:none;opacity:0;transition:opacity .5s}
 .clownx b{position:absolute;font-weight:900;line-height:1;animation:chaos .5s ease-in-out infinite alternate}
 @keyframes chaos{from{scale:.75}to{scale:1.25}}
+input.hintfill{animation:hintfill 1.2s ease-out}
+@keyframes hintfill{0%{background:#ffd600!important;color:#0a2585}100%{}}

@@ -1,5 +1,5 @@
 // Shop: items bought with trophies and used during a round (AI roulette or a friend).
-//   💡 hint  (5)  - shows a word for an empty category, as the box's placeholder
+//   💡 hint  (5)  - writes a word in an empty box (it counts in the score)
 //   🛑 stop  (15) - the opponent cannot write for 5 seconds
 //   🗑️ del   (20) - erases every word the opponent wrote so far
 //   🐣 easy  (50) - AI roulette only: the opponent changes to a beginner bot
@@ -12,7 +12,7 @@
 // add time to the bot (stop) or make it start writing again (del).
 EN["חנות"]="Shop";
 var SHOP=[
- {id:"hint",e:"💡",p:5,he:"רמז",en:"Hint",dh:"מראה מילה לקטגוריה ריקה",de:"Shows a word for an empty category"},
+ {id:"hint",e:"💡",p:5,he:"רמז",en:"Hint",dh:"כותב לך מילה נכונה בתיבה ריקה",de:"Writes a correct word in an empty box"},
  {id:"stop",e:"🛑",p:15,he:"עצירה",en:"Freeze",dh:"היריב לא יכול לכתוב 5 שניות",de:"Your opponent can't write for 5 seconds"},
  {id:"del",e:"🗑️",p:20,he:"מחיקה",en:"Erase",dh:"מוחק את כל המילים שהיריב כתב",de:"Erases every word your opponent wrote"},
  {id:"mix",e:"🌀",p:15,he:"ערבוב",en:"Scramble",dh:"שתי המילים הבאות שהיריב כותב מתערבבות (תפוח ← פתוח)",de:"Your opponent's next two words get their letters mixed"},
@@ -103,7 +103,8 @@ function useHint(){
   var m=BANK[CATS[k]].split(",").filter(function(w){return fitL(w,L)});
   if(!m.length)continue;
   var w=m[Math.floor(Math.random()*m.length)];
-  inp.placeholder="💡 "+w;inp.dataset.hint=w;inp.classList.add("hinted");inp.focus();
+  // the hint writes the word into the box, so it counts in the score table like any word
+  inp.value=w;inp.dataset.hint=w;inp.classList.remove("hintfill");void inp.offsetWidth;inp.classList.add("hintfill");
   return true;
  }
  fxShow(tx("💡 אין רמז לאות הזו בקטגוריות הריקות.","💡 No hint for this letter in the empty categories."),2500,"info");
