@@ -1,0 +1,61 @@
+/* "Blocky" look (like block-building games), on top of theme.css.
+   Only shapes, colors and shadows change; the pictures (background scene, agents) stay.
+   Dark grey flat panels, flat 3D block buttons (green main, blue second) with a dark bottom
+   edge, square-ish corners, studs (the round bumps of building bricks) on the big tiles,
+   and a white title with a thick black outline and a blocky shadow. */
+
+:root:root:root{--card:#232527;--tx:#fff;--mut:#bdbebe;--bd:#393b3d}
+
+/* ---- title ---- */
+h1,body.sea h1{font-weight:900;color:#fff;-webkit-text-stroke:3px #111;paint-order:stroke fill;letter-spacing:2px;
+ text-shadow:4px 4px 0 #111,5px 5px 0 #111;transform:rotate(-2deg)}
+
+/* ---- panels: dark grey blocks ---- */
+.card,body.sea .card,.modal .card{background:#232527!important;border:2px solid #393b3d!important;border-radius:10px!important;
+ box-shadow:0 6px 0 #111213,0 10px 20px rgba(0,0,0,.45)!important}
+.bots .card{border-color:#4a4d50!important}
+th{background:#191b1d}th,td{border-color:#393b3d}
+
+/* ---- buttons: flat blocks with a light top line and a dark bottom edge ---- */
+button{--c1:#05c060;--c2:#00a24c;--c3:#00632e;border-radius:8px;
+ background:var(--c2);text-shadow:0 2px 0 rgba(0,0,0,.3);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 0 -5px 0 rgba(0,0,0,.25),0 4px 0 var(--c3),0 6px 10px rgba(0,0,0,.35)}
+button:active:not(:disabled){box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 0 var(--c3)}
+button.sec,button.pick.on{--c1:#4a73ff;--c2:#335fff;--c3:#1d3ab3}
+button.pick,.chip,td.sc button{--c1:#55585b;--c2:#45484b;--c3:#26282a}
+button.sec,button.pick,button.pick.on,.chip,.chip.on,td.sc button,td.sc button.s5,td.sc button.s10,td.sc button.bad,
+.gear,.gear.back,.item.mini{background:var(--c2)}
+.gear,.gear.back{--c1:#fff;--c2:#f2f2f2;--c3:#9a9a9a;border-radius:8px;color:#232527}
+.chip{border-radius:8px}
+.chip.on{--c1:#05c060;--c2:#00a24c;--c3:#00632e;box-shadow:inset 0 3px 0 rgba(255,255,255,.28),0 4px 0 #00632e,0 0 0 3px #fff}
+td.sc button{border-radius:6px}
+td.sc button.s5{--c2:#335fff;--c3:#1d3ab3}
+td.sc button.s10{--c2:#00a24c;--c3:#00632e}
+td.sc button.bad{--c2:#e0302a;--c3:#8f1712}
+.tbadge{border-radius:8px;background:#ffcc00;box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.18),0 4px 0 #9a7a00}
+
+/* ---- the game modes: big bricks with studs ---- */
+.mode{border-radius:10px;position:relative;isolation:isolate;overflow:hidden;
+ box-shadow:inset 0 4px 0 rgba(255,255,255,.25),inset 0 -7px 0 rgba(0,0,0,.28),0 6px 0 rgba(0,0,0,.45),0 10px 16px rgba(0,0,0,.4)}
+.mode::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+ background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.38) 0 8px,rgba(0,0,0,.22) 9px 11px,transparent 12px) 0 0/34px 34px}
+
+/* ---- inputs ---- */
+input,#mine input,.trow input{background:#191b1d!important;border:2px solid #393b3d;border-radius:6px;box-shadow:inset 0 3px 0 rgba(0,0,0,.35)}
+input:focus{border-color:#00b06f;box-shadow:inset 0 3px 0 rgba(0,0,0,.35),0 0 0 3px rgba(0,176,111,.35)}
+
+/* ---- letter wheel and the round's letter: square blocks ---- */
+.wheel,.rwheel{background:#191b1d;border:3px solid #ffcc00;border-radius:10px;box-shadow:inset 0 0 18px rgba(0,0,0,.7),0 5px 0 #111}
+.strip i{border-radius:6px}
+.mark{border-radius:8px}
+.letter{border-radius:12px}
+
+/* ---- shop, items, messages ---- */
+.sitem,#shopm .sitem{background:#2c2f31!important;border:2px solid #45484b;border-radius:10px;box-shadow:0 4px 0 #111213}
+.sconf{background:#232527;border-radius:10px}
+.item{border-radius:10px}
+.item.mini{--c2:#00a24c;--c3:#00632e;border-radius:8px}
+.grace,.fx,.vnote{border-radius:8px}
+.fside{background:#2c2f31;border-color:#45484b;border-radius:10px}
+#rulesm .rules li{background:#2c2f31;border-color:#45484b;border-radius:10px;box-shadow:0 4px 0 #111213}
+.rsearch img{border-radius:10px}
