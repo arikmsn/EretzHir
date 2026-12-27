@@ -34,7 +34,10 @@ function tryShow(){
  var sr=scoreAll(answers,L);scores=sr.scores;wrong=sr.wrong;
  // 👑 auto win: the loser's points for this round are 0 and the bet goes to the winner
  var lose=autoWin==="me"?1:autoWin==="them"?0:-1;if(lose>=0){scores[lose]=CATS.map(function(){return 0});wrong[lose]=CATS.map(function(){return false});first=names[1-lose]}
- $("who").textContent=(lose>=0?"👑 ":"")+(first||names[1]);pend=true;settle(curStake,autoWin==="me"?"win":autoWin==="them"?"lose":"");autoWin=false;drawScore();$("quips").innerHTML="";show("s-score");window.scrollTo(0,0);
+ $("who").textContent=(lose>=0?"👑 ":"")+(first||names[1]);pend=true;settle(curStake,autoWin==="me"?"win":autoWin==="them"?"lose":"");autoWin=false;drawScore();$("quips").innerHTML="";
+ // the screen bursts, then the score (unless the player left the game meanwhile)
+ var burst=typeof boom==="function"&&curScreen==="s-game"?boom():Promise.resolve();
+ burst.then(function(){if(mode==="on"&&curScreen==="s-game"){show("s-score");window.scrollTo(0,0)}});
 }
 // 👑 the friend bought an auto win: my round ends now, without the 3 seconds.
 function onAw(m){var d=m.data||{};if(m.isMe||d.rnd!==round||shown)return;autoWin="them";graceEnd();fxShow(tx("👑 "+(nm(d.n)||names[1])+" קנה ניצחון אוטומטי!","👑 "+(nm(d.n)||names[1])+" bought an auto win!"),4000,"bad");if(!over)lockSend();else tryShow()}
