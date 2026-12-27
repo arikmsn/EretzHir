@@ -16,8 +16,8 @@ function graceStart(fmt,done){
 function graceThey(who){return function(t){return t>1?tx("⏱️ "+who+" סיים! נשארו לך "+t+" שניות","⏱️ "+who+" finished! You have "+t+" seconds left"):tx("⏱️ "+who+" סיים! נשארה לך שנייה אחת","⏱️ "+who+" finished! You have 1 second left")}}
 function graceMine(who,many){var h=many?"ליריבים":"ל-"+who,e=many?"Your opponents have":who+" has";return function(t){return t>1?tx("⏱️ סיימת! "+h+" נשארו "+t+" שניות","⏱️ You finished! "+e+" "+t+" seconds left"):tx("⏱️ סיימת! "+h+" נשארה שנייה אחת","⏱️ You finished! "+e+" 1 second left")}}
 function graceEnd(){if(graceT){clearInterval(graceT);graceT=null}var e=$("grace");if(e)e.classList.add("hide")}
-// the most a player can bet: up to 500, and never more than what they have (down to -50 is allowed)
-function cap(){return Math.min(500,Math.max(0,tro+50))}
+// the most a player can bet: the trophies they have, at most 500
+function cap(){return Math.min(500,Math.max(0,tro))}
 // Starts a game against a list of opponents (classic bots or AI roulette agents).
 function startVs(list,betList){
   var n=myName||"אני";mode="bot";foes=list;
@@ -28,7 +28,7 @@ function foeName(f){return tx(f.n,f.nEn)}
 function foeAv(f){return f.img?'<img class="av" src="'+f.img+'" alt="">':f.e}
 function nextRound(){
   if(pend){var rs=roundTotals();total=total.map(function(t,i){return t+rs[i]});pend=false}
-  round++;autoWin=false;botMix=[];if(typeof mixLeft!=="undefined")mixLeft=0;// a scramble does not pass to the next round
+  round++;autoWin=false;botMix=[];stakeRound(bb);if(typeof mixLeft!=="undefined")mixLeft=0;// a scramble does not pass to the next round
   var L;do{L=LETTERS[Math.floor(Math.random()*LETTERS.length)]}while(L===lastL);lastL=L;
   $("letter").textContent="?";$("rnd").textContent=round;$("myname").textContent=names[0];
   var h="";h=ansRows();

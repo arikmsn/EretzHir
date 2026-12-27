@@ -160,7 +160,7 @@ function useWin(){
 function useRr(){
  if(!oppWriting()){fxShow(tx("היריב כבר סיים.","Your opponent already finished."),2000,"info");return false}
  if(mode==="on"){if(!gr)return false;var k=rrN+1;gr.emit("rr",{rnd:round,k:k,n:myName}).catch(function(){});rrRestart(k,"");return true}
- aiSeq++;stop();clearTimeout(spinT);round--;nextRound();
+ aiSeq++;stop();clearTimeout(spinT);round--;unstakeRound();nextRound();
  setTimeout(function(){fxShow(tx("🔁 סיבוב חדש עם אות חדשה!","🔁 New round with a new letter!"),3000,"info")},50);
  return true;
 }
@@ -253,7 +253,7 @@ function botAtkTick(){
  else if(a.type==="mix")mixMe(who);
  else if(a.type==="del")delMe(who);
  else if(a.type==="jump")jumpShow("",false);
- else if(a.type==="rr"){aiSeq++;stop();clearTimeout(spinT);round--;nextRound();setTimeout(function(){fxShow(tx("🔁 "+who+" התחיל את הסיבוב מחדש עם אות חדשה!","🔁 "+who+" restarted the round with a new letter!"),3000,"bad")},50);return true}
+ else if(a.type==="rr"){aiSeq++;stop();clearTimeout(spinT);round--;unstakeRound();nextRound();setTimeout(function(){fxShow(tx("🔁 "+who+" התחיל את הסיבוב מחדש עם אות חדשה!","🔁 "+who+" restarted the round with a new letter!"),3000,"bad")},50);return true}
  return false;
 }
 

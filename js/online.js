@@ -1,6 +1,6 @@
 // rrN: how many times this round was restarted with 🔁 (both sides count the same),
 // so a restarted round gets a new letter and late answers from the old one are ignored.
-var rrN=0;
+var rrN=0,curStake=[0,0];
 function letterFor(r,salt){var h=0,s=curGid+r+(rrN?"#"+rrN:"")+(salt?"~"+salt:"");for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return LETTERS[h%LETTERS.length]}
 // Joins the game room and wires the round events (used by both host and guest).
 async function joinGame(gid){
@@ -13,7 +13,7 @@ function onNx(m){var d=m.data||{};if(d.rnd!==round+1)return;onRound(letterFor(d.
 function onNext(){if(gr)gr.emit("nx",{rnd:round+1}).catch(function(){})}
 function onRound(L){
  if(pend){var rs=roundTotals();total=total.map(function(t,i){return t+rs[i]});pend=false}
- round++;lastL=L;myAns=null;oppAns=null;shown=false;first="";autoWin=false;mixLeft=0;
+ round++;lastL=L;myAns=null;oppAns=null;shown=false;first="";autoWin=false;mixLeft=0;curStake=[0,curBet];stakeRound(curStake);
  $("letter").textContent="?";$("rnd").textContent=round;$("myname").textContent=myName;
  var h=ansRows();
  $("mine").innerHTML=h;
@@ -34,7 +34,7 @@ function tryShow(){
  var sr=scoreAll(answers,L);scores=sr.scores;wrong=sr.wrong;
  // 👑 auto win: the loser's points for this round are 0 and the bet goes to the winner
  var lose=autoWin==="me"?1:autoWin==="them"?0:-1;if(lose>=0){scores[lose]=CATS.map(function(){return 0});wrong[lose]=CATS.map(function(){return false});first=names[1-lose]}
- $("who").textContent=(lose>=0?"👑 ":"")+(first||names[1]);pend=true;settle([0,curBet],autoWin==="me"?"win":autoWin==="them"?"lose":"");autoWin=false;drawScore();$("quips").innerHTML="";show("s-score");window.scrollTo(0,0);
+ $("who").textContent=(lose>=0?"👑 ":"")+(first||names[1]);pend=true;settle(curStake,autoWin==="me"?"win":autoWin==="them"?"lose":"");autoWin=false;drawScore();$("quips").innerHTML="";show("s-score");window.scrollTo(0,0);
 }
 // 👑 the friend bought an auto win: my round ends now, without the 3 seconds.
 function onAw(m){var d=m.data||{};if(m.isMe||d.rnd!==round||shown)return;autoWin="them";graceEnd();fxShow(tx("👑 "+(nm(d.n)||names[1])+" קנה ניצחון אוטומטי!","👑 "+(nm(d.n)||names[1])+" bought an auto win!"),4000,"bad");if(!over)lockSend();else tryShow()}
@@ -43,7 +43,7 @@ function onAw(m){var d=m.data||{};if(m.isMe||d.rnd!==round||shown)return;autoWin
 function onRr(m){var d=m.data||{};if(m.isMe||d.rnd!==round)return;rrRestart(parseInt(d.k)||0,nm(d.n)||names[1])}
 function rrRestart(k,who){
  if(k<=rrN)return;rrN=k;
- stop();graceEnd();mixLeft=0;round--;
+ stop();graceEnd();mixLeft=0;round--;unstakeRound();
  var L,s=0;do{L=letterFor(round+1,s++)}while(L===lastL&&s<12);
  onRound(L);
  fxShow(who?tx("🔁 "+who+" התחיל את הסיבוב מחדש עם אות חדשה!","🔁 "+who+" restarted the round with a new letter!"):tx("🔁 סיבוב חדש עם אות חדשה!","🔁 New round with a new letter!"),3000,who?"bad":"info");

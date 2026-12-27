@@ -23,7 +23,6 @@ function goBack(){
   var stake=mode==="bot"?bb.slice(1).reduce(function(a,b){return a+(b||0)},0):0;
   var msg=mode==="tour"?tx("לצאת מהתחרות? דמי הכניסה לא יוחזרו.","Leave the tournament? The entry fee is not refunded."):stake?tx("לצאת מהמשחק? הסיבוב ייחשב כהפסד של "+stake+" גביעים.","Leave the game? The round counts as a loss of "+stake+" trophies."):tx("לצאת מהמשחק?","Leave the game?");
   if(!confirm(msg))return;
-  if(stake&&mode==="bot")addTro(-stake);
   clearTimeout(spinT);aiDone=true;stop();
   if(mode==="tour"){clearInterval(ttm);mode="";goTour();return}
  }
@@ -43,4 +42,4 @@ function gear2Open(){if(typeof musicBtn==="function")musicBtn();$("sn").textCont
 function gear2Back(){$("gear2m").classList.add("hide");$("gearm").classList.remove("hide")}
 // Tell the friend before leaving the room. emit and leave go out on the same
 // socket in this order, so "bye" arrives before the presence goes away.
-function leaveOnline(){if(typeof parkClear==="function")parkClear();clearInterval(ttm);clearTimeout(goneT);goneT=null;if(gr&&fOpp)gr.emit("bye",{n:myName}).catch(function(){});if(typeof fReset==="function"&&!fStarted)fReset();if(gr){try{gr.leave()}catch(e){}gr=null}mode="";stop()}
+function leaveOnline(){if(typeof unstakeRound==="function"&&mode==="on")unstakeRound();if(typeof parkClear==="function")parkClear();clearInterval(ttm);clearTimeout(goneT);goneT=null;if(gr&&fOpp)gr.emit("bye",{n:myName}).catch(function(){});if(typeof fReset==="function"&&!fStarted)fReset();if(gr){try{gr.leave()}catch(e){}gr=null}mode="";stop()}
