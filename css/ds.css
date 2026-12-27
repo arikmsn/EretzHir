@@ -248,3 +248,6 @@ body.ubg .topbar .gear small{color:#fff;text-shadow:-1.5px 0 var(--ink),1.5px 0 
 /* top bar labels: sharp ink, no shadow; on a picture a small white pill instead of a halo */
 .topbar .gear small{font-size:12px;font-weight:700;color:var(--ink);text-shadow:none;letter-spacing:0;transform:none;-webkit-font-smoothing:antialiased}
 body.ubg .topbar .gear small{color:var(--ink);text-shadow:none;background:rgba(255,255,255,.88);padding:1px 5px;border-radius:7px}
+/* the tournament list keeps its compact rows: icon beside the text, not cubes */
+#tlist .mode,#tlist .mode.wide{aspect-ratio:auto;flex-direction:row!important;gap:14px;padding:14px 12px!important;font-size:1.2rem;min-height:0!important}
+#tlist .mode .mic,#tlist .mode.wide .mic{width:48px;height:48px}

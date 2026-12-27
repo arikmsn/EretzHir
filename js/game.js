@@ -82,7 +82,9 @@ async function finish(p){
   $("who").textContent=names[p];
   scores=names.map(function(){return CATS.map(function(){return 0})});
   wrong=names.map(function(){return CATS.map(function(){return false})});
-  await judged;
+  var burst=typeof boom==="function"?boom():Promise.resolve();// the screen bursts while the judge finishes
+  await judged;await burst;
+  if($("s-game").classList.contains("hide"))return;
   var r=scoreAll(answers,L);scores=r.scores;wrong=r.wrong;
   // 👑 auto win (shop): the bots get 0 for this round and the bets go to the player
   if(autoWin)for(var b3=1;b3<names.length;b3++){scores[b3]=CATS.map(function(){return 0});wrong[b3]=CATS.map(function(){return false})}
