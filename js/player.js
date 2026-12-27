@@ -16,6 +16,7 @@ function saveName(){
 // Back button: each screen goes to its parent. Leaving a running round asks first,
 // and a round with trophies on it counts as lost (the bet is locked).
 var curScreen="s-open",PARENT={"s-name":"s-open","s-intro":"s-open","s-mode":"s-open","s-roul":"s-mode","s-online":"s-mode","s-train":"s-mode","s-tour":"s-mode","s-score":"s-mode","s-tres":"s-tour","s-game":"s-mode","s-shop":"s-mode"};
+function menuGo(){if(curScreen==="s-game"){goBack();return}show("s-mode")}
 function goBack(){
  var to=PARENT[curScreen]||"s-mode";
  if(curScreen==="s-game"){

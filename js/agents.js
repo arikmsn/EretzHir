@@ -62,15 +62,19 @@ function goRoul(){
 }
 function drawRChips(){
  var c=cap();
- $("rchips").innerHTML=RBETS.map(function(b){return '<button class="chip'+(roulBet===b?' on':'')+'"'+(roulBusy||b>c?' disabled':'')+' onclick="roulSetBet('+b+')">'+(b?b+' 🏆':'0')+'</button>'}).join("");
- $("rnote").textContent=c<RBETS[RBETS.length-1]?tx("❗ יש לך מספיק גביעים רק להימור של עד "+c+".","❗ You only have enough trophies to bet up to "+c+"."):"";
+ if(roulBet===null)roulBet=0;if(roulBet>c)roulBet=c;
+ $("rchips").innerHTML=betBox(roulBet,c,roulBusy,"roulSetBet");
+ $("rnote").textContent=c<500?tx("יש לך מספיק גביעים להימור של עד "+c+".","You have enough trophies to bet up to "+c+"."):"";
  $("rvh").textContent=tx("2. איך משחקים?","2. How do you play?");
  $("rvars").innerHTML=varChips(roulVar,roulBusy,"roulSetVar");
  var sp=$("rspin");sp.disabled=roulBet===null||roulVar===null||roulBusy;
- sp.textContent=roulBet===null?tx("בחרו קודם כמה גביעים ⬆","Pick a bet first ⬆"):roulVar===null?tx("בחרו רגיל או הפוך ⬆","Pick normal or reverse ⬆"):(roulBet?tx("▶️ שחק ("+roulBet+" 🏆)","▶️ Play ("+roulBet+" 🏆)"):tx("▶️ שחק","▶️ Play"));
+ sp.textContent=roulVar===null?tx("בחרו רגיל או הפוך ⬆","Pick normal or reverse ⬆"):(roulBet?tx("▶️ שחק ("+roulBet+" 🏆)","▶️ Play ("+roulBet+" 🏆)"):tx("▶️ שחק","▶️ Play"));
 }
 function roulSetVar(v){if(roulBusy)return;roulVar=v;drawRChips()}
-function roulSetBet(b){if(roulBusy||b>cap())return;roulBet=b;drawRChips()}
+function roulSetBet(b){if(roulBusy)return;roulBet=Math.max(0,Math.min(cap(),Math.round(b/5)*5));var v=$("betv");if(v)v.textContent=betText(roulBet);var sp=$("rspin");if(sp&&roulVar!==null)sp.textContent=roulBet?tx("▶️ שחק ("+roulBet+" 🏆)","▶️ Play ("+roulBet+" 🏆)"):tx("▶️ שחק","▶️ Play")}
+// The bet slider: 0 to the player's cap (at most 500), in steps of 5, with the value and the cap.
+function betText(v){return v?v+" 🏆":tx("בלי גביעים","No trophies")}
+function betBox(v,c,locked,fn){return '<div class="betbox"><div class="betv" id="betv">'+betText(v)+'</div><input type="range" class="betr" min="0" max="'+c+'" step="5" value="'+v+'"'+(locked||c===0?' disabled':'')+' oninput="'+fn+'(+this.value)"><div class="betends"><span>0</span><span>'+tx("מקסימום ","max ")+c+'</span></div></div>'}
 var roulSeq=0;
 function roulSpin(){
  if(roulBusy||roulBet===null||roulVar===null)return;

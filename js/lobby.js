@@ -38,13 +38,13 @@ function drawFriend(){
 }
 function drawBets(){
  var e=$("obets");if(!e)return;var c=cap(),locked=!!fOpp||fStarted;
- e.innerHTML=FBETS.map(function(b){return '<button class="chip'+(fBet===b?' on':'')+'"'+(locked||b>c?' disabled':'')+' onclick="fSetBet('+b+')">'+(b?b+' 🏆':'0')+'</button>'}).join("");
+ if(fBet>c)fBet=c;e.innerHTML=betBox(fBet||0,c,locked,"fSetBet");
  var v=$("ovars");if(v)v.innerHTML=varChips(fVar,fStarted||(!!fOpp&&fVar!==null),"fSetVar");
 }
 // Normal or reverse: chosen by the host and sent in the offer. A friend who joins
 // before the host chooses gets the offer right after the choice.
 function fSetVar(v){if(fStarted||(fOpp&&fVar!==null))return;fVar=v;drawBets();if(fOpp&&!parked)sendOffer()}
-function fSetBet(b){if(fOpp||fStarted||b>cap())return;fBet=b;drawBets()}
+function fSetBet(b){if(fOpp||fStarted)return;fBet=Math.max(0,Math.min(cap(),Math.round(b/5)*5));var v=$("betv");if(v)v.textContent=betText(fBet)}
 function inviteUrl(gid){
  var q=new URLSearchParams(location.search);q.set("g",gid);q.set("l",lang);
  return location.origin+location.pathname+"?"+q.toString();

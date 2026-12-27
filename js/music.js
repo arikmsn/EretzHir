@@ -21,10 +21,12 @@ function musicStart(){
  if(!musicOn||mGain||document.hidden||Object.keys(mHold).length)return;
  var a=audio();if(!a)return;
  mGain=a.createGain();mGain.gain.setValueAtTime(.0001,a.currentTime);mGain.gain.exponentialRampToValueAtTime(mLevel(),a.currentTime+1.2);
- var lp=a.createBiquadFilter();lp.type="lowpass";lp.frequency.value=4200;
- // a limiter: loud, but never breaks up at full volume
- var lim=a.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=4;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.25;
- mGain.connect(lp);lp.connect(lim);lim.connect(a.destination);mGain._lp=lp;lp._lim=lim;
+ // master chain: a gentle low-pass, a compressor (loud, never breaking up) and a short reverb send
+ var lp=a.createBiquadFilter();lp.type="lowpass";lp.frequency.value=7000;
+ var lim=a.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.2;
+ var rv=a.createConvolver();rv.buffer=mImpulse(a);var rg=a.createGain();rg.gain.value=.22;
+ mGain.connect(lp);lp.connect(lim);lim.connect(a.destination);lp.connect(rg);rg.connect(rv);rv.connect(lim);
+ mGain._lp=lp;lp._lim=lim;lp._rv=rv;lp._rg=rg;
  mNext=a.currentTime+.05;mStep=0;
  mTimer=setInterval(musicTick,250);musicTick();
 }
@@ -32,9 +34,24 @@ function musicStart(){
 // Each style has chords (Hz), the length of one chord in seconds, and play(t,ch,len,h), which
 // schedules one chord's notes from time t. h has the small sound makers below.
 EN["🎶 סוג מוזיקה"]="🎶 Music style";
-var mStyle="calm";try{mStyle=localStorage.getItem("ei_mstyle")||"calm"}catch(e){}
+var mStyle="upbeat";try{mStyle=localStorage.getItem("ei_mstyle")||"upbeat"}catch(e){}
 var M_ARP=[0,1,2,3,2,1,2,3];
+// upbeat: 120 a minute, C major, an 8-chord loop (16 s), a written 2-bar melody per chord pair,
+// kick/snare/hats with a light swing, an octave-bouncing bass and a soft pad. The default.
+var UP_CH=[[130.8,164.8,196,261.6],[98,123.5,146.8,196],[110,130.8,164.8,220],[87.3,110,130.8,174.6],[130.8,164.8,196,261.6],[98,123.5,146.8,196],[87.3,110,130.8,174.6],[98,123.5,146.8,196]];
+var UP_MEL=[[0,2,4,7,4,2,0,null],[-3,-1,0,2,0,-1,-3,null],[-2,0,2,4,2,0,-2,null],[-4,-2,0,2,0,-2,-4,null],[4,4,7,4,2,0,2,4],[-1,-1,2,-1,0,-3,0,null],[3,3,5,3,2,0,2,null],[-1,0,2,4,7,4,2,0]];
+var UP_BASS=[0,0,12,0,7,0,12,10];
+var MAJ=[0,2,4,5,7,9,11];
+function degHz(base,deg){var o=Math.floor(deg/7),i=((deg%7)+7)%7;return base*Math.pow(2,o+MAJ[i]/12)}
 var M_STYLES={
+ upbeat:{he:"🎉 קצבית",en:"🎉 Upbeat",len:2,
+  chords:UP_CH,
+  play:function(t,ch,len,h,step){var b=len/4,sw=b*.06,k=step%8;
+   for(var i=0;i<8;i++){var tt=t+i*b/2+(i%2?sw:0);h.hat(tt,i%2?.035:.055);if(i===0||i===4||(k%2&&i===7))h.kick(tt,.75);if(i===2||i===6)h.snare(tt,.3)}
+   for(var j=0;j<8;j++){var tb=t+j*b/2+(j%2?sw:0);h.note("triangle",ch[0]/2*Math.pow(2,UP_BASS[j]/12),tb,.16,b*.45,.004)}
+   UP_MEL[k].forEach(function(d,j){if(d===null)return;var tm=t+j*b/2+(j%2?sw:0);h.note("square",degHz(523.25,d),tm,.035,b*.42,.004);h.note("triangle",degHz(523.25,d),tm,.06,b*.5,.004)});
+   ch.forEach(function(f,i){h.pad("sawtooth",f,t,len,.012,(i-1.5)*5)});
+   if(k===3||k===7)h.note("sine",ch[2]*4,t+b*3,.03,b*1.2,.01)}},
  calm:{he:"🌙 רגועה",en:"🌙 Calm",len:4,
   chords:M_CHORDS,
   play:function(t,ch,len,h){var beat=len/4;
@@ -68,6 +85,10 @@ var M_STYLES={
    mel.forEach(function(m,j){if(m>=0)h.note("square",ch[m]*4,t+j*beat/2,.025,.16,.003)});
    ch.forEach(function(f){h.pad("sine",f*2,t,len,.018,0)})}}
 };
+// A 1.1 s reverb impulse: noise that dies away (made once per sample rate).
+var mImp=null;
+function mImpulse(a){if(mImp&&mImp.sampleRate===a.sampleRate)return mImp;var len=Math.floor(a.sampleRate*1.1),b=a.createBuffer(2,len,a.sampleRate);
+ for(var ch=0;ch<2;ch++){var d=b.getChannelData(ch);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}mImp=b;return b}
 // Sound makers for one style: note, pad (a held chord note), kick, snare, hat (short noise).
 var mNoise=null;
 function mHelpers(a){
@@ -76,9 +97,9 @@ function mHelpers(a){
  var noise=function(t,peak,len,type,freq){var n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=mNoise;f.type=type;f.frequency.value=freq;env(g,t,peak,len,.002);n.connect(f);f.connect(g);g.connect(mGain);n.start(t,Math.random()*.5);n.stop(t+len+.02)};
  return{
   note:function(type,f,t,peak,len,attack){var o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;env(g,t,peak,len,attack);o.connect(g);g.connect(mGain);o.start(t);o.stop(t+len+.05)},
-  pad:function(type,f,t,len,peak,det){var o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;o.detune.value=det||0;
+  pad:function(type,f,t,len,peak,det){var o=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1400;o.type=type;o.frequency.value=f;o.detune.value=det||0;
    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+Math.min(.9,len/3));g.gain.setValueAtTime(peak,t+len-.4);g.gain.exponentialRampToValueAtTime(.0001,t+len+.4);
-   o.connect(g);g.connect(mGain);o.start(t);o.stop(t+len+.5)},
+   o.connect(lp);lp.connect(g);g.connect(mGain);o.start(t);o.stop(t+len+.5)},
   kick:function(t,peak){var o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);env(g,t,peak,.2,.003);o.connect(g);g.connect(mGain);o.start(t);o.stop(t+.25)},
   snare:function(t,peak){noise(t,peak,.15,"bandpass",1800)},
   hat:function(t,peak){noise(t,peak,.04,"highpass",7000)}
@@ -88,7 +109,7 @@ function musicTick(){
  var a=actx;if(!a||!mGain)return;
  var st=M_STYLES[mStyle]||M_STYLES.calm,h=mHelpers(a);
  while(mNext<a.currentTime+.6){
-  var ch=st.chords[mStep%st.chords.length];st.play(mNext,ch,st.len,h);
+  var ch=st.chords[mStep%st.chords.length];st.play(mNext,ch,st.len,h,mStep);
   mNext+=st.len;mStep++;
  }
 }
@@ -97,7 +118,7 @@ function musicSetStyle(k){if(!M_STYLES[k])return;mStyle=k;try{localStorage.setIt
 function musicStop(){
  if(!mGain)return;clearInterval(mTimer);mTimer=null;
  var g=mGain,a=actx;mGain=null;
- try{g.gain.cancelScheduledValues(a.currentTime);g.gain.setValueAtTime(Math.max(.0001,g.gain.value),a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.35);setTimeout(function(){try{g.disconnect();g._lp.disconnect();g._lp._lim.disconnect()}catch(e){}},600)}catch(e){}
+ try{g.gain.cancelScheduledValues(a.currentTime);g.gain.setValueAtTime(Math.max(.0001,g.gain.value),a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.35);setTimeout(function(){try{g.disconnect();g._lp.disconnect();g._lp._lim.disconnect();g._lp._rv.disconnect();g._lp._rg.disconnect()}catch(e){}},600)}catch(e){}
 }
 function musicPause(why){mHold[why]=1;musicStop()}
 function musicResume(why){delete mHold[why];if(!Object.keys(mHold).length)setTimeout(musicStart,300)}

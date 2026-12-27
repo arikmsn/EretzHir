@@ -371,32 +371,32 @@ function scream(ctx){
 var CLOWN_N=3,CLOWN_UP=1400,CLOWN_DOWN=800;
 var CLOWN_SVG='<svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg">'+
  // body: purple suit with yellow dots, white collar
- '<path d="M60 380 L80 250 Q150 225 220 250 L240 380 Z" fill="#8e44ad" stroke="#4a1f63" stroke-width="5"/>'+
- '<g fill="#ffd600"><circle cx="110" cy="300" r="9"/><circle cx="160" cy="280" r="9"/><circle cx="190" cy="330" r="9"/><circle cx="125" cy="350" r="9"/><circle cx="205" cy="280" r="7"/></g>'+
- '<path d="M70 250 l20 18 l20 -16 l20 18 l20 -16 l20 18 l20 -16 l20 18 l20 -16 l20 16 l-4 -22 q-80 -25 -160 0 z" fill="#fff" stroke="#c9c9d6" stroke-width="3"/>'+
+ '<path d="M60 380 L80 250 Q150 225 220 250 L240 380 Z" fill="#9b6cff" stroke="#1f1b3a" stroke-width="6"/>'+
+ '<g fill="#ffc83d"><circle cx="110" cy="300" r="9"/><circle cx="160" cy="280" r="9"/><circle cx="190" cy="330" r="9"/><circle cx="125" cy="350" r="9"/><circle cx="205" cy="280" r="7"/></g>'+
+ '<path d="M70 250 l20 18 l20 -16 l20 18 l20 -16 l20 18 l20 -16 l20 18 l20 -16 l20 16 l-4 -22 q-80 -25 -160 0 z" fill="#fff" stroke="#1f1b3a" stroke-width="4"/>'+
  // hair: orange and red curls
- '<g fill="#ff7a10" stroke="#b24a00" stroke-width="3"><circle cx="62" cy="140" r="30"/><circle cx="50" cy="180" r="26"/><circle cx="238" cy="140" r="30"/><circle cx="250" cy="180" r="26"/></g>'+
- '<g fill="#e32d3d"><circle cx="75" cy="112" r="20"/><circle cx="225" cy="112" r="20"/></g>'+
+ '<g fill="#ff8a3d" stroke="#1f1b3a" stroke-width="4"><circle cx="62" cy="140" r="30"/><circle cx="50" cy="180" r="26"/><circle cx="238" cy="140" r="30"/><circle cx="250" cy="180" r="26"/></g>'+
+ '<g fill="#ff5a5a"><circle cx="75" cy="112" r="20"/><circle cx="225" cy="112" r="20"/></g>'+
  // face
- '<ellipse cx="150" cy="160" rx="78" ry="86" fill="#fffaf2" stroke="#3a2a2a" stroke-width="5"/>'+
+ '<ellipse cx="150" cy="160" rx="78" ry="86" fill="#fff6ea" stroke="#1f1b3a" stroke-width="6"/>'+
  // hat with stripes and a pompom
- '<path d="M95 92 L150 8 L205 92 Z" fill="#3a7bf5" stroke="#1d33a3" stroke-width="5"/>'+
- '<path d="M110 70 L190 70 M124 48 L176 48 M137 28 L163 28" stroke="#ffd600" stroke-width="8"/>'+
- '<circle cx="150" cy="10" r="13" fill="#ff4fa3" stroke="#9c1a5e" stroke-width="3"/>'+
+ '<path d="M95 92 L150 8 L205 92 Z" fill="#3f8cff" stroke="#1f1b3a" stroke-width="6"/>'+
+ '<path d="M110 70 L190 70 M124 48 L176 48 M137 28 L163 28" stroke="#1f1b3a" stroke-width="8"/>'+
+ '<circle cx="150" cy="10" r="13" fill="#ff6fae" stroke="#1f1b3a" stroke-width="4"/>'+
  // eyes with blue make-up
- '<path d="M100 118 L120 100 L140 118 Z M160 118 L180 100 L200 118 Z" fill="#3a7bf5"/>'+
- '<ellipse cx="120" cy="140" rx="17" ry="21" fill="#fff" stroke="#3a2a2a" stroke-width="4"/><ellipse cx="180" cy="140" rx="17" ry="21" fill="#fff" stroke="#3a2a2a" stroke-width="4"/>'+
- '<circle cx="124" cy="146" r="8" fill="#1b1b1b"/><circle cx="176" cy="146" r="8" fill="#1b1b1b"/><circle cx="127" cy="142" r="2.5" fill="#fff"/><circle cx="179" cy="142" r="2.5" fill="#fff"/>'+
+ '<path d="M100 118 L120 100 L140 118 Z M160 118 L180 100 L200 118 Z" fill="#3f8cff"/>'+
+ '<ellipse cx="120" cy="140" rx="17" ry="21" fill="#fff" stroke="#1f1b3a" stroke-width="4"/><ellipse cx="180" cy="140" rx="17" ry="21" fill="#fff" stroke="#1f1b3a" stroke-width="4"/>'+
+ '<circle cx="124" cy="146" r="8" fill="#1f1b3a"/><circle cx="176" cy="146" r="8" fill="#1f1b3a"/><circle cx="127" cy="142" r="2.5" fill="#fff"/><circle cx="179" cy="142" r="2.5" fill="#fff"/>'+
  // red nose and big smile
- '<circle cx="150" cy="178" r="20" fill="#e32d3d" stroke="#9c1222" stroke-width="3"/><circle cx="143" cy="171" r="6" fill="#ff9a9a"/>'+
- '<path d="M95 200 Q150 260 205 200 Q150 232 95 200 Z" fill="#e32d3d" stroke="#9c1222" stroke-width="4"/>'+
- '<path d="M118 214 Q150 236 182 214" fill="none" stroke="#fff" stroke-width="5"/>'+
- '<circle cx="98" cy="195" r="11" fill="#ff8fb0" opacity=".7"/><circle cx="202" cy="195" r="11" fill="#ff8fb0" opacity=".7"/>'+
+ '<circle cx="150" cy="178" r="20" fill="#ff5a5a" stroke="#1f1b3a" stroke-width="4"/><circle cx="143" cy="171" r="6" fill="#ffffff"/>'+
+ '<path d="M95 200 Q150 260 205 200 Q150 232 95 200 Z" fill="#ff5a5a" stroke="#1f1b3a" stroke-width="4"/>'+
+ '<path d="M118 214 Q150 236 182 214" fill="none" stroke="#1f1b3a" stroke-width="6"/>'+
+ '<circle cx="98" cy="195" r="11" fill="#ffb3c7" opacity=".7"/><circle cx="202" cy="195" r="11" fill="#ffb3c7" opacity=".7"/>'+
  // arm with a pencil (it moves while he writes)
- '<g class="carm"><path d="M215 300 Q258 270 262 225" stroke="#8e44ad" stroke-width="26" stroke-linecap="round" fill="none"/>'+
- '<circle cx="262" cy="222" r="17" fill="#fffaf2" stroke="#3a2a2a" stroke-width="4"/>'+
- '<g transform="rotate(-35 262 222)"><rect x="252" y="140" width="20" height="78" fill="#ffd600" stroke="#8a6d00" stroke-width="3"/>'+
- '<rect x="252" y="132" width="20" height="12" fill="#ff8fb0" stroke="#9c1a5e" stroke-width="3"/><path d="M252 218 L262 242 L272 218 Z" fill="#f3d2a2" stroke="#8a6d00" stroke-width="3"/><path d="M258 232 L262 242 L266 232 Z" fill="#333"/></g></g>'+
+ '<g class="carm"><path d="M215 300 Q258 270 262 225" stroke="#1f1b3a" stroke-width="26" stroke-linecap="round" fill="none"/>'+
+ '<circle cx="262" cy="222" r="17" fill="#fff6ea" stroke="#1f1b3a" stroke-width="4"/>'+
+ '<g transform="rotate(-35 262 222)"><rect x="252" y="140" width="20" height="78" fill="#ffc83d" stroke="#1f1b3a" stroke-width="4"/>'+
+ '<rect x="252" y="132" width="20" height="12" fill="#ffb3c7" stroke="#1f1b3a" stroke-width="4"/><path d="M252 218 L262 242 L272 218 Z" fill="#ffd9a8" stroke="#1f1b3a" stroke-width="4"/><path d="M258 232 L262 242 L266 232 Z" fill="#1f1b3a"/></g></g>'+
  '</svg>';
 function clownChaos(){
  var c=$("clownx"),h="",marks="!?!?‼⁉?!";

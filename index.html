@@ -50,7 +50,7 @@
  <div class="card">
   <h2>🎰 רולטת שחקן</h2>
   <p class="mut">הרולטה בוחרת סוכן AI אקראי, כל אחד ברמה אחרת ועם אישיות משלו. מול מי שהיא נופלת, נגדו משחקים.</p>
-  <div class="rstep"><b>1. על כמה גביעים משחקים?</b><div class="chips" id="rchips"></div><p class="mut rnote" id="rnote"></p></div>
+  <div class="rstep"><b>1. על כמה גביעים משחקים?</b><div id="rchips"></div><p class="mut rnote" id="rnote"></p></div>
   <div class="rstep"><b id="rvh"></b><div class="chips" id="rvars"></div></div>
   <button class="big" id="rspin" onclick="roulSpin()" disabled>▶️ שחק</button>
  </div>
@@ -74,12 +74,9 @@
  </div>
 </section>
 </main>
-<button id="gear" class="gear hide" onclick="gearOpen()" aria-label="הגדרות"><img src="img/icons/settings.svg" alt=""></button>
-<button id="back" class="gear back hide" onclick="goBack()" aria-label="חזרה"><img src="img/icons/back.svg" alt=""></button>
-<button id="help" class="gear help hide" onclick="rulesOpen()" aria-label="כללי המשחק"><img src="img/icons/help.svg" alt=""></button>
-<button id="shopb" class="gear shopb hide" onclick="goShop()" aria-label="חנות"><img src="img/icons/shop.svg" alt=""></button>
+<header id="topbar" class="topbar hide"><button id="back" class="gear back hide" onclick="goBack()" aria-label="חזרה"><img src="img/icons/back.svg" alt=""><small>חזרה</small></button><button id="menub" class="gear menu" onclick="menuGo()" aria-label="תפריט"><img src="img/icons/home.svg" alt=""><small>תפריט</small></button><button id="help" class="gear help hide" onclick="rulesOpen()" aria-label="כללי המשחק"><img src="img/icons/help.svg" alt=""><small>עזרה</small></button><button id="shopb" class="gear shopb hide" onclick="goShop()" aria-label="חנות"><img src="img/icons/shop.svg" alt=""><small>חנות</small></button><button id="gear" class="gear hide" onclick="gearOpen()" aria-label="הגדרות"><img src="img/icons/settings.svg" alt=""><small>הגדרות</small></button><span class="tgrow"></span><div id="tbadge" class="tbadge hide">🏆 <b id="tn">50</b></div></header>
 <div id="rulesm" class="modal hide" onclick="if(event.target===this)this.classList.add('hide')"><div class="card"><h2>📜 כללי המשחק</h2><ol id="rulesl" class="rules"></ol><button class="big" onclick="$('rulesm').classList.add('hide')">סגור</button></div></div>
-<div id="tbadge" class="tbadge hide">🏆 <b id="tn">50</b></div>
+
 <div id="leftm" class="modal hide"><div class="card"><h2 id="leftt"></h2><p id="leftp" class="mut"></p><button id="leftb" class="big" onclick="leftOk()"></button></div></div>
 <div id="parkm" class="modal hide"><div class="card"><h2 id="parkt"></h2><p id="parkp" class="mut"></p><div id="parkb" class="row" style="flex-wrap:wrap"></div></div></div>
 <div id="jumpm" class="modal hide"><div class="card" id="jumpv"></div></div>
