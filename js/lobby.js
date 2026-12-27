@@ -44,7 +44,7 @@ function drawBets(){
 // Normal or reverse: chosen by the host and sent in the offer. A friend who joins
 // before the host chooses gets the offer right after the choice.
 function fSetVar(v){if(fStarted||(fOpp&&fVar!==null))return;fVar=v;drawBets();if(fOpp&&!parked)sendOffer()}
-function fSetBet(b){if(fOpp||fStarted)return;fBet=Math.max(0,Math.min(cap(),Math.round(b/5)*5));var v=$("betv");if(v)v.textContent=betText(fBet)}
+function fSetBet(b){if(fOpp||fStarted)return;fBet=Math.max(0,Math.min(cap(),Math.round(b/5)*5));var v=$("betv-fSetBet");if(v)v.textContent=betText(fBet)}
 function inviteUrl(gid){
  var q=new URLSearchParams(location.search);q.set("g",gid);q.set("l",lang);
  return location.origin+location.pathname+"?"+q.toString();

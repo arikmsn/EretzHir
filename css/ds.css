@@ -236,3 +236,15 @@ body.ubg,body.ubg.sea,body.ubg.blue{background:transparent!important}
 body.ubg .topbar{background:transparent;border-bottom:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 body.ubg .topbar::before{display:none}
 body.ubg .topbar .gear small{color:#fff;text-shadow:-1.5px 0 var(--ink),1.5px 0 var(--ink),0 -1.5px var(--ink),0 1.5px var(--ink),0 2px 0 var(--ink)}
+/* cube tiles: three a row on a phone, five a row on wider screens */
+.modes{grid-template-columns:repeat(3,1fr)!important;gap:10px!important}
+.mode,.mode.wide{aspect-ratio:1;min-height:0!important;padding:8px 4px!important;font-size:1.02rem;line-height:1.15;gap:7px;flex-direction:column!important;grid-column:auto!important}
+.mode .mic,.mode.wide .mic{width:46px;height:46px}
+@media (min-width:720px){.modes{grid-template-columns:repeat(5,1fr)!important}.modes .mode,.modes .mode.wide{grid-column:auto!important;font-size:1.1rem;min-height:0!important}.mode .mic,.mode.wide .mic{width:56px;height:56px}}
+/* the shop: three a row everywhere */
+.shop{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+.sitem{padding:10px 6px!important;font-size:.9rem}
+.sitem .sname,.sitem b{font-size:.95rem}
+/* top bar labels: sharp ink, no shadow; on a picture a small white pill instead of a halo */
+.topbar .gear small{font-size:12px;font-weight:700;color:var(--ink);text-shadow:none;letter-spacing:0;transform:none;-webkit-font-smoothing:antialiased}
+body.ubg .topbar .gear small{color:var(--ink);text-shadow:none;background:rgba(255,255,255,.88);padding:1px 5px;border-radius:7px}

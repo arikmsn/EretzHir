@@ -28,7 +28,9 @@ async function tourEnd(){
  tension(false);tLeft=0;drawItems();
  document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});
  var L=T.L,mine=CATS.map(function(c,k){return cellStr($("a"+k).value)});
+ var burst=typeof boom==="function"?boom():Promise.resolve();// the screen bursts while the judge works
  await vcheck(mine,L);
+ await burst;
  if(mode!=="tour")return;
  T.ans[0]=mine;
  // the other players misspell some words, like real people (the round letter stays in place)

@@ -73,16 +73,16 @@ async function finish(p){
   botsErr(p);mixBots();
   for(var b=1;b<names.length;b++)answers[b]=window._bot[b];
   document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});
+  var L=$("letter").textContent,judged=vcheck(answers[0],L);// the judge works while the grace seconds run
   // The player finished first: the bots get GRACE_S seconds, with a countdown on screen.
   if(p===0&&!autoWin&&tfin.some(function(t,b){return b>0&&t>sec})){
    document.querySelectorAll("#bots .mut").forEach(function(e){e.textContent=tx("מסיים לכתוב...","Finishing up...")});
    await new Promise(function(r){graceStart(graceMine(names[1],names.length>2),r)});
    if($("s-game").classList.contains("hide"))return}
   $("who").textContent=names[p];
-  var L=$("letter").textContent;
   scores=names.map(function(){return CATS.map(function(){return 0})});
   wrong=names.map(function(){return CATS.map(function(){return false})});
-  await vcheck(answers[0],L);
+  await judged;
   var r=scoreAll(answers,L);scores=r.scores;wrong=r.wrong;
   // 👑 auto win (shop): the bots get 0 for this round and the bets go to the player
   if(autoWin)for(var b3=1;b3<names.length;b3++){scores[b3]=CATS.map(function(){return 0});wrong[b3]=CATS.map(function(){return false})}

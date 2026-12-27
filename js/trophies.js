@@ -1,5 +1,5 @@
 function drawTro(){$("tn").textContent=tro}
-function addTro(d){tro=Math.max(-50,tro+d);try{localStorage.setItem("ei_tro",tro)}catch(e){}drawTro()}
+function addTro(d){d=+d||0;tro=Math.max(-50,tro+d);try{localStorage.setItem("ei_tro",tro)}catch(e){}drawTro()}
 // force: "win" / "lose" (👑 auto win from the shop) instead of comparing the points
 // The bet is taken at the start of every round (stakeRound) and comes back at its end (settle):
 // a win returns it twice, a tie returns it once, a loss returns nothing. roundStaked is what was
