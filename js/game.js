@@ -71,7 +71,12 @@ async function finish(p){
   stop();aiDone=true;
   answers=[CATS.map(function(c,k){return cellStr($("a"+k).value)})];
   botsErr(p);mixBots();
-  for(var b=1;b<names.length;b++)answers[b]=window._bot[b];
+  // a bot that had not finished has written only the part its time allows (top to bottom);
+  // the 3 grace seconds count when the player finished first
+  var end=sec+(p===0?GRACE_S:0);
+  for(var b=1;b<names.length;b++){var row=window._bot[b].slice();
+   if(b!==p&&tfin[b]>end){var have=row.filter(Boolean).length,keep=Math.round(have*Math.min(1,end/tfin[b])),n=0;row=row.map(function(w){if(!w)return w;n++;return n<=keep?w:""})}
+   answers[b]=row}
   document.querySelectorAll("#mine input").forEach(function(i){i.disabled=true});
   var L=$("letter").textContent,judged=vcheck(answers[0],L);// the judge works while the grace seconds run
   // The player finished first: the bots get GRACE_S seconds, with a countdown on screen.

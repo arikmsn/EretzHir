@@ -12,16 +12,16 @@
 // add time to the bot (stop) or make it start writing again (del).
 EN["חנות"]="Shop";
 var SHOP=[
- {id:"hint",e:"💡",p:5,he:"רמז",en:"Hint",dh:"כותב לך מילה נכונה בתיבה ריקה",de:"Writes a correct word in an empty box"},
- {id:"stop",e:"🛑",p:15,he:"עצירה",en:"Freeze",dh:"היריב לא יכול לכתוב 5 שניות",de:"Your opponent can't write for 5 seconds"},
- {id:"del",e:"🗑️",p:20,he:"מחיקה",en:"Erase",dh:"מוחק את כל המילים שהיריב כתב",de:"Erases every word your opponent wrote"},
- {id:"mix",e:"🌀",p:15,he:"ערבוב",en:"Scramble",dh:"שתי המילים הבאות שהיריב כותב מתערבבות (תפוח ← פתוח)",de:"Your opponent's next two words get their letters mixed"},
- {id:"jump",e:"😱",p:10,he:"ג'מפסקר",en:"Jumpscare",dh:"תמונה מפחידה שבחרת קופצת ליריב על כל המסך, עם צעקה",de:"A scary picture you chose jumps onto your opponent's whole screen, with a scream"},
- {id:"clown",e:"🤡",p:20,he:"ליצן עוזר",en:"Helper clown",dh:"ליצן מופיע וכותב לך 3 מילים נכונות בתיבות ריקות",de:"A clown pops up and writes 3 correct words in your empty boxes"},
- {id:"rr",e:"🔁",p:50,he:"סבב חדש",en:"New round",dh:"הסיבוב מתחיל מחדש עם אות חדשה, מול אותו יריב",de:"The round starts again with a new letter, against the same opponent"},
- {id:"easy",e:"🐣",p:50,he:"החלפה לבוט מתחיל",en:"Swap to a beginner bot",dh:"ברולטת שחקן: היריב מתחלף לבוט ברמת מתחיל",de:"Player Roulette: your opponent changes to a beginner bot"},
- {id:"time",e:"⏰",p:10,he:"עוד 10 שניות",en:"10 more seconds",dh:"בתחרויות: לוחצים על ⏰ ומקבלים עוד 10 שניות. פעם אחת בכל סיבוב",de:"Tournaments: tap ⏰ for 10 more seconds. Once per round"},
- {id:"win",e:"👑",p:50,he:"ניצחון אוטומטי",en:"Auto win",dh:"הסיבוב נגמר מיד בניצחון שלך",de:"The round ends now and you win it"}
+ {id:"hint",e:"💡",p:5,he:"רמז",en:"Hint",dh:"מילה נכונה בתיבה ריקה",de:"A correct word in an empty box"},
+ {id:"stop",e:"🛑",p:15,he:"עצירה",en:"Freeze",dh:"היריב קפוא 5 שניות",de:"Opponent frozen 5 seconds"},
+ {id:"del",e:"🗑️",p:20,he:"מחיקה",en:"Erase",dh:"מוחק את מילות היריב",de:"Erases the opponent's words"},
+ {id:"mix",e:"🌀",p:15,he:"ערבוב",en:"Scramble",dh:"2 המילים הבאות של היריב מתערבבות",de:"Opponent's next 2 words get mixed"},
+ {id:"jump",e:"😱",p:10,he:"ג'מפסקר",en:"Jumpscare",dh:"תמונה מפחידה קופצת ליריב, עם צעקה",de:"A scary picture jumps at the opponent, with a scream"},
+ {id:"clown",e:"🤡",p:20,he:"ליצן עוזר",en:"Helper clown",dh:"ליצן כותב לך 3 מילים נכונות",de:"A clown writes you 3 correct words"},
+ {id:"rr",e:"🔁",p:50,he:"סבב חדש",en:"New round",dh:"סיבוב מחדש עם אות חדשה",de:"The round restarts with a new letter"},
+ {id:"easy",e:"🐣",p:50,he:"החלפה לשחקן מתחיל",en:"Swap to a beginner",dh:"ברולטה: היריב מתחלף למתחיל",de:"Roulette: opponent becomes a beginner"},
+ {id:"time",e:"⏰",p:10,he:"עוד 10 שניות",en:"10 more seconds",dh:"בתחרויות: עוד 10 שניות, פעם בסיבוב",de:"Tournaments: 10 more seconds, once a round"},
+ {id:"win",e:"👑",p:50,he:"ניצחון אוטומטי",en:"Auto win",dh:"הסיבוב נגמר עכשיו בניצחונך",de:"The round ends now, you win"}
 ];
 var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,mix:0,jump:0,clown:0,rr:0,easy:0,win:0,time:0},cool={},coolT={},frzT=null,fxT=null;
 try{var iv=JSON.parse(localStorage.getItem("ei_inv")||"{}");SHOP.forEach(function(it){inv[it.id]=Math.max(0,parseInt(iv[it.id])||0)})}catch(e){}
@@ -141,10 +141,10 @@ function useEasy(){
   window._lines[b]="";
   tfin[b]=sec+f.t0+Math.floor(Math.random()*f.dt);tfin0[b]=tfin[b]-sec;
   var card=$("bots").children[b-1];
-  if(card)card.innerHTML='<b>'+foeAv(f)+' '+esc(names[b])+'</b><div class="mut">'+tx("🐣 בוט מתחיל, מתחיל לכתוב...","🐣 Beginner bot, starting to write...")+'</div><div class="line" id="bl'+b+'"></div>';
+  if(card)card.innerHTML='<b>'+foeAv(f)+' '+esc(names[b])+'</b><div class="mut">'+tx("🐣 שחקן מתחיל, מתחיל לכתוב...","🐣 Beginner bot, starting to write...")+'</div><div class="line" id="bl'+b+'"></div>';
  }
- if(!did){fxShow(tx("🐣 היריב כבר בוט מתחיל.","🐣 Your opponent is already a beginner bot."),2500,"info");return false}
- fxShow(tx("🐣 היריב התחלף לבוט מתחיל!","🐣 Your opponent is now a beginner bot!"),2500,"info");
+ if(!did){fxShow(tx("🐣 היריב כבר שחקן מתחיל.","🐣 Your opponent is already a beginner bot."),2500,"info");return false}
+ fxShow(tx("🐣 היריב התחלף לשחקן מתחיל!","🐣 Your opponent is now a beginner bot!"),2500,"info");
  return true;
 }
 function useWin(){
