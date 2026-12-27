@@ -1,173 +1,172 @@
-/* Design system "ארץ עיר": tokens and the cube recipe, applied to the game.
-   Source of truth: the design system artifact (tokens.json, README). Loads after style.css and
-   theme.css and overrides their look; the pictures (sea scene, agents, clown) are not touched.
-   The cube: one hue in 4 steps (300 top, 500 body, 700 bottom facet, 900 extrusion),
-   four facets, a 6px extrusion, a gloss band and a specular dot; pressed = down 5px. */
+/* Design system "ארץ עיר", direction C: paper and stickers.
+   Cream paper with a fine grain and dots; every control is a sticker: one flat color, a thick ink
+   outline (3.5px), a hard shadow with no blur (0 8px 0 ink), a thin white gloss bar. Icons are round
+   stickers with a white rim, slightly tilted. No gradients, no glow, no blur.
+   Loads after style.css and theme.css and overrides their look. */
 
 :root{
- --bg-950:#070e38;--bg-900:#0c1754;--bg-800:#15256f;--bg-700:#1e338f;--bg-600:#2a47b4;
- --panel:#1a2b7a;--panel-edge:#0b1446;--ink:#ffffff;--ink-muted:#b9c6ff;--ink-outline:#0e1d5e;--ink-on-gold:#4a3200;
- --field:#0a1346;--field-border:#2c45ad;
- --red-300:#ff6b6b;--red-500:#ea3443;--red-700:#b3151f;--red-900:#7a0a12;
- --orange-300:#ffb34d;--orange-500:#ff7f1f;--orange-700:#c24d00;--orange-900:#853400;
- --yellow-300:#ffe86b;--yellow-500:#ffc61a;--yellow-700:#c28f00;--yellow-900:#8a6400;
- --green-300:#7df28c;--green-500:#32c65a;--green-700:#1a8a3a;--green-900:#0f5f27;
- --cyan-300:#84e6ff;--cyan-500:#26b9f3;--cyan-700:#0c73ad;--cyan-900:#074f78;
- --blue-300:#86adff;--blue-500:#3b6cf6;--blue-700:#1f41b8;--blue-900:#142c80;
- --purple-300:#d6a2ff;--purple-500:#9d4ff5;--purple-700:#6221b5;--purple-900:#43167d;
- --pink-300:#ff9fd3;--pink-500:#ff4fa6;--pink-700:#bb1d6b;--pink-900:#82124a;
- --gold-300:#fff0a0;--gold-500:#ffcc33;--gold-700:#d29a00;--gold-900:#8f6600;
- --slate-300:#9aa8c7;--slate-500:#5f6e92;--slate-700:#3a4663;--slate-900:#232b40;
- --radius-sm:10px;--radius-md:14px;--radius-lg:20px;--radius-xl:28px;
- --glow-gold:0 0 0 3px var(--gold-500),0 0 28px rgba(255,204,51,.7);
+ --paper:#f6efe3;--paper-2:#ede4d3;--paper-3:#e3d8c3;--ink:#1f1b3a;--ink-soft:#6b6686;--ink-faint:#9a95b0;
+ --red:#ff5a5a;--orange:#ff8a3d;--yellow:#ffc83d;--gold:#ffc83d;--green:#39c96b;--cyan:#38c6e6;--blue:#3f8cff;--purple:#9b6cff;--pink:#ff6fae;--grey:#dfe3f0;
+ --line:3.5px;--drop:8px;--radius-sm:12px;--radius-md:16px;--radius-lg:20px;--radius-xl:26px;
+ --ts-white:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink),1px 1px 0 var(--ink);
+ --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E");
 }
 /* the old theme's variables take the new palette, so anything left in theme.css matches */
-:root:root:root{--card:var(--panel);--tx:var(--ink);--mut:var(--ink-muted);--bd:var(--bg-600);--ac:var(--green-500);--ac2:var(--blue-500);--ok:var(--green-500);
- --r1:var(--red-300);--r2:var(--red-500);--r3:var(--red-900);--o1:var(--orange-300);--o2:var(--orange-500);--o3:var(--orange-900);
- --y1:var(--yellow-300);--y2:var(--yellow-500);--y3:var(--yellow-900);--g1:var(--green-300);--g2:var(--green-500);--g3:var(--green-900);
- --b1:var(--cyan-300);--b2:var(--cyan-500);--b3:var(--cyan-900);--u1:var(--blue-300);--u2:var(--blue-500);--u3:var(--blue-900);--p1:var(--purple-300);--p2:var(--purple-500);--p3:var(--purple-900)}
+:root:root:root{--bg:var(--paper);--card:#fff;--tx:var(--ink);--mut:var(--ink-soft);--bd:var(--ink);--ac:var(--green);--ac2:var(--blue);--ok:var(--green);
+ --r1:var(--red);--r2:var(--red);--r3:var(--ink);--o1:var(--orange);--o2:var(--orange);--o3:var(--ink);--y1:var(--yellow);--y2:var(--yellow);--y3:var(--ink);
+ --g1:var(--green);--g2:var(--green);--g3:var(--ink);--b1:var(--cyan);--b2:var(--cyan);--b3:var(--ink);--u1:var(--blue);--u2:var(--blue);--u3:var(--ink);--p1:var(--purple);--p2:var(--purple);--p3:var(--ink);
+ color-scheme:light}
 
-/* ---- hue classes: set the 4 steps of one hue ---- */
-.hue-red,.h-red{--c3:var(--red-300);--c5:var(--red-500);--c7:var(--red-700);--c9:var(--red-900)}
-.hue-orange{--c3:var(--orange-300);--c5:var(--orange-500);--c7:var(--orange-700);--c9:var(--orange-900)}
-.hue-yellow{--c3:var(--yellow-300);--c5:var(--yellow-500);--c7:var(--yellow-700);--c9:var(--yellow-900)}
-.hue-green{--c3:var(--green-300);--c5:var(--green-500);--c7:var(--green-700);--c9:var(--green-900)}
-.hue-cyan{--c3:var(--cyan-300);--c5:var(--cyan-500);--c7:var(--cyan-700);--c9:var(--cyan-900)}
-.hue-blue{--c3:var(--blue-300);--c5:var(--blue-500);--c7:var(--blue-700);--c9:var(--blue-900)}
-.hue-purple{--c3:var(--purple-300);--c5:var(--purple-500);--c7:var(--purple-700);--c9:var(--purple-900)}
-.hue-pink{--c3:var(--pink-300);--c5:var(--pink-500);--c7:var(--pink-700);--c9:var(--pink-900)}
-.hue-gold{--c3:var(--gold-300);--c5:var(--gold-500);--c7:var(--gold-700);--c9:var(--gold-900)}
-.hue-slate{--c3:var(--slate-300);--c5:var(--slate-500);--c7:var(--slate-700);--c9:var(--slate-900)}
+/* ---- hue classes: the sticker's color and its text color ---- */
+.hue-red{--m:var(--red)}.hue-orange{--m:var(--orange)}.hue-yellow{--m:var(--yellow);--t:var(--ink);--ts:none}.hue-gold{--m:var(--gold);--t:var(--ink);--ts:none}
+.hue-green{--m:var(--green)}.hue-cyan{--m:var(--cyan);--t:var(--ink);--ts:none}.hue-blue{--m:var(--blue)}.hue-purple{--m:var(--purple)}.hue-pink{--m:var(--pink)}.hue-slate{--m:var(--grey);--t:var(--ink);--ts:none}
 
-/* ---- page ---- */
-body{background:linear-gradient(180deg,var(--bg-700),var(--bg-900)) fixed;font-family:Rubik,Heebo,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
-h1,body.sea h1{font-size:2.7rem;font-weight:900;letter-spacing:1px;color:#fff;-webkit-text-stroke:3px var(--ink-outline);paint-order:stroke fill;transform:none;
- text-shadow:0 4px 0 var(--ink-outline),0 7px 16px rgba(0,0,0,.45)}
-h2{font-weight:800}
-.mut{color:var(--ink-muted)}
+/* ---- page: paper ---- */
+html{background:var(--paper)}
+body,body.sea,body.blue{background:var(--paper) fixed;color:var(--ink);font-family:"Varela Round",Rubik,Heebo,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+body::before,body.sea::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain),radial-gradient(rgba(31,27,58,.14) 1.2px,transparent 1.7px) 0 0/22px 22px;filter:none;transform:none;opacity:1}
+#bgwheel .brow{display:none}
+body.ubg::before{background:var(--paper)!important}
+h1,body.sea h1,body.blue h1{font-family:Rubik;font-size:2.9rem;font-weight:900;letter-spacing:0;color:var(--orange);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;transform:rotate(-2deg);text-shadow:0 7px 0 var(--ink)}
+h2,body.blue h2,.modal h2,.card h2{color:var(--ink)!important;font-weight:800;text-shadow:none!important;font-family:Rubik}
+h3{color:var(--ink)}
+.mut,.hint{color:var(--ink-soft)!important}
+.rnote{color:var(--red)}
+.win{color:var(--ink)}
+#s-mode .card h2,#shopm .card h2,#gearm .card h2,#gear2m .card h2,#rulesm .card h2,#s-intro .card h2,#shopm .card>p,#gearm .card>p,#gear2m .card>p,.mstyleh,.mvol{text-shadow:none!important;color:var(--ink)}
 
-/* ---- panels ---- */
-.card,body.sea .card,.modal .card{background:var(--panel)!important;border:0!important;border-radius:var(--radius-lg)!important;color:#fff!important;
- box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 6px 0 var(--panel-edge),0 14px 28px rgba(0,0,0,.45)!important}
-.bots .card{box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 5px 0 var(--panel-edge),0 10px 20px rgba(0,0,0,.4)!important}
-th{background:var(--bg-900)}th,td{border-color:var(--bg-600)}
+/* ---- cards: white stickers ---- */
+.card,body.sea .card,body.blue .card,.modal .card{background:#fff!important;color:var(--ink)!important;border:var(--line) solid var(--ink)!important;border-radius:var(--radius-lg)!important;box-shadow:0 var(--drop) 0 var(--ink)!important}
+.bots .card{box-shadow:0 6px 0 var(--ink)!important}
+#s-mode .card,#shopm .card,#gearm .card,#gear2m .card,#rulesm .card,#s-intro .card,body.blue #s-intro .card{background:none!important;border:0!important;box-shadow:none!important}
+#shopm,#gearm,#gear2m,#rulesm,#bgm,#jumpm,#leftm,#parkm{background:rgba(246,239,227,.94);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal .card{background:#fff!important}
+th{background:var(--paper-2);color:var(--ink)}th,td{border-color:var(--paper-3)}
+table{border:var(--line) solid var(--ink);border-radius:var(--radius-sm);overflow:hidden}
 
-/* ---- the cube: every button ---- */
-button{--c3:var(--green-300);--c5:var(--green-500);--c7:var(--green-700);--c9:var(--green-900);
- position:relative;isolation:isolate;color:#fff;font-weight:800;border-radius:var(--radius-md);
- background:linear-gradient(180deg,var(--c3) 0%,var(--c5) 55%,var(--c7) 100%);text-shadow:0 2px 0 rgba(0,0,0,.35);
- box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -6px 0 rgba(0,0,0,.22),inset 3px 0 0 rgba(255,255,255,.14),inset -3px 0 0 rgba(0,0,0,.14),0 6px 0 var(--c9),0 12px 20px rgba(0,0,0,.35);
- transition:none}
-button::after{content:"";position:absolute;left:6%;right:6%;top:5%;height:38%;border-radius:999px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0))}
-button::before{content:"";position:absolute;left:8%;top:9%;width:12%;max-width:22px;height:9%;max-height:8px;border-radius:50%;background:rgba(255,255,255,.65);filter:blur(1px);pointer-events:none}
-button:active:not(:disabled){transform:translateY(5px);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.22),0 1px 0 var(--c9),0 3px 6px rgba(0,0,0,.3)}
-button:disabled{filter:saturate(.25) brightness(.75);cursor:default}
-button.sec,button.pick.on,.gear.help{--c3:var(--blue-300);--c5:var(--blue-500);--c7:var(--blue-700);--c9:var(--blue-900)}
-button.pick,.chip,td.sc button{--c3:var(--slate-300);--c5:var(--slate-500);--c7:var(--slate-700);--c9:var(--slate-900)}
-button.sec,button.pick,button.pick.on,.chip,.chip.on,td.sc button,td.sc button.s5,td.sc button.s10,td.sc button.bad,body.blue button.big,.gear,.gear.back,.item.mini,.mode{background:linear-gradient(180deg,var(--c3) 0%,var(--c5) 55%,var(--c7) 100%)}
-body.blue button.big{--c3:var(--gold-300);--c5:var(--gold-500);--c7:var(--gold-700);--c9:var(--gold-900);color:var(--ink-on-gold);text-shadow:0 1px 0 rgba(255,255,255,.45)}
+/* ---- buttons: flat stickers ---- */
+button{--m:var(--green);--t:#fff;--ts:var(--ts-white);
+ position:relative;isolation:isolate;background:var(--m);color:var(--t);border:var(--line) solid var(--ink);border-radius:var(--radius-md);
+ font-family:inherit;font-weight:900;text-shadow:var(--ts);box-shadow:0 var(--drop) 0 var(--ink);transition:none;filter:none}
+button::before{display:none}
+button::after{content:"";position:absolute;left:12px;right:12px;top:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.42);pointer-events:none}
+button:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 var(--ink)}
+button:disabled{opacity:.5;filter:none;cursor:default}
+button.sec,.gear.help{--m:var(--blue)}
+button.pick,.chip{--m:var(--grey);--t:var(--ink);--ts:none}
+button.pick.on{--m:var(--blue);--t:#fff;--ts:var(--ts-white)}
+button.sec,button.pick,button.pick.on,.chip,.chip.on,td.sc button,td.sc button.s5,td.sc button.s10,td.sc button.bad,body.blue button.big,.gear,.gear.back,.item.mini,.mode{background:var(--m)}
+body.blue button.big{--m:var(--green);--t:#fff;--ts:var(--ts-white)}
 button.big{font-size:1.25rem;padding:15px 18px;border-radius:var(--radius-lg)}
-.chip{border-radius:var(--radius-sm);font-weight:800}
-.chip.on{--c3:var(--green-300);--c5:var(--green-500);--c7:var(--green-700);--c9:var(--green-900);
- box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -6px 0 rgba(0,0,0,.22),0 6px 0 var(--c9),var(--glow-gold)}
-.chip:disabled{opacity:1}
-td.sc button{border-radius:var(--radius-sm);min-width:54px;padding:8px 10px}
-td.sc button.s5{--c3:var(--blue-300);--c5:var(--blue-500);--c7:var(--blue-700);--c9:var(--blue-900)}
-td.sc button.s10{--c3:var(--green-300);--c5:var(--green-500);--c7:var(--green-700);--c9:var(--green-900)}
-td.sc button.bad{--c3:var(--red-300);--c5:var(--red-500);--c7:var(--red-700);--c9:var(--red-900)}
-td.sc button:disabled{filter:none;color:#fff}
-.sbtns .ret{--c3:var(--blue-300);--c5:var(--blue-500);--c7:var(--blue-700);--c9:var(--blue-900)}
-/* the game modes: big cubes, each in its own hue (set in the page) */
-.mode{border-radius:var(--radius-lg);font-weight:900;font-size:1.45rem;line-height:1.25;padding:22px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
- box-shadow:inset 0 4px 0 rgba(255,255,255,.45),inset 0 -8px 0 rgba(0,0,0,.22),inset 4px 0 0 rgba(255,255,255,.12),inset -4px 0 0 rgba(0,0,0,.12),0 7px 0 var(--c9),0 14px 22px rgba(0,0,0,.4)}
-.mode::before{display:none}
-.mode .mic{width:58px;height:58px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.35))}
+.chip{border-radius:var(--radius-sm);font-weight:800;box-shadow:0 5px 0 var(--ink)}
+.chip.on{--m:var(--gold);--t:var(--ink);--ts:none;box-shadow:0 5px 0 var(--ink),0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.chip:disabled{opacity:.45}
+.chip:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+td.sc button{--m:var(--grey);--t:var(--ink);--ts:none;border-radius:var(--radius-sm);min-width:54px;padding:8px 10px;box-shadow:0 5px 0 var(--ink);border-width:3px}
+td.sc button.s5{--m:var(--blue);--t:#fff;--ts:var(--ts-white)}
+td.sc button.s10{--m:var(--green);--t:#fff;--ts:var(--ts-white)}
+td.sc button.bad{--m:var(--red);--t:#fff;--ts:var(--ts-white)}
+td.sc button:disabled{opacity:1}
+td.sc button::after{display:none}
+.sbtns .ret{--m:var(--blue)}
+.big[style*="var(--mut)"]{--m:var(--grey)!important;--t:var(--ink);--ts:none;background:var(--grey)!important}
+/* the game modes: big sticker slabs */
+.mode{border-radius:var(--radius-lg);font-weight:900;font-size:1.45rem;line-height:1.25;padding:22px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:0 var(--drop) 0 var(--ink)}
+.mode::after{left:16px;right:16px;top:8px;height:7px}
+.mode .mic{width:62px;height:62px;filter:none}
 .mode.wide{flex-direction:row;gap:14px;padding:16px 10px}
+.mode.wide .mic{width:52px;height:52px}
 
-/* ---- icons ---- */
-img.ic{height:1.2em;width:auto;vertical-align:-.25em;margin:0 .15em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
-button img.ic{height:1.35em;vertical-align:-.3em}
-h2 img.ic,h3 img.ic{height:1.1em}
-/* top buttons: the icon is the cube */
-.gear,.gear.back,.gear.help,.gear.shopb{background:none!important;box-shadow:none!important;border:0;padding:0;width:46px;height:46px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+/* ---- icons: round stickers (the files carry rim, outline and tilt) ---- */
+img.ic{height:1.25em;width:auto;vertical-align:-.3em;margin:0 .15em;filter:none}
+button img.ic{height:1.45em;vertical-align:-.35em}
+h2 img.ic,h3 img.ic{height:1.15em}
+.gear,.gear.back,.gear.help,.gear.shopb{background:none!important;box-shadow:none!important;border:0;padding:0;width:48px;height:48px;filter:none;transform:none}
 .gear::before,.gear::after{display:none}
 .gear img{width:100%;height:100%;display:block}
+html[dir=ltr] .gear.back{transform:none}
+html[dir=rtl] img.ic[src$="back.svg"],html[dir=rtl] .gear.back img{transform:scaleX(-1)}
 .gear:active:not(:disabled){transform:translateY(3px)}
-/* trophies: a gold pill */
-.tbadge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 16px;font-weight:900;font-size:1.1rem;color:var(--ink-on-gold);
- background:linear-gradient(180deg,var(--gold-300),var(--gold-500) 60%,var(--gold-700));
- box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 var(--gold-900),0 8px 14px rgba(0,0,0,.35)}
-.tbadge img.ic{height:22px;margin:0;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+/* trophies: a gold pill sticker */
+.tbadge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 16px 7px 10px;font-weight:900;font-size:1.1rem;color:var(--ink);background:var(--gold);border:var(--line) solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.tbadge img.ic{height:24px;margin:0}
 
-/* ---- inputs: sunken fields ---- */
-input,#mine input,.trow input{background:var(--field)!important;color:#fff;border:2px solid var(--field-border);border-radius:var(--radius-sm);font-weight:600;
- box-shadow:inset 0 3px 6px rgba(0,0,0,.55)}
-input:focus{outline:none;border-color:var(--cyan-500);box-shadow:inset 0 3px 6px rgba(0,0,0,.55),0 0 0 3px rgba(38,185,243,.35)}
-input::placeholder{color:#7d89c4}
-input.hinted::placeholder{color:var(--orange-300)}
-input.mvol[type=range],.mvol input[type=range]{background:none!important;border:0;box-shadow:none;accent-color:var(--gold-500)}
+/* ---- inputs: paper fields with an ink line ---- */
+input,#mine input,.trow input{background:var(--paper)!important;color:var(--ink);border:3px solid var(--ink);border-radius:var(--radius-sm);font-weight:700;box-shadow:none}
+input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(63,140,255,.3)}
+input::placeholder{color:var(--ink-faint)}
+input.hinted::placeholder{color:var(--orange)}
+input.hintfill{animation:hintfill 1.2s ease-out}
+.mvol input[type=range]{background:none!important;border:0;box-shadow:none;accent-color:var(--orange)}
+#ourl{font-size:.85rem}
 
-/* ---- the letter wheel: letter cubes in 7 hues ---- */
-.wheel,.rwheel{background:linear-gradient(var(--bg-950),var(--bg-800));border:3px solid var(--gold-500);border-radius:var(--radius-lg);box-shadow:inset 0 0 22px rgba(0,0,0,.7),0 6px 0 var(--panel-edge)}
-.strip i{--c3:var(--red-300);--c5:var(--red-500);--c7:var(--red-700);height:60px;line-height:54px;border-radius:var(--radius-md);font-size:2.2rem;font-weight:900;color:#fff;
- background-image:linear-gradient(180deg,var(--c3) 0%,var(--c5) 55%,var(--c7) 100%);text-shadow:0 2px 0 rgba(0,0,0,.3);
- box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(0,0,0,.22),inset 2px 0 0 rgba(255,255,255,.14),inset -2px 0 0 rgba(0,0,0,.14)}
-.strip i:nth-child(7n+2){--c3:var(--orange-300);--c5:var(--orange-500);--c7:var(--orange-700)}
-.strip i:nth-child(7n+3){--c3:var(--yellow-300);--c5:var(--yellow-500);--c7:var(--yellow-700)}
-.strip i:nth-child(7n+4){--c3:var(--green-300);--c5:var(--green-500);--c7:var(--green-700)}
-.strip i:nth-child(7n+5){--c3:var(--cyan-300);--c5:var(--cyan-500);--c7:var(--cyan-700)}
-.strip i:nth-child(7n+6){--c3:var(--blue-300);--c5:var(--blue-500);--c7:var(--blue-700)}
-.strip i:nth-child(7n+7){--c3:var(--purple-300);--c5:var(--purple-500);--c7:var(--purple-700)}
-.mark{border-radius:var(--radius-md);border-width:3px;border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.6)}
-/* the round's letter: a gold cube with the glow; the light rays stay (theme.css) */
-.letter{border-radius:var(--radius-xl);background:linear-gradient(180deg,var(--gold-300),var(--gold-500) 50%,var(--gold-700));-webkit-text-stroke:2px var(--gold-900);
- box-shadow:inset 0 6px 0 rgba(255,255,255,.6),inset 0 -8px 0 rgba(0,0,0,.2),inset 4px 0 0 rgba(255,255,255,.15),inset -4px 0 0 rgba(0,0,0,.12),0 8px 0 var(--gold-900),var(--glow-gold),0 14px 24px rgba(0,0,0,.45)}
+/* ---- the letter wheel: flat letter stickers ---- */
+.wheel,.rwheel{background:#fff;border:var(--line) solid var(--ink);border-radius:var(--radius-md);box-shadow:0 6px 0 var(--ink)}
+.strip i{--m:var(--red);height:56px;line-height:50px;border:3px solid var(--ink);border-radius:var(--radius-sm);font-family:Rubik;font-size:2.1rem;font-weight:900;color:#fff;background-image:none;background-color:var(--m);background-clip:padding-box;text-shadow:var(--ts-white);box-shadow:none;margin:0 2px;width:60px}
+.strip i:nth-child(7n+2){--m:var(--orange)}.strip i:nth-child(7n+3){--m:var(--yellow)}.strip i:nth-child(7n+4){--m:var(--green)}
+.strip i:nth-child(7n+5){--m:var(--cyan)}.strip i:nth-child(7n+6){--m:var(--blue)}.strip i:nth-child(7n+7){--m:var(--purple)}
+.mark{border:var(--line) solid var(--ink);border-radius:var(--radius-md);box-shadow:0 0 0 3px #fff}
+.arrow{color:var(--ink);text-shadow:none}
+/* the round's letter: a gold sticker; the burst behind it stays (theme.css) */
+.letter{font-family:Rubik;border-radius:var(--radius-xl);background:var(--gold);color:var(--ink);-webkit-text-stroke:0;text-shadow:none;border:4px solid var(--ink);box-shadow:0 var(--drop) 0 var(--ink);width:112px;height:112px;line-height:104px}
+.letter::before{background:repeating-conic-gradient(rgba(255,138,61,.55) 0 9deg,transparent 9deg 22deg)}
+.letter.reveal::after{background:radial-gradient(circle,rgba(255,200,61,.9),rgba(255,138,61,.5) 35%,transparent 70%)}
+.vnote{background:var(--purple)}
 
-/* ---- messages: cube bars (yellow time, red attack, cyan info) ---- */
-.grace,.fx,.vnote{border-radius:var(--radius-md);font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.3);
- box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.2),0 5px 0 rgba(0,0,0,.35)}
-.grace{background:linear-gradient(180deg,var(--yellow-300),var(--yellow-500) 55%,var(--yellow-700));color:var(--ink-on-gold);text-shadow:0 1px 0 rgba(255,255,255,.4)}
-.fx.info{background:linear-gradient(180deg,var(--cyan-300),var(--cyan-500) 55%,var(--cyan-700))}
-.fx.bad{background:linear-gradient(180deg,var(--red-300),var(--red-500) 55%,var(--red-700))}
-.vnote{background:linear-gradient(180deg,var(--purple-300),var(--purple-500) 55%,var(--purple-700))}
+/* ---- messages: sticker bars ---- */
+.grace,.fx,.vnote{border-radius:var(--radius-md);border:3px solid var(--ink);font-weight:900;box-shadow:0 5px 0 var(--ink);text-shadow:var(--ts-white);color:#fff}
+.grace{background:var(--gold);color:var(--ink);text-shadow:none}
+.fx.info{background:var(--cyan);color:var(--ink);text-shadow:none}
+.fx.bad{background:var(--red)}
 
-/* ---- shop cards, buy box, side panel, rules ---- */
-.sitem,#shopm .sitem{background:var(--panel)!important;border:0;border-radius:var(--radius-lg);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 6px 0 var(--panel-edge),0 10px 18px rgba(0,0,0,.4)}
+/* ---- shop, buy box, side panel, rules ---- */
+.sitem,#shopm .sitem{background:#fff!important;border:var(--line) solid var(--ink);border-radius:var(--radius-lg);box-shadow:0 7px 0 var(--ink);color:var(--ink)}
 .sitem .se{font-size:1rem;line-height:1}
-.sitem .se img.ic{height:72px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
-.sconf{background:var(--bg-900);border-radius:var(--radius-lg);border-color:var(--gold-500)}
-.sconf.sell{border-color:var(--cyan-500)}
-.fside{background:var(--bg-900);border:0;border-radius:var(--radius-lg);box-shadow:inset 0 2px 0 rgba(255,255,255,.1),0 5px 0 var(--panel-edge)}
-#rulesm .rules li{background:var(--panel);border:0;border-radius:var(--radius-md);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 5px 0 var(--panel-edge)}
-body.blue ol li{border-radius:var(--radius-md);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.2),0 5px 0 rgba(0,0,0,.35)}
-#shopm,#gearm,#gear2m,#rulesm,#bgm,#jumpm{background:rgba(7,14,56,.9)}
-.lvl{border-radius:999px;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 2px 0 rgba(0,0,0,.3)}
-.rsearch img{border-radius:var(--radius-md);border-color:var(--bg-600)}
-.rsearch.found{box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 6px 0 var(--panel-edge),var(--glow-gold)!important}
+.sitem .se img.ic{height:72px;filter:none}
+.sconf{background:var(--paper-2);border:var(--line) solid var(--ink);border-radius:var(--radius-lg);box-shadow:0 6px 0 var(--ink)}
+.sconf.sell{border-color:var(--ink)}
+.fside{background:#fff;border:var(--line) solid var(--ink);border-radius:var(--radius-lg);box-shadow:0 6px 0 var(--ink)}
+.offer h2{color:var(--ink)}
+#rulesm .rules li{background:#fff;border:3px solid var(--ink);border-radius:var(--radius-md);box-shadow:0 5px 0 var(--ink);color:var(--ink)}
+body.blue ol li{border:3px solid var(--ink);border-radius:var(--radius-md);box-shadow:0 5px 0 var(--ink);text-shadow:var(--ts-white)}
+body.blue ol li::before{border:2.5px solid var(--ink);color:var(--ink)}
+.lvl{border-radius:999px;border:2.5px solid var(--ink);box-shadow:0 2px 0 var(--ink)}
+.rsearch img{border:3px solid var(--ink);border-radius:var(--radius-md);background:#fff}
+.rsearch.found{box-shadow:0 var(--drop) 0 var(--ink),0 0 0 4px var(--gold)!important;border-color:var(--ink)!important}
+.rcard img{border-radius:var(--radius-md)}
+.bgprev,.jprev{border:var(--line) solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.qr{border:3px solid var(--ink);border-radius:var(--radius-md);box-shadow:0 5px 0 var(--ink)}
+.countdown{font-family:Rubik;color:var(--orange);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink)}
+.clowno .say{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+.jumpo.small{border:4px solid var(--ink)}
 
-/* ---- the item bar: the icon is the cube; a red count; the cooldown ring ---- */
-.item{background:none;border:0;box-shadow:none;width:56px;height:56px;padding:0;border-radius:var(--radius-md);filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+/* ---- the opening screen: paper poster ---- */
+.open{background:var(--paper);color:var(--ink)}
+.open::before{content:"";position:absolute;inset:0;background:var(--grain),radial-gradient(rgba(31,27,58,.14) 1.2px,transparent 1.7px) 0 0/22px 22px}
+.beams{background:repeating-conic-gradient(from 0deg,rgba(255,138,61,.22) 0 6deg,transparent 6deg 24deg)}
+.ticket{background:#fff;border:4px solid var(--ink);box-shadow:0 10px 0 var(--ink)}
+.ticket::before,.ticket::after{background:var(--paper);border:3.5px solid var(--ink)}
+.ticket h2{color:var(--orange)!important;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink)!important;font-family:Rubik}
+.pre,.tag{color:var(--ink-soft)}
+.enter{--m:var(--green)}
+
+/* ---- the item bar: sticker icons, a red count ---- */
+.item,.item.mini,.item.cool,.item:disabled{background:none!important;border:0!important;box-shadow:none!important;opacity:1;width:56px;height:56px;padding:0;border-radius:50%;filter:none}
 .item::before,.item::after{display:none}
 .item .ie{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:0}
 .item .ie img.ic{height:100%;width:100%;margin:0;filter:none}
 .item.cool .ie{opacity:.4}
-.item .cnt{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:12px;font-size:13px;font-weight:900;padding:0 6px;color:#fff;
- background:linear-gradient(180deg,var(--red-300),var(--red-500));box-shadow:0 3px 0 var(--red-900);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.item .cnt{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;line-height:19px;text-align:center;border-radius:12px;font-size:13px;font-weight:900;padding:0 6px;color:#fff;background:var(--red);border:2.5px solid var(--ink);box-shadow:0 2px 0 var(--ink);text-shadow:none}
 .item .ring{inset:0;width:100%;height:100%}
-.item .ring circle{stroke:var(--cyan-300);stroke-width:5}
-.item.mini{width:48px;height:48px;border-radius:var(--radius-sm);background:none;border:0}
+.item .ring circle{stroke:var(--blue);stroke-width:5}
+.item.mini{width:46px;height:46px;border-radius:0}
 .item.mini img{width:100%;height:100%;display:block}
 .item:active:not(:disabled){transform:translateY(3px)}
-@media (max-width:520px){.item{width:48px;height:48px}.item.mini{width:40px;height:40px}}
+@media (max-width:520px){.item,.item.cool,.item:disabled{width:48px;height:48px}.item.mini{width:40px;height:40px}}
 
-/* ---- misc ---- */
-.qr{border-radius:var(--radius-md)}
-.countdown{color:var(--gold-500);text-shadow:0 4px 0 var(--ink-outline)}
-.win{color:var(--gold-300)}
+/* ---- training rows, misc ---- */
+.trow button{padding:8px 10px}
+.sbtns button{box-shadow:0 5px 0 var(--ink)}
+.row .big{box-shadow:0 6px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){button,.gear,.item{transition:none}}
-/* back arrows point right in Hebrew */
-.gear.back{transform:none}html[dir=ltr] .gear.back{transform:none}
-html[dir=rtl] img.ic[src$="back.svg"],html[dir=rtl] .gear.back img{transform:scaleX(-1)}
-/* the item bar: nothing behind the icon cube, in every state */
-.item,.item.mini,.item.cool,.item:disabled{background:none!important;border:0!important;box-shadow:none!important;opacity:1}
-.item .ie,.item.mini img{filter:none}
+.enter{background:var(--green)!important;color:#fff!important}
