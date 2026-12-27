@@ -230,3 +230,5 @@ body.ubg .topbar::before{opacity:.3}
 .open.ubg{background:var(--paper)}
 .open.ubg::before{opacity:.25}
 .open.ubg .beams{opacity:.15}
+/* the body's own paper would paint over the fixed picture: with a picture the body is clear */
+body.ubg,body.ubg.sea,body.ubg.blue{background:transparent!important}
