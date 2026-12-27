@@ -1,4 +1,7 @@
 function drawTro(){$("tn").textContent=tro}
+var streak=0;try{streak=+localStorage.getItem("ei_streak")||0}catch(e){}
+function drawStreak(){var e=$("streakn");if(e)e.textContent=streak}
+function streakAdd(won){streak=won?streak+1:0;try{localStorage.setItem("ei_streak",streak)}catch(e){}drawStreak()}
 function addTro(d){d=+d||0;tro=Math.max(-50,tro+d);try{localStorage.setItem("ei_tro",tro)}catch(e){}drawTro()}
 // force: "win" / "lose" (👑 auto win from the shop) instead of comparing the points
 // The bet is taken at the start of every round (stakeRound) and comes back at its end (settle):
@@ -13,6 +16,7 @@ function settle(bets,force){
   var win=force==="win"||(!force&&rt[0]>rt[i]),lose=force==="lose"||(!force&&rt[0]<rt[i]);
   if(win){w+=bt;back+=2*bt}else if(lose)l+=bt;else back+=bt}
  roundStaked=0;
+ var rtMe=rt[0],rtBest=Math.max.apply(null,rt.slice(1));if(force==="win"||(!force&&rtMe>rtBest))streakAdd(true);else if(force==="lose"||(!force&&rtMe<rtBest))streakAdd(false);
  if(!bets.some(function(x){return x>0})){s.textContent="";return}
  var t=[];
  if(w>0)t.push(tx("🏆 ניצחת! קיבלת "+2*w+" גביעים ("+w+" שלך חזרו + "+w+" של היריב)","🏆 You won! You get "+2*w+" trophies (your "+w+" back + "+w+" from your opponent)"));

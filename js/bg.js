@@ -3,7 +3,7 @@
 // the opening screen, the game choice screen, or the game (game, score and tournament results).
 // Pictures are kept in this browser (localStorage) as a smaller JPEG; links are kept as links.
 EN["🖼️ החלפת תמונת רקע"]="🖼️ Change background picture";
-var BG_PLACES=[["open","מסך פתיחה","Opening screen"],["mode","בחירת משחק","Game choice"],["game","משחק","Game"]];
+var BG_PLACES=[["mode","מסך הבית","Home screen"],["game","משחק","Game"]];
 var bgNew="",bgNewAr=0,bgSel={},BG_MAX=1600,bgArs={};
 function bgGet(p){try{return localStorage.getItem("ei_bg_"+p)||""}catch(e){return""}}
 function bgPlace(id){return id==="s-open"?"open":id==="s-mode"?"mode":["s-game","s-score","s-tres"].indexOf(id)>-1?"game":""}
@@ -14,8 +14,6 @@ function bgApply(id){
  document.body.classList.toggle("ubg",!!u);
  if(u)document.body.style.setProperty("--ubg",bgCss(u));
  var w=$("bgwheel");if(w)w.classList.remove("rot");
- var o=$("s-open"),uo=bgGet("open");
- if(o){o.classList.toggle("ubg",!!uo);if(uo)o.style.setProperty("--obg",bgCss(uo));o.classList.remove("rot")}
 }
 
 
@@ -103,4 +101,4 @@ function bgReset(){
  var done=[];BG_PLACES.forEach(function(p){if(bgSel[p[0]]){try{localStorage.removeItem("ei_bg_"+p[0]);localStorage.removeItem("ei_bg_"+p[0]+"_ar")}catch(e){}done.push(tx(p[1],p[2]))}});
  bgApply(curScreen);bgSel={};drawBg(tx("↩️ רקע רגיל ב: ","↩️ Normal background on: ")+done.join(", "));
 }
-bgApply("s-open");
+
