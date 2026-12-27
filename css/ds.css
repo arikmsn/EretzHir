@@ -232,3 +232,7 @@ body.ubg .topbar::before{opacity:.3}
 .open.ubg .beams{opacity:.15}
 /* the body's own paper would paint over the fixed picture: with a picture the body is clear */
 body.ubg,body.ubg.sea,body.ubg.blue{background:transparent!important}
+/* with a picture the top bar is only its buttons: no paper, no line; the labels get an ink halo */
+body.ubg .topbar{background:transparent;border-bottom:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.ubg .topbar::before{display:none}
+body.ubg .topbar .gear small{color:#fff;text-shadow:-1.5px 0 var(--ink),1.5px 0 var(--ink),0 -1.5px var(--ink),0 1.5px var(--ink),0 2px 0 var(--ink)}
