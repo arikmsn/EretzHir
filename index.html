@@ -36,6 +36,7 @@
 <section id="s-name" class="hide"><div class="card"><h2>בחירת שם</h2><p class="mut">איך יקראו לך במשחק?</p><input id="nm" maxlength="16" placeholder="השם שלך"><div id="nmmsg" style="margin-top:8px;color:#d93025;font-weight:700"></div><div id="nmsug" class="row" style="flex-wrap:wrap"></div><button class="big" style="margin-top:12px" onclick="saveName()">המשך</button></div></section>
 
 <section id="s-mode" class="hide"><div class="home">
+<button class="daily hue-pink" onclick="dailyOpen()"><img src="img/icons/roulette.svg" alt="">הגלגל היומי</button>
 <div class="streak"><div class="shead">רצף ניצחונות</div><div class="sbody"><img src="img/icons/crown.svg" alt=""><b>×<span id="streakn">0</span></b></div></div>
 <div class="bigcard hue-gold"><span class="btag hue-purple">רולטת שחקן</span><div class="bthumb thumb-roul"><img src="img/agents/savta.svg" alt=""><img src="img/agents/captain.svg" alt=""><img src="img/agents/pixel.svg" alt=""><img src="img/agents/nova.svg" alt=""></div><div class="binfo"><div class="bline">מול סוכן AI אקראי</div><button class="play hue-green" onclick="goRoul()"><img src="img/icons/play.svg" alt="">שחק</button></div></div>
 <div class="bigcard hue-cyan"><span class="btag hue-blue">שחק עם חבר</span><div class="bthumb thumb-friend"><img src="img/icons/friend.svg" alt=""></div><div class="binfo"><div class="bline">שולחים קישור, וזזים</div><button class="play hue-green" onclick="goOnline()"><img src="img/icons/play.svg" alt="">שחק</button></div></div>
@@ -89,6 +90,7 @@
 <div id="clowno" class="clowno hide"></div>
 <div id="bgm" class="modal hide" onclick="if(event.target===this)bgClose()"><div class="card" id="bgv"></div></div>
 <div id="shopm" class="modal hide" onclick="if(event.target===this)shopClose()"><div class="card" id="shopv"></div></div>
+<div id="dailym" class="modal hide"><div class="card dcard"><h2>🎡 הגלגל היומי</h2><p class="mut" id="dmsg"></p><div class="wheel dwheel" dir="ltr"><div class="arrow">▼</div><div class="strip" id="dstrip"></div><div class="mark"></div></div><button class="big" id="dspin" onclick="dailySpin()">🎡 לסובב</button><button class="big sec hide" id="dclose" onclick="dailyClose()">סגור</button></div></div>
 <div id="gearm" class="modal hide"><div class="card"><h2>⚙️ הגדרות</h2><button class="big" onclick="gearGo('s-mode')">🎮 בחירת סוג משחק</button><div class="row" style="margin-top:10px"><button class="big sec" onclick="gearClose();rulesOpen()">איך משחקים</button></div><button class="big sec" style="margin-top:10px" onclick="gear2Open()">🛠️ כל ההגדרות</button><button class="big" style="margin-top:10px;background:var(--mut)" onclick="gearClose()">סגור</button></div></div>
 <div id="gear2m" class="modal hide"><div class="card"><h2>🛠️ כל ההגדרות</h2><p>השם שלך: <b id="sn"></b></p><button class="big" onclick="gearGo('s-name')">✏️ החלפת שם</button><button class="big sec" style="margin-top:10px" onclick="gearClose();bgOpen()">🖼️ החלפת תמונת רקע</button><button class="big sec" id="musicb" style="margin-top:10px" onclick="musicToggle()">🎵 מוזיקה: פועלת</button><div class="mvol"><span id="musicvl">🔊 ווליום</span><input type="range" id="musicvol" min="0" max="100" step="5" oninput="musicSetVol(this.value)"></div><p class="mstyleh"><b>🎶 סוג מוזיקה</b></p><div class="chips" id="mstyles"></div><div class="row" style="margin-top:10px"><button class="big sec" onclick="setLang('he')">עברית</button><button class="big sec" onclick="setLang('en')">English</button></div><p class="mut" style="font-size:.85rem;margin:10px 0 0">אפשר להמר רק על גביעים שיש לך. ההימור יורד בתחילת כל סיבוב וחוזר כפול בניצחון.</p><div class="row" style="margin-top:10px"><button class="big sec" onclick="gear2Back()">→ חזרה</button><button class="big" style="background:var(--mut)" onclick="gearClose()">סגור</button></div></div></div>
 </div>
@@ -111,6 +113,7 @@
 <script src="js/online.js"></script>
 <script src="js/shop.js"></script>
 <script src="js/boom.js"></script>
+<script src="js/daily.js"></script>
 <script src="js/bg.js"></script>
 <script src="js/music.js"></script>
 <script src="js/main.js"></script>

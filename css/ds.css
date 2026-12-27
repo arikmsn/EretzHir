@@ -276,3 +276,12 @@ html[dir=rtl] .btag{transform:translateX(50%) rotate(-3deg)}
 .play img{width:30px;height:30px}
 .home .modes{margin-top:4px;width:100%}
 @media (min-width:720px){.home{max-width:640px}.bigcard{grid-template-columns:150px 1fr;padding:24px 18px 18px}.bthumb{width:150px;height:150px}.thumb-roul img{width:62px;height:62px}}
+/* ---- the daily wheel ---- */
+.dcard{max-width:420px!important}
+.dwheel{height:96px}
+.strip i.dt{width:60px;height:76px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.78rem;font-weight:800;padding:2px;--m:var(--grey);color:var(--ink);text-shadow:none}
+.strip i.dt.tro{--m:var(--gold)}.strip i.dt img.ic{width:34px;height:34px;margin:0}
+.strip i.dt b{font-family:Rubik;font-size:.95rem;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dwin{font-size:1.3rem;color:var(--ink)}.dwin.big{font-size:1.6rem;color:var(--orange);-webkit-text-stroke:1px var(--ink)}
+.daily{display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,360px);margin:0 auto;min-height:52px;font-size:1.15rem}
+.daily img{width:32px;height:32px}

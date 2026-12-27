@@ -1,0 +1,43 @@
+// The daily wheel: once a day, when the game opens, a wheel of prizes pops up. One spin picks a
+// prize the way the letter wheel picks a letter: the strip slides and stops under the marker.
+// Trophies and shop items; the bigger the trophy prize, the smaller its chance (weight w).
+var DAILY=[
+ {t:5,w:30},{t:10,w:22},{t:20,w:14},{t:50,w:6},{t:100,w:2.5},{t:250,w:.8},{t:500,w:.2},
+ {it:"hint",w:12},{it:"stop",w:7},{it:"time",w:6},{it:"clown",w:4},{it:"jump",w:3}
+];
+var dailySeq=0,dailyBusy=false;
+function dailyKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function dailyDone(){try{return localStorage.getItem("ei_daily")===dailyKey()}catch(e){return false}}
+function dailyPick(){var sum=DAILY.reduce(function(a,p){return a+p.w},0),r=Math.random()*sum;for(var i=0;i<DAILY.length;i++){r-=DAILY[i].w;if(r<0)return i}return 0}
+function dailyTile(p){var it=p.it?SHOP.filter(function(s){return s.id===p.it})[0]:null;
+ return it?'<i class="dt"><img class="ic" src="img/icons/'+({hint:"hint",stop:"freeze",time:"extratime",clown:"clown",jump:"jumpscare"}[p.it])+'.svg" alt=""><b>'+tx(it.he,it.en)+'</b></i>':'<i class="dt tro"><img class="ic" src="img/icons/trophy.svg" alt=""><b>'+p.t+'</b></i>'}
+function dailyName(p){if(p.it){var it=SHOP.filter(function(s){return s.id===p.it})[0];return tx(it.he,it.en)}return p.t+" 🏆"}
+function dailyOpen(){
+ var m=$("dailym");if(!m)return;dailyBusy=false;
+ var h="";for(var r=0;r<10;r++)DAILY.forEach(function(p){h+=dailyTile(p)});
+ $("dstrip").innerHTML=h;$("dstrip").style.transition="none";$("dstrip").style.transform="translateX("+(-DAILY.length*64)+"px)";
+ $("dmsg").textContent=dailyDone()?tx("כבר סובבת היום. מחר יש גלגל חדש!","You already spun today. A new wheel tomorrow!"):tx("סיבוב אחד ביום. מה תקבל היום?","One spin a day. What will you get today?");
+ $("dspin").classList.remove("hide");$("dspin").disabled=dailyDone();$("dspin").textContent=tx("🎡 לסובב","🎡 Spin");$("dclose").classList.toggle("hide",!dailyDone());
+ m.classList.remove("hide");
+}
+function dailyClose(){$("dailym").classList.add("hide")}
+function dailySpin(){
+ if(dailyBusy||dailyDone())return;dailyBusy=true;audio();
+ try{localStorage.setItem("ei_daily",dailyKey())}catch(e){}// claimed now: a refresh does not give a second spin
+ var k=dailyPick(),p=DAILY[k],n=DAILY.length,strip=$("dstrip"),seq=++dailySeq;
+ $("dspin").disabled=true;$("dmsg").textContent=tx("מסתובב...","Spinning...");
+ strip.style.transition="none";strip.style.transform="translateX("+(-n*64)+"px)";void strip.offsetWidth;
+ var x=-((7*n+k)*64+32);
+ strip.style.transition="transform 3.6s cubic-bezier(.12,.6,.1,1)";
+ if(typeof wheelSound==="function")wheelSound(Math.abs(x+n*64),64);
+ strip.style.transform="translateX("+x+"px)";
+ setTimeout(function(){
+  if(seq!==dailySeq)return;
+  if(p.it){inv[p.it]=Math.min(MAXQ,(inv[p.it]||0)+1);invSave();if(typeof drawItems==="function")drawItems()}else addTro(p.t);
+  var big=p.t>=100;
+  $("dmsg").innerHTML='<b class="dwin'+(big?' big':'')+'">'+tx("🎉 קיבלת "+dailyName(p)+"!","🎉 You got "+dailyName(p)+"!")+'</b>';
+  $("dspin").classList.add("hide");$("dclose").classList.remove("hide");dailyBusy=false;
+ },3700);
+}
+// on the home, once a day, a moment after the page opens
+function dailyMaybe(){if(dailyDone()||!myName||curScreen!=="s-mode")return;dailyOpen()}
