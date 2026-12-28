@@ -97,7 +97,8 @@ function roulSpin(){
   if(d<380){var k;do{k=Math.floor(Math.random()*n)}while(k===prev);prev=k;put(AGENTS[k]);d*=1.15;roulT=setTimeout(flick,d);return}
   put(pick);$("bots").firstChild.classList.add("found");
   $("rsmsg").textContent=tx("⚔️ נמצא יריב! ","⚔️ Opponent found! ")+tx(pick.d,pick.dEn);
-  roulT=setTimeout(function(){if(my!==roulSeq||curScreen!=="s-game")return;roulPick=pick;startVs([pick],[bet])},1300);
+  roulT=setTimeout(function(){if(my!==roulSeq||curScreen!=="s-game")return;roulPick=pick;
+   vsShow({me:{n:names[0],tro:tro,bet:bet},foe:{n:tx(pick.n,pick.nEn),img:pick.img,lvl:pick.lv,bet:bet},ms:2800},function(){if(my!==roulSeq||curScreen!=="s-game")return;startVs([pick],[bet])})},900);
  })();
 }
 function roulGo(){if(!roulPick)return;variant=roulVar;startVs([roulPick],[Math.min(roulBet||0,cap())])}

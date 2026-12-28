@@ -110,6 +110,7 @@ function startCountdown(host){
  cdT=setInterval(function(){
   t--;if(t>0){$("ocd").textContent=t;return}
   clearInterval(cdT);$("ocd").textContent="🚀";
+  if(typeof vsShow==="function")vsShow({me:{n:myName,tro:tro,bet:curBet},foe:{n:fOpp,bet:curBet},ms:2800});
   if(host){var go=function(){if(round>=1||!gr){clearInterval(offerT);return}gr.emit("nx",{rnd:1}).catch(function(){})};go();offerT=setInterval(go,2000)}
  },1000);
 }

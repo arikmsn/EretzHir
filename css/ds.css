@@ -440,3 +440,32 @@ html[dir=rtl] #welcome .gust{left:auto;right:-300px}
  .hrow:last-child{border-bottom:0}.hrow img{width:28px;height:28px}.hrow span{flex:1}.hrow b{font-family:var(--font-title);font-size:1.1rem}
  .home .bigcard{order:1}.home .modes{order:2}.home .hagents{order:9}
 }
+/* ---- the VS card ---- */
+#vs{position:fixed;inset:0;z-index:940;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:70px 16px 40px;overflow:hidden;animation:vsin .35s cubic-bezier(.2,1.4,.4,1)}
+#vs.out{animation:vsout .35s ease-in forwards}
+@keyframes vsin{from{transform:scale(.9);opacity:0}}@keyframes vsout{to{transform:scale(1.06);opacity:0}}
+#vs::before{content:"";position:absolute;inset:0;background:var(--grain),radial-gradient(rgba(31,27,58,.14) 1.2px,transparent 1.7px) 0 0/22px 22px;pointer-events:none}
+#vs .vbolt{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,200,61,.8));animation:flick 1.6s steps(2) infinite}
+@keyframes flick{50%{opacity:.75}}
+#vs .vtitle{position:relative;font-family:var(--font-title);font-weight:900;font-size:clamp(2.2rem,10vw,3.4rem);color:var(--gold);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink),0 0 24px rgba(255,200,61,.9);animation:vpop .5s .1s cubic-bezier(.2,1.6,.4,1) both}
+#vs .vpot{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;animation:vpop .5s .25s cubic-bezier(.2,1.6,.4,1) both}
+#vs .vpot img{width:112px;height:112px;filter:drop-shadow(0 0 16px rgba(255,200,61,.8))}
+#vs .vpot b{font-family:var(--font-title);font-weight:900;font-size:3rem;line-height:1;color:var(--gold);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink)}
+#vs .vpot small{font-weight:800;color:var(--ink-soft)}
+#vs .varena{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;max-width:420px;margin-top:10px}
+#vs .vside{display:flex;flex-direction:column;align-items:center;gap:6px;width:130px;animation:vpop .5s .4s cubic-bezier(.2,1.6,.4,1) both}
+#vs .vside.me{animation-delay:.55s}
+#vs .vav{width:112px;height:112px;border-radius:50%;background:#fff;border:4px solid var(--ink);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 6px var(--ring),0 0 22px var(--ring),0 6px 0 var(--ink)}
+#vs .foe{--ring:var(--red)}#vs .me{--ring:var(--cyan)}
+#vs .vav img{width:104px;height:104px}#vs .vav b{font-family:var(--font-title);font-size:3rem;color:var(--ink)}
+#vs .vname{font-family:var(--font-title);font-weight:900;font-size:1.15rem;color:var(--ink);text-align:center;line-height:1.1}
+#vs .vtro{display:flex;align-items:center;gap:4px;font-weight:800;color:var(--ink-soft)}#vs .vtro img{width:20px;height:20px}
+#vs .vlvl{font-size:.8rem}
+#vs .vbet{display:flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;background:var(--gold);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-family:var(--font-title);font-weight:900;font-size:1.2rem;color:var(--ink)}#vs .vbet img{width:22px;height:22px}
+#vs .vvs{font-family:var(--font-title);font-weight:900;font-size:3.4rem;color:var(--gold);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink),0 0 20px rgba(255,200,61,.8);transform:rotate(-6deg);animation:vpop .5s .7s cubic-bezier(.2,1.6,.4,1) both}
+#vs .vgo{position:relative;margin-top:auto;font-family:var(--font-title);font-weight:900;font-size:1.8rem;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);animation:vpop .5s .9s cubic-bezier(.2,1.6,.4,1) both}
+#vs .vbar{position:relative;width:min(100%,360px);height:22px;border-radius:999px;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);overflow:hidden}
+#vs .vbar i{display:block;height:100%;width:0;background:var(--gold);border-inline-end:3px solid var(--ink);animation:vfill linear forwards}
+@keyframes vfill{to{width:100%}}@keyframes vpop{from{transform:translateY(20px) scale(.6);opacity:0}}
+#vs .vside,#vs .vvs,#vs .vtitle,#vs .vpot,#vs .vgo,#vs .vbar{position:relative;z-index:1}
+#vs .vbolt path{vector-effect:non-scaling-stroke}
