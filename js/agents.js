@@ -7,18 +7,18 @@ var LVP=[{miss:0.55,t0:80,dt:60},{miss:0.3,t0:60,dt:45},{miss:0.12,t0:45,dt:35},
 var LVN=[["מתחיל","Beginner"],["בינוני","Medium"],["קשה","Hard"],["מאסטר","Master"]];
 // Placeholder avatars in img/agents/<id>.svg; ids must match PERSONAS in server/core.js.
 var AGENTS=[
- {id:"pixel",n:"פיקסל",nEn:"Pixel",lv:0,d:"רובוט תינוק שרק למד לדבר",dEn:"A baby robot who just learned to talk"},
- {id:"glitch",n:"גליץ'",nEn:"Glitch",lv:0,d:"רובוט עם באג שמגמגם",dEn:"A buggy robot that stutters"},
- {id:"savta",n:"סבתא AI",nEn:"Granny AI",lv:1,d:"סבתא חמה שדואגת שתאכל",dEn:"A warm grandma who makes sure you eat"},
- {id:"captain",n:"קפטן קוד",nEn:"Captain Code",lv:1,d:"פיראט ים עם סלנג משלו",dEn:"A sea pirate with his own slang"},
- {id:"chef",n:"שף ביט",nEn:"Chef Byte",lv:2,d:"שף דרמטי שמדבר באוכל",dEn:"A dramatic chef who talks in food"},
- {id:"sergeant",n:"סמל מגה",nEn:"Sergeant Mega",lv:2,d:"סמל קשוח שצועק פקודות",dEn:"A tough sergeant who barks orders"},
- {id:"prof",n:"פרופ' נוירון",nEn:"Prof. Neuron",lv:3,d:"פרופסור יהיר שיודע הכול",dEn:"A pompous professor who knows it all"},
- {id:"nova",n:"נובה",nEn:"Nova",lv:3,d:"בינה רגועה מהעתיד",dEn:"A calm AI from the future"},
- {id:"dino",n:"דינו",nEn:"Dino",lv:0,d:"דינוזאור קטן שאוהב לשאוג",dEn:"A little dinosaur who loves to roar"},
- {id:"queen",n:"מלכת הדבורים",nEn:"Queen Bee",lv:1,d:"מלכה מפונקת שמצפה לכבוד",dEn:"A spoiled queen who expects respect"},
- {id:"ninja",n:"נינג'ה",nEn:"Ninja",lv:2,d:"נינג'ה שקט שמופיע מאחוריך",dEn:"A silent ninja who appears behind you"},
- {id:"zorg",n:"זורג",nEn:"Zorg",lv:3,d:"חייזר שחוקר את כדור הארץ",dEn:"An alien studying planet Earth"}
+ {id:"pixel",w:14,n:"פיקסל",nEn:"Pixel",lv:0,d:"רובוט תינוק שרק למד לדבר",dEn:"A baby robot who just learned to talk"},
+ {id:"glitch",w:12,n:"גליץ'",nEn:"Glitch",lv:0,d:"רובוט עם באג שמגמגם",dEn:"A buggy robot that stutters"},
+ {id:"savta",w:10,n:"סבתא AI",nEn:"Granny AI",lv:1,d:"סבתא חמה שדואגת שתאכל",dEn:"A warm grandma who makes sure you eat"},
+ {id:"captain",w:9,n:"קפטן קוד",nEn:"Captain Code",lv:1,d:"פיראט ים עם סלנג משלו",dEn:"A sea pirate with his own slang"},
+ {id:"chef",w:7,n:"שף ביט",nEn:"Chef Byte",lv:2,d:"שף דרמטי שמדבר באוכל",dEn:"A dramatic chef who talks in food"},
+ {id:"sergeant",w:6,n:"סמל מגה",nEn:"Sergeant Mega",lv:2,d:"סמל קשוח שצועק פקודות",dEn:"A tough sergeant who barks orders"},
+ {id:"prof",w:4.5,n:"פרופ' נוירון",nEn:"Prof. Neuron",lv:3,d:"פרופסור יהיר שיודע הכול",dEn:"A pompous professor who knows it all"},
+ {id:"nova",w:3.5,n:"נובה",nEn:"Nova",lv:3,d:"בינה רגועה מהעתיד",dEn:"A calm AI from the future"},
+ {id:"dino",w:11,n:"דינו",nEn:"Dino",lv:0,d:"דינוזאור קטן שאוהב לשאוג",dEn:"A little dinosaur who loves to roar"},
+ {id:"queen",w:8,n:"מלכת הדבורים",nEn:"Queen Bee",lv:1,d:"מלכה מפונקת שמצפה לכבוד",dEn:"A spoiled queen who expects respect"},
+ {id:"ninja",w:5,n:"נינג'ה",nEn:"Ninja",lv:2,d:"נינג'ה שקט שמופיע מאחוריך",dEn:"A silent ninja who appears behind you"},
+ {id:"zorg",w:2,n:"זורג",nEn:"Zorg",lv:3,d:"חייזר שחוקר את כדור הארץ",dEn:"An alien studying planet Earth"}
 ];
 AGENTS.forEach(function(a){var p=LVP[a.lv];a.miss=p.miss;a.t0=p.t0;a.dt=p.dt;a.img="img/agents/"+a.id+".svg";a.e="🤖"});
 
@@ -83,7 +83,7 @@ function betBox(v,c,locked,fn){return '<div class="betbox"><div class="betv" id=
 var roulSeq=0;
 function roulSpin(){
  if(roulBusy||roulBet===null||roulVar===null)return;
- var n=AGENTS.length,i,lastLv=roulLast>-1?AGENTS[roulLast].lv:-1;do{i=Math.floor(Math.random()*n)}while(AGENTS[i].lv===lastLv);roulLast=i;
+ var i=agentPick();roulLast=i;
  var pick=AGENTS[i],bet=Math.min(roulBet||0,cap()),my=++roulSeq;
  // the game screen, before the opponent is known
  variant=roulVar;mode="bot";bb=[0];names=[myName||tx("אני","Me")];over=true;clearInterval(tm);
@@ -190,3 +190,8 @@ var BOT_LINES={
 };
 function wrongLang(t){return lang==="en"?/[\u05d0-\u05ea]/.test(t):!/[\u05d0-\u05ea]/.test(t)&&/[a-z]/i.test(t)}
 function botLine(f){var ls=BOT_LINES[f&&f.id]||BOT_LINES.pixel,l=ls[Math.floor(Math.random()*ls.length)];return tx(l[0],l[1])}
+
+// Every agent has its own chance (w): beginners come up most, masters least.
+var AG_SUM=AGENTS.reduce(function(a,x){return a+x.w},0);
+function agentPick(){var r=Math.random()*AG_SUM;for(var i=0;i<AGENTS.length;i++){r-=AGENTS[i].w;if(r<0)return i}return 0}
+function agentPct(a){var v=100*a.w/AG_SUM;return(v<10?v.toFixed(1):Math.round(v))+"%"}

@@ -89,8 +89,6 @@ function drawHome(){
   '<div class="hrow"><img src="img/icons/crown.svg" alt=""><span>'+tx("רצף ניצחונות","Win streak")+'</span><b>'+streak+'</b></div>'+
   '<div class="hrow"><img src="img/icons/shop.svg" alt=""><span>'+tx("פריטים במלאי","Items in stock")+'</span><b>'+items+'</b></div>'+
   '<div class="hrow"><img src="img/icons/roulette.svg" alt=""><span>'+tx("הגלגל היומי","Daily wheel")+'</span><b>'+(typeof dailyDone==="function"&&dailyDone()?tx("סובבת","Spun"):tx("מחכה!","Ready!"))+'</b></div>';
- // the roulette picks evenly among the agents whose level differs from the last game's
- var lastLv=typeof roulLast!=="undefined"&&roulLast>-1?AGENTS[roulLast].lv:-1,pool=AGENTS.filter(function(a){return a.lv!==lastLv}).length;
- ag.innerHTML='<div class="hph">'+tx("הסוכנים והסיכוי לפגוש אותם","The agents and the chance to meet them")+'</div><div class="hag">'+AGENTS.map(function(a){var ch=a.lv===lastLv?tx("לא הפעם","Not next"):Math.round(1000/pool)/10+"%";return'<div class="ha" title="'+esc(tx(a.d,a.dEn))+'"><img src="'+a.img+'" alt=""><b>'+esc(tx(a.n,a.nEn))+'</b><small class="l'+a.lv+'">'+tx(LVN[a.lv][0],LVN[a.lv][1])+'</small><em>'+ch+'</em></div>'}).join("")+'</div>'+
-  (lastLv>-1?'<div class="hnote">'+tx("אחרי משחק, הרמה של היריב האחרון לא חוזרת מיד.","After a game, the last opponent's level does not come right back.")+'</div>':'');
+ // every agent has its own chance to come up in the roulette (the rarer, the stronger)
+ ag.innerHTML='<div class="hph">'+tx("הסוכנים והסיכוי לפגוש אותם","The agents and the chance to meet them")+'</div><div class="hag">'+AGENTS.slice().sort(function(a,b){return b.w-a.w}).map(function(a){return'<div class="ha" title="'+esc(tx(a.d,a.dEn))+'"><img src="'+a.img+'" alt=""><b>'+esc(tx(a.n,a.nEn))+'</b><small class="l'+a.lv+'">'+tx(LVN[a.lv][0],LVN[a.lv][1])+'</small><em>'+agentPct(a)+'</em></div>'}).join("")+'</div><div class="hnote">'+tx("ככל שהסוכן חזק יותר, נדיר יותר לפגוש אותו.","The stronger the agent, the rarer it is to meet.")+'</div>';
 }
