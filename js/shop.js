@@ -35,19 +35,28 @@ function shopClose(){$("shopm").classList.add("hide")}
 // A player holds at most MAXQ of each item. A return gives back the full price, whenever it was bought.
 var MAXQ=10,shopSel=null;// {id, n, sell}
 function maxQty(it,sell){return sell?inv[it.id]:Math.max(0,Math.min(MAXQ-inv[it.id],Math.floor(Math.max(0,tro)/it.p)))}
+var SHOP_HUE={"hint": "hue-yellow", "stop": "hue-red", "del": "hue-slate", "mix": "hue-purple", "jump": "hue-purple", "clown": "hue-pink", "rr": "hue-cyan", "easy": "hue-green", "time": "hue-blue", "win": "hue-gold"};
 function drawShop(msg){
- var h='<h2>🛒 '+tx("חנות","Shop")+'</h2><p class="mut">'+tx("קונים עם גביעים ומשתמשים במשחק נגד שחקן או נגד חבר. אפשר להחזיק עד "+MAXQ+" מכל פריט, ולהחזיר פריט בכל זמן ולקבל את כל הגביעים בחזרה.","Buy with trophies and use them in a game. You can hold up to "+MAXQ+" of each item, and return an item at any time for all its trophies back.")+'</p><div class="shop">';
- var conf="";// the confirm box opens under the pair of items (two in a row), not between them
+ var h='<div class="bs"><div class="bshead"><button class="bsx" onclick="shopClose()"><img src="img/icons/close.svg" alt=""></button><span class="bstitle">'+tx("חנות","Shop")+'</span><span class="bswallet"><img class="ic" src="img/icons/trophy.svg" alt=""><b>'+tro+'</b></span></div>';
+ h+='<div class="bsnote">'+tx("קונים עם גביעים ומשתמשים במשחק. עד "+MAXQ+" מכל פריט; החזרה מקבלת את כל הגביעים בחזרה.","Buy with trophies and use them in a game. Up to "+MAXQ+" of each item; a return gives all the trophies back.")+'</div>';
+ // the daily wheel: a free deal
+ var dd=typeof dailyDone==="function"&&dailyDone();
+ h+='<div class="bspanel"><div class="bsph">'+tx("מבצע יומי","Daily deal")+'<span class="bstag '+(dd?"wait":"free")+'">'+(dd?tx("מחר","Tomorrow"):tx("חינם","Free"))+'</span></div><div class="bsrow"><div class="bcard" onclick="shopClose();dailyOpen()"><div class="bimg hue-pink"><img src="img/icons/roulette.svg" alt=""></div><div class="bname">'+tx("הגלגל היומי","Daily wheel")+'</div><div class="bdesc">'+tx("סיבוב אחד ביום: גביעים או פריטים","One spin a day: trophies or items")+'</div><div class="bprice '+(dd?"wait":"free")+'">'+(dd?tx("סובבת היום","Spun today"):tx("חינם","FREE"))+'</div></div></div></div>';
+ h+='<div class="bspanel"><div class="bsph">'+tx("פריטים","Items")+'</div><div class="shop">';
+ var conf="";
  SHOP.forEach(function(it,idx){
-  var full=inv[it.id]>=MAXQ,mq=maxQty(it);
-  h+='<div class="sitem"><div class="se">'+it.e+'</div><div class="sinfo"><b>'+tx(it.he,it.en)+'</b><div class="mut">'+tx(it.dh,it.de)+'</div><div class="mut">'+tx("יש לך: ","You have: ")+inv[it.id]+(full?tx(" (מקסימום)"," (max)"):"")+'</div></div><div class="sbtns"><button class="big" onclick="shopPick(\''+it.id+'\',false)"'+(mq<1?' disabled':'')+'>'+it.p+' 🏆</button>'+(inv[it.id]>0?'<button class="sec ret" onclick="shopPick(\''+it.id+'\',true)">↩️ '+tx("החזרה","Return")+'</button>':'')+'</div></div>';
-  if(shopSel&&shopSel.id===it.id){
+  var full=inv[it.id]>=MAXQ,mq=maxQty(it),on=shopSel&&shopSel.id===it.id;
+  h+='<div class="bcard'+(on?" on":"")+'">'+(inv[it.id]>0?'<span class="bqty">×'+inv[it.id]+'</span>':'')+(full?'<span class="bstag max">'+tx("מקס׳","MAX")+'</span>':'')+
+   '<div class="bimg '+(SHOP_HUE[it.id]||"hue-blue")+'"><div class="se">'+it.e+'</div></div><div class="bname">'+tx(it.he,it.en)+'</div><div class="bdesc">'+tx(it.dh,it.de)+'</div>'+
+   '<button class="bprice" onclick="shopPick(\''+it.id+'\',false)"'+(mq<1?' disabled':'')+'><img class="ic" src="img/icons/trophy.svg" alt=""><b>'+it.p+'</b></button>'+
+   (inv[it.id]>0?'<button class="bret" onclick="shopPick(\''+it.id+'\',true)">'+tx("החזרה","Return")+'</button>':'')+'</div>';
+  if(on){
    var n=shopSel.n,sell=shopSel.sell,top=maxQty(it,sell);
    conf='<div class="sconf'+(sell?' sell':'')+'"><div>'+(sell?tx("כמה "+it.he+" להחזיר?","How many "+it.en+" to return?"):tx("כמה "+it.he+" לקנות?","How many "+it.en+"?"))+'</div><div class="qty"><button class="sec" onclick="shopQty(-1)"'+(n<=1?' disabled':'')+'>−</button><b>'+n+'</b><button class="sec" onclick="shopQty(1)"'+(n>=top?' disabled':'')+'>+</button></div><div>'+(sell?tx("תקבל בחזרה: ","You get back: "):tx("סה\"כ: ","Total: "))+'<b>'+(n*it.p)+' 🏆</b></div><div class="row"><button class="big" onclick="buy()">'+(sell?tx("↩️ אישור החזרה","↩️ Confirm return"):tx("✅ אישור קנייה","✅ Confirm"))+'</button><button class="big sec" onclick="shopPick(null)">'+tx("ביטול","Cancel")+'</button></div></div>';
   }
-  if(conf&&(idx%2===1||idx===SHOP.length-1)){h+=conf;conf=""}
+  if(conf&&(idx%3===2||idx===SHOP.length-1)){h+=conf;conf=""}
  });
- h+='</div><p class="mut" id="shopmsg">'+(msg||"")+'</p><button class="big" style="margin-top:6px;background:var(--mut)" onclick="shopClose()">'+tx("סגור","Close")+'</button>';
+ h+='</div></div><p class="bsmsg" id="shopmsg">'+(msg||"")+'</p></div>';
  $("shopv").innerHTML=h;
  var cf=document.querySelector("#shopv .sconf");if(cf)cf.scrollIntoView({block:"nearest",behavior:"smooth"});
 }

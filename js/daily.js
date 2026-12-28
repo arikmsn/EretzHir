@@ -57,17 +57,17 @@ function welcome(done){
  word.split("").forEach(function(ch,i){h+=ch===" "?'<span class="sp"> </span>':'<span style="animation-delay:'+(i*70)+'ms">'+ch+'</span>'});
  h+='</div>'+(myName?'<div class="wn">'+esc(myName)+'</div>':'');w.innerHTML=h;document.body.appendChild(w);
  setTimeout(function(){
-  var water=document.createElement("div");water.className="water";water.innerHTML='<div class="wv back"></div><div class="wv front"></div><div class="wtop back"></div><div class="wtop front"></div><div class="bub"></div>';w.appendChild(water);
-  var ls=[].slice.call(w.querySelectorAll(".wl span:not(.sp), .wn")).map(function(el,i){var r=el.getBoundingClientRect();el.style.animation="none";el.style.position="relative";el.style.zIndex=2;return{el:el,cy:r.top+r.height/2,ph:Math.random()*6.3,amp:4+Math.random()*6,dx:(Math.random()-.5)*60,rot:(Math.random()-.5)*40,i:i}});
-  var H=innerHeight,t0=performance.now(),FILL=1.6,HOLD=.4,DRAIN=1.6,FULL=H+60;
-  // one block of water: it grows down from the top (fill), then the whole block slides down and out (drain)
-  function frame(now){var t=(now-t0)/1000,front,shift=0;
-   if(t<FILL)front=FULL*(1-Math.pow(1-t/FILL,2));
-   else if(t<FILL+HOLD)front=FULL;
-   else{front=FULL;shift=FULL*Math.pow((t-FILL-HOLD)/DRAIN,1.6)}
-   water.style.height=front+"px";water.style.transform="translateY("+shift+"px)";
-   ls.forEach(function(l){if(front>=l.cy){var k=Math.min(1,(front-l.cy)/120),dy=front-l.cy+Math.sin(now/200+l.ph)*l.amp-14;l.el.style.transform="translate("+(l.dx*k)+"px,"+dy+"px) rotate("+(l.rot*k)+"deg)";if(dy+l.cy>H+80)l.el.style.visibility="hidden"}});
-   if(t<FILL+HOLD+DRAIN+.1)requestAnimationFrame(frame);else{w.remove();if(done)done()}}
+  // wind: gusts (white streaks) sweep across, the letters wobble, then fly off sideways, spinning
+  var W=innerWidth,dir=lang==="en"?1:-1;
+  for(var g=0;g<12;g++){var st=document.createElement("i");st.className="gust";st.style.top=(5+Math.random()*90)+"%";st.style.width=(90+Math.random()*180)+"px";st.style.height=(4+Math.random()*5)+"px";st.style.animationDelay=(Math.random()*1.4)+"s";st.style.animationDuration=(.9+Math.random()*.7)+"s";st.style.setProperty("--dir",dir);w.appendChild(st)}
+  var ls=[].slice.call(w.querySelectorAll(".wl span:not(.sp), .wn")).map(function(el,i){el.style.animation="none";el.style.position="relative";el.style.zIndex=2;return{el:el,ph:Math.random()*6.3,spin:(Math.random()<.5?-1:1)*(300+Math.random()*400),lift:40+Math.random()*90,d:.25+i*.09}});
+  var t0=performance.now(),FLY=1.5,END=.3+ls.length*.09+FLY;
+  function frame(now){var t=(now-t0)/1000;
+   ls.forEach(function(l){var u=t-l.d;
+    if(u<0){var wob=Math.sin(now/90+l.ph)*3*Math.min(1,t/.3);l.el.style.transform="translate("+wob+"px,0) rotate("+(wob*.8)+"deg)";return}
+    var q=Math.min(1,u/FLY),e=q*q*(3-q)*.5+q*q*.5,x=dir*e*(W+260),y=-l.lift*Math.sin(q*Math.PI)+Math.sin(now/120+l.ph)*6;
+    l.el.style.transform="translate("+x+"px,"+y+"px) rotate("+(l.spin*q)+"deg)"});
+   if(t<END)requestAnimationFrame(frame);else{w.remove();if(done)done()}}
   requestAnimationFrame(frame);
  },2000);
 }
