@@ -17,7 +17,7 @@ function cellStr(s){return words(s).join(", ")}
 // Scores one round: every valid word gets 10, or 5 when another row has the same word in that category.
 function scoreAll(rows,L){var sc=[],wr=[];rows.forEach(function(row,i){sc[i]=[];wr[i]=[];CATS.forEach(function(c,k){var s=0,bad=false;words(row[k]).forEach(function(a){if(!(fitL(a,L)&&okWord(c,a))){bad=true;return}var same=rows.some(function(r2,j){return j!==i&&words(r2[k]).some(function(b){return nrm(b)===nrm(a)})});s+=same?5:10});sc[i][k]=s;wr[i][k]=bad})});return{scores:sc,wrong:wr}}
 function cellHtml(c,s,L){var ws=words(s);if(!ws.length)return'<span class="mut">-</span>';return ws.map(function(a){return'<div class="w1">'+esc(a)+whyHtml(c,a,L)+'</div>'}).join("")}
-function ansRows(){var h='<p class="mut hint">'+tx("💡 בונוס: אפשר לכתוב כמה תשובות שרוצים בקטגוריה, מופרדות בפסיק. כל תשובה נכונה = 10 נקודות","💡 Bonus: write as many answers as you want, separated by commas. Each correct answer = 10 points")+'</p>';CATS.forEach(function(c,k){h+='<div class="row"><label>'+c+'</label><input id="a'+k+'" autocomplete="off"></div>'});return h}
+function ansRows(){var h='<p class="mut hint">'+tx("💡 בונוס: אפשר לכתוב כמה תשובות שרוצים בקטגוריה, מופרדות בפסיק. כל תשובה נכונה = 10 נקודות","💡 Bonus: write as many answers as you want, separated by commas. Each correct answer = 10 points")+'</p>';CATS.forEach(function(c,k){h+='<div class="row"><label>'+c+'</label><input id="a'+k+'" autocomplete="off" enterkeyhint="'+(k<CATS.length-1?"next":"done")+'" onkeydown="ansKey(event,'+k+')"></div>'});return h}
 function okWord(c,a){return BANK[c].toLowerCase().split(",").indexOf(a.toLowerCase())>-1||vOK[c+"|"+a]===true}
 async function vcheck(row,L){
  // words the judge could not check before ("off") are asked again
@@ -56,3 +56,6 @@ function whyOf(c,a,L){
  return{cls:"off",txt:tx("לא נבדק","Not checked")};
 }
 function whyHtml(c,a,L){var w=whyOf(c,a,L);return w?'<div class="why '+w.cls+'">'+(w.cls==="ai"?"🤖 ":"")+esc(w.txt)+'</div>':""}
+
+// Enter (or the keyboard's Next) in an answer box moves to the next box; in the last one it closes the keyboard.
+function ansKey(ev,k){if(ev.key!=="Enter")return;ev.preventDefault();var n=$("a"+(k+1));if(n&&!n.disabled){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}else ev.target.blur()}

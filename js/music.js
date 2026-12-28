@@ -152,7 +152,7 @@ function musicStop(){
 function musicPause(why){mHold[why]=1;musicStop()}
 function musicResume(why){delete mHold[why];if(!Object.keys(mHold).length)setTimeout(musicStart,300)}
 function musicToggle(){musicOn=!musicOn;try{localStorage.setItem("ei_music",musicOn?"1":"0")}catch(e){}if(musicOn)musicStart();else musicStop();musicBtn()}
-function musicBtn(){var sc=$("mstyles");if(sc)sc.innerHTML=Object.keys(M_STYLES).map(function(k){var x=M_STYLES[k];return'<button class="chip'+(mStyle===k?' on':'')+'" onclick="musicSetStyle(\''+k+'\')">'+tx(x.he,x.en)+'</button>'}).join("");var b=$("musicb");if(b)b.textContent=musicOn?tx("🎵 מוזיקה: פועלת","🎵 Music: on"):tx("🎵 מוזיקה: כבויה","🎵 Music: off");var r=$("musicvol");if(r){r.value=Math.round(mVol*100);$("musicvl").textContent=tx("🔊 ווליום: ","🔊 Volume: ")+Math.round(mVol*100)+"%"}}
+function musicBtn(){var sc=$("mstyles");if(sc)sc.innerHTML=Object.keys(M_STYLES).map(function(k){var x=M_STYLES[k];return'<button class="chip'+(mStyle===k?' on':'')+'" onclick="musicSetStyle(\''+k+'\')">'+tx(x.he,x.en)+'</button>'}).join("");var b=$("musicb");if(b)b.textContent=tx("🎵 מוזיקה","🎵 Music");var sw=$("musicsw");if(sw)sw.checked=musicOn;var r=$("musicvol");if(r){r.value=Math.round(mVol*100);$("musicvl").textContent=tx("🔊 ווליום: ","🔊 Volume: ")+Math.round(mVol*100)+"%"}}
 // the volume slider in Settings (0-100); changes are heard at once, and saved
 function musicSetVol(v){mVol=Math.max(0,Math.min(1,v/100));try{localStorage.setItem("ei_mvol",String(mVol))}catch(e){}
  if(mGain&&actx)mGain.gain.setTargetAtTime(mLevel(),actx.currentTime,.05);

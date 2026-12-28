@@ -29,9 +29,9 @@ function drawBg(msg){
   '<input id="bglink" placeholder="'+tx("או הדביקו כאן קישור לתמונה (https://...)","Or paste a picture link here (https://...)")+'" onchange="bgLink(this.value)" style="margin-top:8px">'+
   '<input type="file" id="bgfile" accept="image/*" class="hide" onchange="if(this.files[0])bgFile(this.files[0])">'+
   (bgNew?'<div class="bgprev" id="bgprev"></div>':'')+
-  '<p style="margin-top:12px"><b>'+tx("2. איפה לשים את התמונה?","2. Where should it show?")+'</b></p><div class="chips">'+
-  (function(){var all=BG_PLACES.every(function(p){return bgSel[p[0]]});return'<button class="chip'+(all?' on':'')+'" onclick="bgAll()">'+(all?'✓ ':'')+'✨ '+tx("הכל","All")+'</button>'})()+
-  BG_PLACES.map(function(p){return'<button class="chip'+(bgSel[p[0]]?' on':'')+'" onclick="bgToggle(\''+p[0]+'\')">'+(bgSel[p[0]]?'✓ ':'')+tx(p[1],p[2])+'</button>'}).join("")+'</div>'+
+  '<p style="margin-top:12px"><b>'+tx("2. איפה לשים את התמונה?","2. Where should it show?")+'</b></p>'+
+  (function(){var all=BG_PLACES.every(function(p){return bgSel[p[0]]});return'<label class="sw"><span>✨ '+tx("הכל","All")+'</span><input type="checkbox"'+(all?' checked':'')+' onchange="bgAll()"><i></i></label>'})()+
+  BG_PLACES.map(function(p){return'<label class="sw"><span>'+tx(p[1],p[2])+'</span><input type="checkbox"'+(bgSel[p[0]]?' checked':'')+' onchange="bgToggle(\''+p[0]+'\')"><i></i></label>'}).join("")+
   '<p class="mut" id="bgmsg">'+(msg||"")+'</p>'+
   '<button class="big" onclick="bgSave()"'+(bgNew&&any?'':' disabled')+'>✅ '+tx("שמירה","Save")+'</button>'+
   '<div class="row" style="margin-top:8px"><button class="big sec" onclick="bgReset()"'+(any?'':' disabled')+'>↩️ '+tx("רקע רגיל במקומות שבחרתי","Normal background in the chosen places")+'</button></div>'+

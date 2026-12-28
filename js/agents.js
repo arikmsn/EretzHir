@@ -40,6 +40,7 @@ function aiAsk(L){
     if(keep.length)window._bot[b][k]=keep.join(", ");
    });
    var line=String(rb.line||"").slice(0,90);
+   if(line&&wrongLang(line))line="";
    if(line){window._lines[b]=line;var e=$("bl"+b);if(e)e.textContent="💬 "+line}
   });
  });
@@ -167,3 +168,17 @@ function botsErr(fin){
   });
  }
 }
+
+// Each agent has a few lines of its own, in both languages: shown when the server gives none.
+var BOT_LINES={
+ pixel:[["ביפ בופ! אני מוכן!","Beep boop! I'm ready!"],["איזו אות יפה!","What a nice letter!"],["אני לומד מהר!","I learn fast!"]],
+ glitch:[["א-א-אות טובה... נראה לי","G-g-good letter... I think"],["המערכת ש-שלי קופאת","My s-system is freezing"],["ב-ב-באג קטן, לא נורא","A t-tiny bug, no worries"]],
+ savta:[["אכלת משהו לפני המשחק?","Did you eat before the game?"],["אני אכתוב לאט, אל תדאג","I'll write slowly, don't worry"],["בזמני האותיות היו יותר קלות","In my day the letters were easier"]],
+ captain:[["ארר! אוצר של מילים מחכה!","Arr! A treasure of words awaits!"],["כולם על הסיפון!","All hands on deck!"],["האות הזאת שלי, מלח!","This letter is mine, sailor!"]],
+ chef:[["מתכון מושלם לאות הזאת","A perfect recipe for this letter"],["מוסיף קצת מלח למילים","Adding a pinch of salt to my words"],["הטיימר שלי כבר רץ","My timer is already running"]],
+ sergeant:[["עשר מילים, עכשיו!","Ten words, now!"],["אין תירוצים בסיבוב הזה","No excuses this round"],["משמעת זה הכול, חייל","Discipline is everything, soldier"]],
+ prof:[["מרתק. אות עם פוטנציאל","Fascinating. A letter with potential"],["לפי המחקר שלי, זה קל","According to my research, this is easy"],["ההשערה שלי: אני מנצח","My hypothesis: I win"]],
+ nova:[["מחשבת את כל האפשרויות","Computing every option"],["העתיד כבר כתוב","The future is already written"],["סורקת את המילון... הושלם","Scanning the dictionary... done"]]
+};
+function wrongLang(t){return lang==="en"?/[\u05d0-\u05ea]/.test(t):!/[\u05d0-\u05ea]/.test(t)&&/[a-z]/i.test(t)}
+function botLine(f){var ls=BOT_LINES[f&&f.id]||BOT_LINES.pixel,l=ls[Math.floor(Math.random()*ls.length)];return tx(l[0],l[1])}

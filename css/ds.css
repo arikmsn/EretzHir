@@ -311,3 +311,10 @@ body[data-font]:not([data-font=rubik]) h1,body[data-font]:not([data-font=rubik])
 @keyframes wfall{0%{transform:none;opacity:1}55%{transform:translateY(var(--d)) rotate(var(--rot));animation-timing-function:ease-out}70%{transform:translateY(calc(var(--d) - 70px)) rotate(var(--rot));animation-timing-function:ease-in}82%{transform:translateY(var(--d)) rotate(var(--rot));animation-timing-function:ease-out;opacity:1}90%{transform:translateY(calc(var(--d) - 18px)) rotate(var(--rot))}100%{transform:translateY(var(--d)) rotate(var(--rot));opacity:0}}
 #welcome.drop{transition:background .6s 1.6s;background:transparent}
 .dleft{font-family:var(--font-title);font-size:1.3rem;color:var(--ink);font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
+/* ---- switches (yes / no settings) ---- */
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-top:10px;border:var(--line) solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 4px 0 var(--ink);font-weight:800;cursor:pointer;user-select:none}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw i{flex:none;width:60px;height:34px;border-radius:17px;background:var(--grey);border:3px solid var(--ink);position:relative;transition:background .2s;direction:ltr}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;border:2.5px solid var(--ink);box-shadow:0 2px 0 var(--ink);transition:transform .2s}
+.sw input:checked+i{background:var(--green)}.sw input:checked+i::after{transform:translateX(26px)}
+.sw:active i::after{width:28px}

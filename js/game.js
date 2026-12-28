@@ -47,7 +47,8 @@ function nextRound(){
       return m.length?m[Math.floor(Math.random()*m.length)]:"";
     });
     tfin[b]=f.t0+Math.floor(Math.random()*f.dt);
-    bh+='<div class="card"><b>'+foeAv(f)+' '+esc(names[b])+'</b><div class="mut">'+tx("כותב...","Writing...")+'</div><div class="line" id="bl'+b+'"></div></div>';
+    window._lines=window._lines||[];window._lines[b]=botLine(f);
+    bh+='<div class="card"><b>'+foeAv(f)+' '+esc(names[b])+'</b><div class="mut">'+tx("כותב...","Writing...")+'</div><div class="line" id="bl'+b+'">💬 '+esc(window._lines[b])+'</div></div>';
   }
   $("bots").innerHTML=bh;tfin0=tfin.slice();if(typeof botAtkPlan==="function")botAtkPlan();
   aiAsk(L);
