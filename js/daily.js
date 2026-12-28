@@ -3,7 +3,7 @@
 // Trophies and shop items; the bigger the trophy prize, the smaller its chance (weight w).
 var DAILY=[
  {t:5,w:30},{t:10,w:22},{t:20,w:14},{t:50,w:6},{t:100,w:2.5},{t:250,w:.8},{t:500,w:.2},
- {it:"hint",w:12,s:"רמז",se:"Hint"},{it:"stop",w:7,s:"עצירה",se:"Freeze"},{it:"time",w:6,s:"+10 שנ׳",se:"+10 s"},{it:"clown",w:4,s:"ליצן",se:"Clown"},{it:"jump",w:3,s:"בהלה",se:"Scare"}
+ {it:"hint",w:12,s:"רמז",se:"Hint"},{it:"stop",w:7,s:"עצירה",se:"Freeze"},{it:"time",w:6,s:"+10 שנ׳",se:"+10 s"},{it:"clown",w:4,s:"ליצן",se:"Clown"},{it:"jump",w:3,s:"בהלה",se:"Scare"},{it:"win",w:1.09,s:"ניצחון",se:"Auto win"}
 ];
 var dailySeq=0,dailyBusy=false;
 function dailyKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
@@ -12,7 +12,7 @@ function dailyPick(){var sum=DAILY.reduce(function(a,p){return a+p.w},0),r=Math.
 var DAILY_SUM=DAILY.reduce(function(a,p){return a+p.w},0);
 function pct(p){var v=100*p.w/DAILY_SUM;return(v<1?v.toFixed(1):Math.round(v))+"%"}
 function dailyTile(p){var it=p.it?SHOP.filter(function(s){return s.id===p.it})[0]:null;
- return it?'<i class="dt"><img class="ic" src="img/icons/'+({hint:"hint",stop:"freeze",time:"extratime",clown:"clown",jump:"jumpscare"}[p.it])+'.svg" alt=""><b>'+tx(p.s,p.se)+'</b><small>'+pct(p)+'</small></i>':'<i class="dt tro"><img class="ic" src="img/icons/trophy.svg" alt=""><b>'+p.t+'</b><small>'+pct(p)+'</small></i>'}
+ return it?'<i class="dt"><img class="ic" src="img/icons/'+({hint:"hint",stop:"freeze",time:"extratime",clown:"clown",jump:"jumpscare",win:"crown"}[p.it])+'.svg" alt=""><b>'+tx(p.s,p.se)+'</b><small>'+pct(p)+'</small></i>':'<i class="dt tro"><img class="ic" src="img/icons/trophy.svg" alt=""><b>'+p.t+'</b><small>'+pct(p)+'</small></i>'}
 function dailyName(p){if(p.it){var it=SHOP.filter(function(s){return s.id===p.it})[0];return tx(it.he,it.en)}return tx(p.t+" גביעים",p.t+" trophies")}
 function dailyOpen(){
  var m=$("dailym");if(!m)return;dailyBusy=false;
@@ -89,5 +89,8 @@ function drawHome(){
   '<div class="hrow"><img src="img/icons/crown.svg" alt=""><span>'+tx("רצף ניצחונות","Win streak")+'</span><b>'+streak+'</b></div>'+
   '<div class="hrow"><img src="img/icons/shop.svg" alt=""><span>'+tx("פריטים במלאי","Items in stock")+'</span><b>'+items+'</b></div>'+
   '<div class="hrow"><img src="img/icons/roulette.svg" alt=""><span>'+tx("הגלגל היומי","Daily wheel")+'</span><b>'+(typeof dailyDone==="function"&&dailyDone()?tx("סובבת","Spun"):tx("מחכה!","Ready!"))+'</b></div>';
- ag.innerHTML='<div class="hph">'+tx("הסוכנים","The agents")+'</div><div class="hag">'+AGENTS.map(function(a){return'<div class="ha" title="'+esc(tx(a.d,a.dEn))+'"><img src="'+a.img+'" alt=""><b>'+esc(tx(a.n,a.nEn))+'</b><small class="l'+a.lv+'">'+tx(LVN[a.lv][0],LVN[a.lv][1])+'</small></div>'}).join("")+'</div>';
+ // the roulette picks evenly among the agents whose level differs from the last game's
+ var lastLv=typeof roulLast!=="undefined"&&roulLast>-1?AGENTS[roulLast].lv:-1,pool=AGENTS.filter(function(a){return a.lv!==lastLv}).length;
+ ag.innerHTML='<div class="hph">'+tx("הסוכנים והסיכוי לפגוש אותם","The agents and the chance to meet them")+'</div><div class="hag">'+AGENTS.map(function(a){var ch=a.lv===lastLv?tx("לא הפעם","Not next"):Math.round(1000/pool)/10+"%";return'<div class="ha" title="'+esc(tx(a.d,a.dEn))+'"><img src="'+a.img+'" alt=""><b>'+esc(tx(a.n,a.nEn))+'</b><small class="l'+a.lv+'">'+tx(LVN[a.lv][0],LVN[a.lv][1])+'</small><em>'+ch+'</em></div>'}).join("")+'</div>'+
+  (lastLv>-1?'<div class="hnote">'+tx("אחרי משחק, הרמה של היריב האחרון לא חוזרת מיד.","After a game, the last opponent's level does not come right back.")+'</div>':'');
 }

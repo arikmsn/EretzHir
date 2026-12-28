@@ -14,7 +14,11 @@ var AGENTS=[
  {id:"chef",n:"שף ביט",nEn:"Chef Byte",lv:2,d:"שף דרמטי שמדבר באוכל",dEn:"A dramatic chef who talks in food"},
  {id:"sergeant",n:"סמל מגה",nEn:"Sergeant Mega",lv:2,d:"סמל קשוח שצועק פקודות",dEn:"A tough sergeant who barks orders"},
  {id:"prof",n:"פרופ' נוירון",nEn:"Prof. Neuron",lv:3,d:"פרופסור יהיר שיודע הכול",dEn:"A pompous professor who knows it all"},
- {id:"nova",n:"נובה",nEn:"Nova",lv:3,d:"בינה רגועה מהעתיד",dEn:"A calm AI from the future"}
+ {id:"nova",n:"נובה",nEn:"Nova",lv:3,d:"בינה רגועה מהעתיד",dEn:"A calm AI from the future"},
+ {id:"dino",n:"דינו",nEn:"Dino",lv:0,d:"דינוזאור קטן שאוהב לשאוג",dEn:"A little dinosaur who loves to roar"},
+ {id:"queen",n:"מלכת הדבורים",nEn:"Queen Bee",lv:1,d:"מלכה מפונקת שמצפה לכבוד",dEn:"A spoiled queen who expects respect"},
+ {id:"ninja",n:"נינג'ה",nEn:"Ninja",lv:2,d:"נינג'ה שקט שמופיע מאחוריך",dEn:"A silent ninja who appears behind you"},
+ {id:"zorg",n:"זורג",nEn:"Zorg",lv:3,d:"חייזר שחוקר את כדור הארץ",dEn:"An alien studying planet Earth"}
 ];
 AGENTS.forEach(function(a){var p=LVP[a.lv];a.miss=p.miss;a.t0=p.t0;a.dt=p.dt;a.img="img/agents/"+a.id+".svg";a.e="🤖"});
 
@@ -178,7 +182,11 @@ var BOT_LINES={
  chef:[["מתכון מושלם לאות הזאת","A perfect recipe for this letter"],["מוסיף קצת מלח למילים","Adding a pinch of salt to my words"],["הטיימר שלי כבר רץ","My timer is already running"]],
  sergeant:[["עשר מילים, עכשיו!","Ten words, now!"],["אין תירוצים בסיבוב הזה","No excuses this round"],["משמעת זה הכול, חייל","Discipline is everything, soldier"]],
  prof:[["מרתק. אות עם פוטנציאל","Fascinating. A letter with potential"],["לפי המחקר שלי, זה קל","According to my research, this is easy"],["ההשערה שלי: אני מנצח","My hypothesis: I win"]],
- nova:[["מחשבת את כל האפשרויות","Computing every option"],["העתיד כבר כתוב","The future is already written"],["סורקת את המילון... הושלם","Scanning the dictionary... done"]]
+ nova:[["מחשבת את כל האפשרויות","Computing every option"],["העתיד כבר כתוב","The future is already written"],["סורקת את המילון... הושלם","Scanning the dictionary... done"]],
+ dino:[["רואוור! אות!","Roaaar! A letter!"],["אני גדול, המילים קטנות","I'm big, the words are small"],["דינו אוהב לשחק!","Dino loves to play!"]],
+ queen:[["המלכה דורשת שקט","The queen demands silence"],["תביאו לי מילים ראויות","Bring me worthy words"],["זמזום... אני חושבת","Buzz... I'm thinking"]],
+ ninja:[["...","..."],["לא שמעת אותי מגיע","You did not hear me coming"],["מילה אחת. חדה.","One word. Sharp."]],
+ zorg:[["בני אדם ומילים, מרתק","Humans and words, fascinating"],["בכוכב שלי אין אות כזאת","My planet has no such letter"],["מתעד את המשחק לדוח","Logging this game for my report"]]
 };
 function wrongLang(t){return lang==="en"?/[\u05d0-\u05ea]/.test(t):!/[\u05d0-\u05ea]/.test(t)&&/[a-z]/i.test(t)}
 function botLine(f){var ls=BOT_LINES[f&&f.id]||BOT_LINES.pixel,l=ls[Math.floor(Math.random()*ls.length)];return tx(l[0],l[1])}

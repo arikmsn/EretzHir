@@ -419,3 +419,6 @@ html[dir=rtl] #welcome .gust{left:auto;right:-300px}
 .bstock{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:10px;padding:8px 10px;background:rgba(10,26,69,.35);border-radius:10px;color:#dbe7ff;font-size:.85rem;font-weight:800}
 .bsk{background:#f4f7ff;color:#152752;border-radius:8px;padding:3px 8px;display:inline-flex;align-items:center;gap:4px}.bsk .se img.ic{width:20px;height:20px;margin:0}
 @media (min-width:980px){.bs{max-width:1060px}.bimg{height:132px}.bimg img,.bimg .se img.ic{width:80px;height:80px}.bname{font-size:1.1rem;padding-top:8px}.bdesc{font-size:.86rem;padding-bottom:10px}.bprice{min-height:50px;font-size:1.35rem}}
+.ha em{font-style:normal;font-size:.75rem;font-weight:800;color:var(--ink-soft)}
+.hnote{font-size:.75rem;color:var(--ink-soft);text-align:center;padding:0 10px 10px}
+@media (min-width:980px){.hag{grid-template-columns:1fr 1fr 1fr;gap:6px}.ha img{width:54px;height:54px}.ha{font-size:.8rem}}

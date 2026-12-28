@@ -25,7 +25,7 @@ var SHOP=[
 ];
 var COOL_MS=10000,FRZ_S=5,inv={hint:0,stop:0,del:0,mix:0,jump:0,clown:0,rr:0,easy:0,win:0,time:0},cool={},coolT={},frzT=null,fxT=null;
 try{var iv=JSON.parse(localStorage.getItem("ei_inv")||"{}");SHOP.forEach(function(it){inv[it.id]=Math.max(0,parseInt(iv[it.id])||0)})}catch(e){}
-function invSave(){try{localStorage.setItem("ei_inv",JSON.stringify(inv))}catch(e){}}
+function invSave(){try{localStorage.setItem("ei_inv",JSON.stringify(inv))}catch(e){}if(typeof drawHome==="function")drawHome()}
 function shopItem(id){return SHOP.filter(function(it){return it.id===id})[0]}
 
 // ---- the shop screen ----
@@ -42,7 +42,7 @@ function drawShop(msg){
  // the daily wheel: a free deal
  var dd=typeof dailyDone==="function"&&dailyDone();
  h+='<div class="bspanel"><div class="bsph">'+tx("מבצע יומי","Daily deal")+'<span class="bstag '+(dd?"wait":"free")+'">'+(dd?tx("מחר","Tomorrow"):tx("חינם","Free"))+'</span></div><div class="bsrow"><div class="bcard" onclick="shopClose();dailyOpen()"><div class="bimg hue-pink"><img src="img/icons/roulette.svg" alt=""></div><div class="bname">'+tx("הגלגל היומי","Daily wheel")+'</div><div class="bdesc">'+tx("סיבוב אחד ביום: גביעים או פריטים","One spin a day: trophies or items")+'</div><div class="bprice '+(dd?"wait":"free")+'">'+(dd?tx("סובבת היום","Spun today"):tx("חינם","FREE"))+'</div></div>'+
-  (typeof DAILY!=="undefined"?'<div class="bprizes"><div class="bpzh">'+tx("מה אפשר לזכות בסיבוב","What a spin can give")+'</div><div class="bptiles">'+DAILY.map(function(p){var it=p.it?SHOP.filter(function(s){return s.id===p.it})[0]:null;return'<div class="bpt'+(p.t>=100?" rare":"")+'"><img src="img/icons/'+(p.it?({hint:"hint",stop:"freeze",time:"extratime",clown:"clown",jump:"jumpscare"}[p.it]):"trophy")+'.svg" alt=""><b>'+(p.it?tx(p.s,p.se):p.t)+'</b><small>'+pct(p)+'</small></div>'}).join("")+'</div><div class="bpzn">'+tx("ככל שהפרס גדול יותר, הסיכוי קטן יותר. גביעים נכנסים מיד; פריט נכנס למלאי.","The bigger the prize, the smaller the chance. Trophies land at once; an item goes to your stock.")+'</div></div>':'')+'</div></div>';
+  (typeof DAILY!=="undefined"?'<div class="bprizes"><div class="bpzh">'+tx("מה אפשר לזכות בסיבוב","What a spin can give")+'</div><div class="bptiles">'+DAILY.map(function(p){var it=p.it?SHOP.filter(function(s){return s.id===p.it})[0]:null;return'<div class="bpt'+(p.t>=100?" rare":"")+'"><img src="img/icons/'+(p.it?({hint:"hint",stop:"freeze",time:"extratime",clown:"clown",jump:"jumpscare",win:"crown"}[p.it]):"trophy")+'.svg" alt=""><b>'+(p.it?tx(p.s,p.se):p.t)+'</b><small>'+pct(p)+'</small></div>'}).join("")+'</div><div class="bpzn">'+tx("ככל שהפרס גדול יותר, הסיכוי קטן יותר. גביעים נכנסים מיד; פריט נכנס למלאי.","The bigger the prize, the smaller the chance. Trophies land at once; an item goes to your stock.")+'</div></div>':'')+'</div></div>';
  h+='<div class="bspanel"><div class="bsph">'+tx("פריטים","Items")+'</div><div class="shop">';
  var conf="";
  SHOP.forEach(function(it,idx){

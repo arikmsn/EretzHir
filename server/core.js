@@ -433,6 +433,10 @@ export const PERSONAS = {
   sergeant: { level: 2, he: ["סמל מגה", "סמל קשוח שצועק פקודות"], en: ["Sergeant Mega", "a tough drill sergeant who barks orders"] },
   prof:     { level: 3, he: ["פרופ' נוירון", "פרופסור יהיר שמתהדר בידע שלו"], en: ["Prof. Neuron", "a pompous professor who shows off his knowledge"] },
   nova:     { level: 3, he: ["נובה", "בינה מלאכותית רגועה מהעתיד שמדברת על כוכבים"], en: ["Nova", "a calm AI from the future who talks about the stars"] },
+  dino:     { level: 0, he: ["דינו", "דינוזאור קטן ונלהב ששואג ומדבר במשפטים קצרים"], en: ["Dino", "a small, excited dinosaur who roars and talks in short sentences"] },
+  queen:    { level: 1, he: ["מלכת הדבורים", "מלכה מפונקת שמדברת בלשון רבים ומצפה לכבוד"], en: ["Queen Bee", "a spoiled queen who speaks in the royal we and expects respect"] },
+  ninja:    { level: 2, he: ["נינג'ה", "נינג'ה שקט שמדבר מעט, במשפטים קצרים וחדים"], en: ["Ninja", "a silent ninja of few, short, sharp words"] },
+  zorg:     { level: 3, he: ["זורג", "חייזר סקרן שחוקר את בני האדם ומדווח על ממצאיו"], en: ["Zorg", "a curious alien who studies humans and reports his findings"] },
 };
 
 const LEVEL_HINT = {
