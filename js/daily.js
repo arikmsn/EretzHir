@@ -57,18 +57,17 @@ function welcome(done){
  word.split("").forEach(function(ch,i){h+=ch===" "?'<span class="sp"> </span>':'<span style="animation-delay:'+(i*70)+'ms">'+ch+'</span>'});
  h+='</div>'+(myName?'<div class="wn">'+esc(myName)+'</div>':'');w.innerHTML=h;document.body.appendChild(w);
  setTimeout(function(){
-  var water=document.createElement("div");water.className="water top";w.appendChild(water);
+  var water=document.createElement("div");water.className="water";water.innerHTML='<div class="wv back"></div><div class="wv front"></div><div class="wtop back"></div><div class="wtop front"></div><div class="bub"></div>';w.appendChild(water);
   var ls=[].slice.call(w.querySelectorAll(".wl span:not(.sp), .wn")).map(function(el,i){var r=el.getBoundingClientRect();el.style.animation="none";el.style.position="relative";el.style.zIndex=2;return{el:el,cy:r.top+r.height/2,ph:Math.random()*6.3,amp:4+Math.random()*6,dx:(Math.random()-.5)*60,rot:(Math.random()-.5)*40,i:i}});
-  var H=innerHeight,t0=performance.now(),FILL=1.6,HOLD=.5,DRAIN=1.5;
-  function frame(now){var t=(now-t0)/1000;
-   if(t<FILL){// the water comes down from the top; its front sweeps the letters along
-    var front=(H+40)*(1-Math.pow(1-t/FILL,2));water.style.height=front+"px";
-    ls.forEach(function(l){if(front>=l.cy){var k=Math.min(1,(front-l.cy)/120),dy=front-l.cy+Math.sin(now/200+l.ph)*l.amp-14;l.el.style.transform="translate("+(l.dx*k)+"px,"+dy+"px) rotate("+(l.rot*k)+"deg)"}})}
-   else if(t<FILL+HOLD){water.style.height=(H+40)+"px";ls.forEach(function(l){l.el.style.visibility="hidden"})}
-   else{// the water drains: it sinks from the top down and out at the bottom
-    if(water.classList.contains("top")){water.classList.remove("top");water.classList.add("bot")}
-    var level=(H+40)*Math.max(0,1-Math.pow((t-FILL-HOLD)/DRAIN,1.5));water.style.height=level+"px"}
-   if(t<FILL+HOLD+DRAIN+.2)requestAnimationFrame(frame);else{w.remove();if(done)done()}}
+  var H=innerHeight,t0=performance.now(),FILL=1.6,HOLD=.4,DRAIN=1.6,FULL=H+60;
+  // one block of water: it grows down from the top (fill), then the whole block slides down and out (drain)
+  function frame(now){var t=(now-t0)/1000,front,shift=0;
+   if(t<FILL)front=FULL*(1-Math.pow(1-t/FILL,2));
+   else if(t<FILL+HOLD)front=FULL;
+   else{front=FULL;shift=FULL*Math.pow((t-FILL-HOLD)/DRAIN,1.6)}
+   water.style.height=front+"px";water.style.transform="translateY("+shift+"px)";
+   ls.forEach(function(l){if(front>=l.cy){var k=Math.min(1,(front-l.cy)/120),dy=front-l.cy+Math.sin(now/200+l.ph)*l.amp-14;l.el.style.transform="translate("+(l.dx*k)+"px,"+dy+"px) rotate("+(l.rot*k)+"deg)";if(dy+l.cy>H+80)l.el.style.visibility="hidden"}});
+   if(t<FILL+HOLD+DRAIN+.1)requestAnimationFrame(frame);else{w.remove();if(done)done()}}
   requestAnimationFrame(frame);
  },2000);
 }
