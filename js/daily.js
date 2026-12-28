@@ -50,5 +50,18 @@ function welcome(done){
  var word=tx("ברוך הבא","Welcome"),h='<div class="wl">';
  word.split("").forEach(function(ch,i){h+=ch===" "?'<span class="sp"> </span>':'<span style="animation-delay:'+(i*70)+'ms">'+ch+'</span>'});
  h+='</div>'+(myName?'<div class="wn">'+esc(myName)+'</div>':'');w.innerHTML=h;document.body.appendChild(w);
- setTimeout(function(){w.classList.add("drop");setTimeout(function(){w.remove();if(done)done()},1600)},2000);
+ setTimeout(function(){
+  w.classList.add("drop");
+  var ls=w.querySelectorAll(".wl span:not(.sp), .wn");
+  ls.forEach(function(el,i){var r=el.getBoundingClientRect(),d=Math.max(0,innerHeight-r.bottom);el.style.setProperty("--d",d+"px");el.style.setProperty("--rot",((i%2?1:-1)*(8+Math.random()*14))+"deg");el.style.animation="wfall 1.5s cubic-bezier(.4,0,1,1) "+(i*90)+"ms both"});
+  setTimeout(function(){w.remove();if(done)done()},900+ls.length*90+1500);
+ },2000);
 }
+
+// Writing styles: the font of the titles, the letters and the welcome (Settings > סגנון כתב).
+var FONTS=[["rubik","רגיל","Regular","Rubik"],["bubbles","בלון","Balloon","'Rubik Bubbles'"],["pixels","פיקסלים","Pixels","'Rubik Pixels'"],["glitch","גליץ׳","Glitch","'Rubik Glitch'"],["spray","ספריי","Spray","'Rubik Spray Paint'"],["gems","אבני חן","Gems","'Rubik Gemstones'"],["doodle","שרבוט","Doodle","'Rubik Doodle Shadow'"]];
+var fontK="rubik";try{fontK=localStorage.getItem("ei_font")||"rubik"}catch(e){}
+function fontApply(){document.body.setAttribute("data-font",fontK)}
+function fontSet(k){if(!FONTS.some(function(f){return f[0]===k}))return;fontK=k;try{localStorage.setItem("ei_font",k)}catch(e){}fontApply();fontChips()}
+function fontChips(){var e=$("fstyles");if(!e)return;e.innerHTML=FONTS.map(function(f){return'<button class="chip'+(fontK===f[0]?' on':'')+'" style="--fc:'+f[3]+'" onclick="fontSet(\''+f[0]+'\')">'+tx(f[1],f[2])+'</button>'}).join("")}
+fontApply();

@@ -38,7 +38,7 @@ function gearGo(id){gearClose();show(id)}
 // Settings: a short first window (game choice, all settings); "🛠️ All settings" opens a second
 // page with everything else. Back returns to the first window.
 function gearClose(){$("gearm").classList.add("hide");$("gear2m").classList.add("hide")}
-function gear2Open(){if(typeof musicBtn==="function")musicBtn();$("sn").textContent=myName;$("gearm").classList.add("hide");$("gear2m").classList.remove("hide")}
+function gear2Open(){if(typeof musicBtn==="function")musicBtn();if(typeof fontChips==="function")fontChips();$("sn").textContent=myName;$("gearm").classList.add("hide");$("gear2m").classList.remove("hide")}
 function gear2Back(){$("gear2m").classList.add("hide");$("gearm").classList.remove("hide")}
 // Tell the friend before leaving the room. emit and leave go out on the same
 // socket in this order, so "bye" arrives before the presence goes away.
