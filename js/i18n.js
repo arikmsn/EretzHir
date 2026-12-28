@@ -18,7 +18,10 @@ var EN={"הגלגל היומי":"Daily wheel","🎡 הגלגל היומי":"🎡
 var RX=[[/^סיים ראשון\. אפס באדום.*$/,"finished first. A red zero means the answer doesn't fit the category or the letter."],[/^מנצח הסיבוב: (.*) \((\d+) נקודות\)$/,"Round winner: $1 ($2 points)"],[/^תיקו בסיבוב: (.*) \((\d+) נקודות\)$/,"Round tie: $1 ($2 points)"],[/^(.*): (\d+) בסיבוב, (\d+) בסך הכול$/,"$1: $2 this round, $3 total"],[/^נשלחה הזמנה ל(.+)\. ממתין לאישור\.\.\.$/,"Invitation sent to $1. Waiting for approval..."],[/^(.+) דחה את ההזמנה\.$/,"$1 declined the invitation."]];
 function tx(h,e){return lang==="en"?e:h}
 function nrm(s){return String(s||"").toLowerCase().trim()}
-function trTxt(s){var t=s.trim();if(!t)return s;var e=EN[t];if(e===undefined){for(var i=0;i<RX.length;i++){if(RX[i][0].test(t)){e=t.replace(RX[i][0],RX[i][1]);break}}}return e===undefined?s:s.replace(t,function(){return e})}
+var EN2=null,stripEmo=function(x){return x.replace(/^[^\u05d0-\u05eaA-Za-z0-9]+/,"").trim()};
+function trTxt(s){var t=s.trim();if(!t)return s;var e=EN[t];
+ if(e===undefined){if(!EN2){EN2={};Object.keys(EN).forEach(function(k){var sk=stripEmo(k);if(EN2[sk]===undefined)EN2[sk]=stripEmo(EN[k])})}if(EN2[t]!==undefined)e=EN2[t]}
+ if(e===undefined){for(var i=0;i<RX.length;i++){if(RX[i][0].test(t)){e=t.replace(RX[i][0],RX[i][1]);break}}}return e===undefined?s:s.replace(t,function(){return e})}
 function trNode(n){if(n.__t!==undefined&&n.nodeValue===n.__t)return;n.__o=n.nodeValue;n.__t=undefined;if(lang==="en"){var r=trTxt(n.__o);if(r!==n.__o){n.__t=r;n.nodeValue=r}}}
 function walkT(root,fn){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode&&n.parentNode.nodeName;return p==="SCRIPT"||p==="STYLE"?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),n,a=[];while(n=w.nextNode())a.push(n);a.forEach(fn)}
 // Back to Hebrew: a node keeps its original; a node made after the translation (the icon observer
@@ -37,5 +40,5 @@ function applyLang(){
  $("strip").innerHTML="";$("tstrip").innerHTML="";drawTro();
 }
 function setLang(l){lang=l;try{localStorage.setItem("ei_lang",l)}catch(e){}applyLang();gearClose();leaveOnline();stop();show(myName?"s-mode":"s-name");
- ["musicBtn","fontChips","drawStreak","drawItems","drawBg"].forEach(function(f){if(typeof window[f]==="function")try{window[f]()}catch(e){}});if(typeof dailyClose==="function")dailyClose()}
+ ["musicBtn","fontChips","drawStreak","drawItems","drawBg","drawRChips","drawFriend"].forEach(function(f){if(typeof window[f]==="function")try{window[f]()}catch(e){}});if(typeof dailyClose==="function")dailyClose()}
 new MutationObserver(function(ms){if(lang!=="en")return;ms.forEach(function(m){if(m.type==="characterData")trNode(m.target);else m.addedNodes.forEach(function(n){if(n.nodeType===3)trNode(n);else if(n.nodeType===1&&n.nodeName!=="SCRIPT")walkT(n,trNode)})})}).observe(document.body,{childList:true,subtree:true,characterData:true});
