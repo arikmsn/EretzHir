@@ -377,3 +377,5 @@ html[dir=rtl] #welcome .gust{left:auto;right:-300px}
 #shopm .sconf .qty button{background:#1b3b8a;color:#fff;border-color:#0a1a45}
 .bsmsg{color:#fff;text-align:center;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.4);min-height:1.4em}
 @media (min-width:720px){#shopm .shop{grid-template-columns:repeat(5,1fr)!important}.bsrow{grid-template-columns:repeat(5,1fr)}.bimg{height:110px}}
+.bcard button,.bsx,.bprice{text-shadow:none;transform:none}
+.bret{font-size:.82rem}
