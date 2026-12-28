@@ -79,3 +79,15 @@ function fontApply(){document.body.setAttribute("data-font",fontK)}
 function fontSet(k){if(!FONTS.some(function(f){return f[0]===k}))return;fontK=k;try{localStorage.setItem("ei_font",k)}catch(e){}fontApply();fontChips()}
 function fontChips(){var e=$("fstyles");if(!e)return;e.innerHTML=FONTS.map(function(f){return'<button class="chip'+(fontK===f[0]?' on':'')+'" style="--fc:'+f[3]+'" onclick="fontSet(\''+f[0]+'\')">'+tx(f[1],f[2])+'</button>'}).join("")}
 fontApply();
+
+// The home's side panels (wide screens): your numbers, and the eight agents.
+function drawHome(){
+ var st=$("hstats"),ag=$("hagents");if(!st||!ag)return;
+ var items=0;try{SHOP.forEach(function(it){items+=inv[it.id]||0})}catch(e){}
+ st.innerHTML='<div class="hph">'+tx("המספרים שלך","Your numbers")+'</div>'+
+  '<div class="hrow"><img src="img/icons/trophy.svg" alt=""><span>'+tx("גביעים","Trophies")+'</span><b>'+tro+'</b></div>'+
+  '<div class="hrow"><img src="img/icons/crown.svg" alt=""><span>'+tx("רצף ניצחונות","Win streak")+'</span><b>'+streak+'</b></div>'+
+  '<div class="hrow"><img src="img/icons/shop.svg" alt=""><span>'+tx("פריטים במלאי","Items in stock")+'</span><b>'+items+'</b></div>'+
+  '<div class="hrow"><img src="img/icons/roulette.svg" alt=""><span>'+tx("הגלגל היומי","Daily wheel")+'</span><b>'+(typeof dailyDone==="function"&&dailyDone()?tx("סובבת","Spun"):tx("מחכה!","Ready!"))+'</b></div>';
+ ag.innerHTML='<div class="hph">'+tx("הסוכנים","The agents")+'</div><div class="hag">'+AGENTS.map(function(a){return'<div class="ha" title="'+esc(tx(a.d,a.dEn))+'"><img src="'+a.img+'" alt=""><b>'+esc(tx(a.n,a.nEn))+'</b><small class="l'+a.lv+'">'+tx(LVN[a.lv][0],LVN[a.lv][1])+'</small></div>'}).join("")+'</div>';
+}

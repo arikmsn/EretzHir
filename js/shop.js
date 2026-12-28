@@ -56,7 +56,8 @@ function drawShop(msg){
    conf='<div class="sconf'+(sell?' sell':'')+'"><div>'+(sell?tx("כמה "+it.he+" להחזיר?","How many "+it.en+" to return?"):tx("כמה "+it.he+" לקנות?","How many "+it.en+"?"))+'</div><div class="qty"><button class="sec" onclick="shopQty(-1)"'+(n<=1?' disabled':'')+'>−</button><b>'+n+'</b><button class="sec" onclick="shopQty(1)"'+(n>=top?' disabled':'')+'>+</button></div><div>'+(sell?tx("תקבל בחזרה: ","You get back: "):tx("סה\"כ: ","Total: "))+'<b>'+(n*it.p)+' 🏆</b></div><div class="row"><button class="big" onclick="buy()">'+(sell?tx("↩️ אישור החזרה","↩️ Confirm return"):tx("✅ אישור קנייה","✅ Confirm"))+'</button><button class="big sec" onclick="shopPick(null)">'+tx("ביטול","Cancel")+'</button></div></div>';
   }
  });
- h+='</div>'+conf+'</div><p class="bsmsg" id="shopmsg">'+(msg||"")+'</p></div>';
+ var have=SHOP.filter(function(it){return inv[it.id]>0});
+ h+='</div>'+conf+'<div class="bstock">'+(have.length?'<span>'+tx("במלאי שלך:","In your stock:")+'</span>'+have.map(function(it){return'<span class="bsk"><span class="se">'+it.e+'</span>'+tx(it.he,it.en)+' <b>×'+inv[it.id]+'</b></span>'}).join(""):'<span>'+tx("המלאי שלך ריק. פריט שקונים מופיע בפינת המשחק ומחזיק עד שמשתמשים בו.","Your stock is empty. An item you buy shows in the game's corner until you use it.")+'</span>')+'</div></div><p class="bsmsg" id="shopmsg">'+(msg||"")+'</p></div>';
  $("shopv").innerHTML=h;
  var cf=document.querySelector("#shopv .sconf");if(cf)cf.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
