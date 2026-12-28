@@ -432,3 +432,11 @@ html[dir=rtl] #welcome .gust{left:auto;right:-300px}
  .ha small.l0{background:var(--green)}.ha small.l1{background:var(--blue)}.ha small.l2{background:var(--orange)}.ha small.l3{background:var(--purple)}
  .ha em{font-size:.7rem}
 }
+/* "your numbers" on a phone too: under the streak card */
+@media (max-width:979px){
+ .hstats{display:block;background:#fff;border:var(--line) solid var(--ink);border-radius:var(--radius-lg);box-shadow:0 6px 0 var(--ink);overflow:hidden;width:min(100%,360px);margin:0 auto}
+ .hstats .hph{background:var(--grey);border-bottom:var(--line) solid var(--ink);font-weight:800;text-align:center;padding:7px 10px}
+ .hrow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid #eef0f6;font-weight:700;font-size:.95rem}
+ .hrow:last-child{border-bottom:0}.hrow img{width:28px;height:28px}.hrow span{flex:1}.hrow b{font-family:var(--font-title);font-size:1.1rem}
+ .home .bigcard{order:1}.home .modes{order:2}.home .hagents{order:9}
+}
