@@ -16,4 +16,4 @@ applyLang();
 document.addEventListener("touchstart",function(){},{passive:true});
 
 // no opening screen: the page starts on the home, the name screen, or a friend's invitation
-drawStreak();goStart();setTimeout(function(){if(typeof dailyMaybe==="function")dailyMaybe()},900);
+drawStreak();goStart();if(myName&&!joinReq)welcome(function(){if(typeof dailyMaybe==="function")dailyMaybe()});

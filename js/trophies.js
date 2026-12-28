@@ -1,7 +1,7 @@
 function drawTro(){$("tn").textContent=tro}
 var streak=0;try{streak=+localStorage.getItem("ei_streak")||0}catch(e){}
 function drawStreak(){var e=$("streakn");if(e)e.textContent=streak}
-function streakAdd(won){streak=won?streak+1:0;try{localStorage.setItem("ei_streak",streak)}catch(e){}drawStreak()}
+function streakAdd(won){streak=won?streak+1:Math.max(0,streak-1);try{localStorage.setItem("ei_streak",streak)}catch(e){}drawStreak()}
 function addTro(d){d=+d||0;tro=Math.max(-50,tro+d);try{localStorage.setItem("ei_tro",tro)}catch(e){}drawTro()}
 // force: "win" / "lose" (👑 auto win from the shop) instead of comparing the points
 // The bet is taken at the start of every round (stakeRound) and comes back at its end (settle):

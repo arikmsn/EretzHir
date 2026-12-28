@@ -285,3 +285,18 @@ html[dir=rtl] .btag{transform:translateX(50%) rotate(-3deg)}
 .dwin{font-size:1.3rem;color:var(--ink)}.dwin.big{font-size:1.6rem;color:var(--orange);-webkit-text-stroke:1px var(--ink)}
 .daily{display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,360px);margin:0 auto;min-height:52px;font-size:1.15rem}
 .daily img{width:32px;height:32px}
+/* the daily wheel: the chance under every prize */
+.dwheel{height:108px}
+.strip i.dt{height:90px;gap:1px}
+.strip i.dt small{font-size:.62rem;font-weight:800;color:var(--ink);opacity:.75;line-height:1}
+/* ---- welcome ---- */
+#welcome{position:fixed;inset:0;z-index:950;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--paper);pointer-events:none}
+#welcome .wl{display:flex;flex-direction:row-reverse;gap:6px;direction:ltr}
+#welcome .wl span{display:inline-block;font-family:Rubik;font-weight:900;font-size:clamp(2.4rem,11vw,5rem);color:var(--orange);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink);animation:wpop .5s cubic-bezier(.2,1.6,.4,1) both}
+#welcome .wl span.sp{width:.5em}
+#welcome .wn{font-family:Rubik;font-weight:900;font-size:1.6rem;color:var(--ink);animation:wpop .5s .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes wpop{from{transform:translateY(-40px) scale(.4);opacity:0}to{transform:none;opacity:1}}
+#welcome.drop{transition:background .5s .6s;background:transparent}
+#welcome.drop .wl span{animation:none;transition:transform 1.2s cubic-bezier(.5,0,.9,.4),opacity 1.2s .3s;transform:translateY(120vh) rotate(25deg);opacity:0}
+#welcome.drop .wl span:nth-child(2){transition-delay:.05s}#welcome.drop .wl span:nth-child(3){transition-delay:.1s}#welcome.drop .wl span:nth-child(4){transition-delay:.15s}#welcome.drop .wl span:nth-child(5){transition-delay:.2s}#welcome.drop .wl span:nth-child(6){transition-delay:.25s}#welcome.drop .wl span:nth-child(7){transition-delay:.3s}#welcome.drop .wl span:nth-child(8){transition-delay:.35s}
+#welcome.drop .wn{animation:none;transition:transform .8s .3s cubic-bezier(.5,0,.9,.4),opacity .8s .3s;transform:translateY(120vh);opacity:0}

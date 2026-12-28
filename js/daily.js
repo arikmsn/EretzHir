@@ -9,8 +9,10 @@ var dailySeq=0,dailyBusy=false;
 function dailyKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function dailyDone(){try{return localStorage.getItem("ei_daily")===dailyKey()}catch(e){return false}}
 function dailyPick(){var sum=DAILY.reduce(function(a,p){return a+p.w},0),r=Math.random()*sum;for(var i=0;i<DAILY.length;i++){r-=DAILY[i].w;if(r<0)return i}return 0}
+var DAILY_SUM=DAILY.reduce(function(a,p){return a+p.w},0);
+function pct(p){var v=100*p.w/DAILY_SUM;return(v<1?v.toFixed(1):Math.round(v))+"%"}
 function dailyTile(p){var it=p.it?SHOP.filter(function(s){return s.id===p.it})[0]:null;
- return it?'<i class="dt"><img class="ic" src="img/icons/'+({hint:"hint",stop:"freeze",time:"extratime",clown:"clown",jump:"jumpscare"}[p.it])+'.svg" alt=""><b>'+tx(p.s,p.se)+'</b></i>':'<i class="dt tro"><img class="ic" src="img/icons/trophy.svg" alt=""><b>'+p.t+'</b></i>'}
+ return it?'<i class="dt"><img class="ic" src="img/icons/'+({hint:"hint",stop:"freeze",time:"extratime",clown:"clown",jump:"jumpscare"}[p.it])+'.svg" alt=""><b>'+tx(p.s,p.se)+'</b><small>'+pct(p)+'</small></i>':'<i class="dt tro"><img class="ic" src="img/icons/trophy.svg" alt=""><b>'+p.t+'</b><small>'+pct(p)+'</small></i>'}
 function dailyName(p){if(p.it){var it=SHOP.filter(function(s){return s.id===p.it})[0];return tx(it.he,it.en)}return tx(p.t+" גביעים",p.t+" trophies")}
 function dailyOpen(){
  var m=$("dailym");if(!m)return;dailyBusy=false;
@@ -41,3 +43,12 @@ function dailySpin(){
 }
 // on the home, once a day, a moment after the page opens
 function dailyMaybe(){if(dailyDone()||!myName||curScreen!=="s-mode")return;dailyOpen()}
+
+// "ברוך הבא": shown on every visit for 2 seconds, then its letters slide down off the screen.
+function welcome(done){
+ var w=document.createElement("div");w.id="welcome";
+ var word=tx("ברוך הבא","Welcome"),h='<div class="wl">';
+ word.split("").forEach(function(ch,i){h+=ch===" "?'<span class="sp"> </span>':'<span style="animation-delay:'+(i*70)+'ms">'+ch+'</span>'});
+ h+='</div>'+(myName?'<div class="wn">'+esc(myName)+'</div>':'');w.innerHTML=h;document.body.appendChild(w);
+ setTimeout(function(){w.classList.add("drop");setTimeout(function(){w.remove();if(done)done()},1600)},2000);
+}
