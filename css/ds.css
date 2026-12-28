@@ -321,7 +321,10 @@ body[data-font]:not([data-font=rubik]) h1,body[data-font]:not([data-font=rubik])
 /* 2. a chosen writing style covers all the text */
 body[data-font]:not([data-font=rubik]),body[data-font]:not([data-font=rubik]) button,body[data-font]:not([data-font=rubik]) input,body[data-font]:not([data-font=rubik]) textarea{font-family:var(--font-title)}
 /* 3. the welcome water */
-#welcome .water{position:absolute;left:0;right:0;bottom:0;height:0;z-index:1;background:rgba(56,198,230,.88)}
-#welcome .water::before{content:"";position:absolute;left:0;right:0;top:-30px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30' viewBox='0 0 120 30'%3E%3Cpath d='M0 30V18Q15 2 30 18T60 18T90 18T120 18V30Z' fill='rgba(56,198,230,.88)'/%3E%3Cpath d='M0 18Q15 2 30 18T60 18T90 18T120 18' fill='none' stroke='%231f1b3a' stroke-width='4'/%3E%3C/svg%3E") repeat-x;background-size:120px 30px;animation:wave 1.1s linear infinite}
-#welcome .water::after{content:"";position:absolute;inset:40px 0 0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.35) 0 6px,transparent 7px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.3) 0 4px,transparent 5px),radial-gradient(circle at 45% 80%,rgba(255,255,255,.3) 0 5px,transparent 6px);background-size:220px 260px}
+#welcome .water{position:absolute;left:0;right:0;height:0;z-index:1;background:rgba(56,198,230,.9)}
+#welcome .water.top{top:0}#welcome .water.bot{bottom:0}
+#welcome .water::before{content:"";position:absolute;left:0;right:0;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30' viewBox='0 0 120 30'%3E%3Cpath d='M0 30V18Q15 2 30 18T60 18T90 18T120 18V30Z' fill='rgba(56,198,230,.9)'/%3E%3Cpath d='M0 18Q15 2 30 18T60 18T90 18T120 18' fill='none' stroke='%231f1b3a' stroke-width='4'/%3E%3C/svg%3E") repeat-x;background-size:120px 30px;animation:wave 1.1s linear infinite}
+#welcome .water.bot::before{top:-30px}
+#welcome .water.top::before{bottom:-30px;transform:scaleY(-1)}
+#welcome .water::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.35) 0 6px,transparent 7px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.3) 0 4px,transparent 5px),radial-gradient(circle at 45% 80%,rgba(255,255,255,.3) 0 5px,transparent 6px);background-size:220px 260px}
 @keyframes wave{to{background-position:120px 0}}
