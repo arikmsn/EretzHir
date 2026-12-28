@@ -83,7 +83,7 @@ function betBox(v,c,locked,fn){return '<div class="betbox"><div class="betv" id=
 var roulSeq=0;
 function roulSpin(){
  if(roulBusy||roulBet===null||roulVar===null)return;
- var i=agentPick();roulLast=i;
+ var n=AGENTS.length,i=agentPick();roulLast=i;
  var pick=AGENTS[i],bet=Math.min(roulBet||0,cap()),my=++roulSeq;
  // the game screen, before the opponent is known
  variant=roulVar;mode="bot";bb=[0];names=[myName||tx("אני","Me")];over=true;clearInterval(tm);
