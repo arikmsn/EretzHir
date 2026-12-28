@@ -310,3 +310,4 @@ body[data-font]:not([data-font=rubik]) h1,body[data-font]:not([data-font=rubik])
 .fchips .chip{font-family:var(--fc)!important;font-weight:400}
 @keyframes wfall{0%{transform:none;opacity:1}55%{transform:translateY(var(--d)) rotate(var(--rot));animation-timing-function:ease-out}70%{transform:translateY(calc(var(--d) - 70px)) rotate(var(--rot));animation-timing-function:ease-in}82%{transform:translateY(var(--d)) rotate(var(--rot));animation-timing-function:ease-out;opacity:1}90%{transform:translateY(calc(var(--d) - 18px)) rotate(var(--rot))}100%{transform:translateY(var(--d)) rotate(var(--rot));opacity:0}}
 #welcome.drop{transition:background .6s 1.6s;background:transparent}
+.dleft{font-family:var(--font-title);font-size:1.3rem;color:var(--ink);font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}

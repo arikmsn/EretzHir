@@ -18,11 +18,16 @@ function dailyOpen(){
  var m=$("dailym");if(!m)return;dailyBusy=false;
  var h="";for(var r=0;r<10;r++)DAILY.forEach(function(p){h+=dailyTile(p)});
  $("dstrip").innerHTML=h;$("dstrip").style.transition="none";$("dstrip").style.transform="translateX("+(-DAILY.length*64)+"px)";
- $("dmsg").textContent=dailyDone()?tx("כבר סובבת היום. מחר יש גלגל חדש!","You already spun today. A new wheel tomorrow!"):tx("סיבוב אחד ביום. מה תקבל היום?","One spin a day. What will you get today?");
+ clearInterval(dailyT);if(dailyDone()){dailyLeft();dailyT=setInterval(dailyLeft,1000)}else $("dmsg").textContent=tx("סיבוב אחד ביום. מה תקבל היום?","One spin a day. What will you get today?");
  $("dspin").classList.remove("hide");$("dspin").disabled=dailyDone();$("dspin").textContent=tx("🎡 לסובב","🎡 Spin");$("dclose").classList.toggle("hide",!dailyDone());
  m.classList.remove("hide");
 }
-function dailyClose(){$("dailym").classList.add("hide")}
+function dailyClose(){$("dailym").classList.add("hide");clearInterval(dailyT)}
+var dailyT=null;
+// "the next wheel in 05:12:33": until the next local midnight
+function dailyLeft(){var n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((m-n)/1000)),h=Math.floor(s/3600),mi=Math.floor(s%3600/60),se=s%60,p=function(x){return(x<10?"0":"")+x};
+ var e=$("dmsg");if(!e)return;if(s===0){clearInterval(dailyT);dailyOpen();return}
+ e.innerHTML=tx("כבר סובבת היום. הגלגל הבא בעוד ","You already spun today. The next wheel in ")+'<b class="dleft">'+p(h)+":"+p(mi)+":"+p(se)+'</b>'}
 function dailySpin(){
  if(dailyBusy||dailyDone())return;dailyBusy=true;audio();
  try{localStorage.setItem("ei_daily",dailyKey())}catch(e){}// claimed now: a refresh does not give a second spin
@@ -39,6 +44,7 @@ function dailySpin(){
   var big=p.t>=100;
   $("dmsg").innerHTML='<b class="dwin'+(big?' big':'')+'">'+tx("🎉 קיבלת "+dailyName(p)+"!","🎉 You got "+dailyName(p)+"!")+'</b>';
   $("dspin").classList.add("hide");$("dclose").classList.remove("hide");dailyBusy=false;
+  setTimeout(function(){if(!$("dailym").classList.contains("hide")&&!dailyBusy){clearInterval(dailyT);dailyLeft();dailyT=setInterval(dailyLeft,1000)}},3500);
  },3700);
 }
 // on the home, once a day, a moment after the page opens
