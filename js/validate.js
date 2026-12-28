@@ -52,7 +52,7 @@ function whyOf(c,a,L){
  if(w&&w.src==="off")return{cls:"off",txt:tx("לא נבדק, השופט לא זמין (0 נק')","Not checked, judge unavailable (0 pts)")};
  if(vOK[c+"|"+a]===false)return{cls:"bad",txt:(w&&w.why)||tx("השופט פסל","Rejected by the judge")};
  if(!w)return null;
- if(w.src==="ai")return{cls:"ai",txt:tx("אושר ע\"י שופט AI","Approved by the AI judge")};
+ if(w.src==="ai")return{cls:"ai",txt:tx("אושר ע\"י השופט","Approved by the judge")};
  return{cls:"off",txt:tx("לא נבדק","Not checked")};
 }
 function whyHtml(c,a,L){var w=whyOf(c,a,L);return w?'<div class="why '+w.cls+'">'+(w.cls==="ai"?"🤖 ":"")+esc(w.txt)+'</div>':""}

@@ -422,3 +422,13 @@ html[dir=rtl] #welcome .gust{left:auto;right:-300px}
 .ha em{font-style:normal;font-size:.75rem;font-weight:800;color:var(--ink-soft)}
 .hnote{font-size:.75rem;color:var(--ink-soft);text-align:center;padding:0 10px 10px}
 @media (min-width:980px){.hag{grid-template-columns:1fr 1fr 1fr;gap:6px}.ha img{width:54px;height:54px}.ha{font-size:.8rem}}
+/* the bots panel shows on a phone too, under the cubes */
+@media (max-width:979px){
+ .hagents{display:block;background:#fff;border:var(--line) solid var(--ink);border-radius:var(--radius-lg);box-shadow:0 6px 0 var(--ink);overflow:hidden;order:9}
+ .hagents .hph{background:var(--grey);border-bottom:var(--line) solid var(--ink);font-weight:800;text-align:center;padding:7px 10px}
+ .hag{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 8px}
+ .ha{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:.72rem}
+ .ha img{width:48px;height:48px}.ha b{font-weight:800;line-height:1.1}.ha small{font-size:.62rem;font-weight:800;padding:0 6px;border-radius:7px;color:#fff;text-shadow:none}
+ .ha small.l0{background:var(--green)}.ha small.l1{background:var(--blue)}.ha small.l2{background:var(--orange)}.ha small.l3{background:var(--purple)}
+ .ha em{font-size:.7rem}
+}

@@ -14,7 +14,7 @@ var AGENTS=[
  {id:"chef",w:7,n:"שף ביט",nEn:"Chef Byte",lv:2,d:"שף דרמטי שמדבר באוכל",dEn:"A dramatic chef who talks in food"},
  {id:"sergeant",w:6,n:"סמל מגה",nEn:"Sergeant Mega",lv:2,d:"סמל קשוח שצועק פקודות",dEn:"A tough sergeant who barks orders"},
  {id:"prof",w:4.5,n:"פרופ' נוירון",nEn:"Prof. Neuron",lv:3,d:"פרופסור יהיר שיודע הכול",dEn:"A pompous professor who knows it all"},
- {id:"nova",w:3.5,n:"נובה",nEn:"Nova",lv:3,d:"בינה רגועה מהעתיד",dEn:"A calm AI from the future"},
+ {id:"nova",w:3.5,n:"נובה",nEn:"Nova",lv:3,d:"בינה רגועה מהעתיד",dEn:"A calm mind from the future"},
  {id:"dino",w:11,n:"דינו",nEn:"Dino",lv:0,d:"דינוזאור קטן שאוהב לשאוג",dEn:"A little dinosaur who loves to roar"},
  {id:"queen",w:8,n:"מלכת הדבורים",nEn:"Queen Bee",lv:1,d:"מלכה מפונקת שמצפה לכבוד",dEn:"A spoiled queen who expects respect"},
  {id:"ninja",w:5,n:"נינג'ה",nEn:"Ninja",lv:2,d:"נינג'ה שקט שמופיע מאחוריך",dEn:"A silent ninja who appears behind you"},

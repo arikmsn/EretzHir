@@ -20,7 +20,7 @@
  <div class="card">
   <h2>📜 איך משחקים?</h2>
   <ol>
-   <li>אפשר לשחק עם חבר (שולחים לו קישור הזמנה או QR), או נגד סוכן AI ברולטת שחקן.</li>
+   <li>אפשר לשחק עם חבר (שולחים לו קישור הזמנה או QR), או נגד בוט ברולטת שחקן.</li>
    <li>💡 בונוס: אפשר לכתוב כמה תשובות שרוצים בכל קטגוריה, מופרדות בפסיק (למשל: דני, דקלה, דורית). כל תשובה נכונה מקבלת 10 נקודות.</li>
    <li>בתחילת כל סיבוב מוגרלת אות.</li>
    <li>ממלאים בכל קטגוריה מילה שמתחילה באות שהוגרלה: ארץ, עיר, חי, צומח, דומם, שם ומקצוע.</li>
@@ -38,7 +38,7 @@
 <section id="s-mode" class="hide"><div class="home">
 <button class="daily hue-pink" onclick="dailyOpen()"><img src="img/icons/roulette.svg" alt="">הגלגל היומי</button>
 <div class="streak"><div class="shead">רצף ניצחונות</div><div class="sbody"><img src="img/icons/crown.svg" alt=""><b>×<span id="streakn">0</span></b></div></div>
-<div class="bigcard bc-roul hue-gold"><span class="btag hue-purple">רולטת שחקן</span><div class="bthumb thumb-roul"><img src="img/agents/savta.svg" alt=""><img src="img/agents/captain.svg" alt=""><img src="img/agents/pixel.svg" alt=""><img src="img/agents/nova.svg" alt=""></div><div class="binfo"><div class="bline">מול סוכן AI אקראי</div><button class="play hue-green" onclick="goRoul()"><img src="img/icons/play.svg" alt="">שחק</button></div></div>
+<div class="bigcard bc-roul hue-gold"><span class="btag hue-purple">רולטת שחקן</span><div class="bthumb thumb-roul"><img src="img/agents/savta.svg" alt=""><img src="img/agents/captain.svg" alt=""><img src="img/agents/pixel.svg" alt=""><img src="img/agents/nova.svg" alt=""></div><div class="binfo"><div class="bline">מול בוט אקראי</div><button class="play hue-green" onclick="goRoul()"><img src="img/icons/play.svg" alt="">שחק</button></div></div>
 <div class="bigcard bc-friend hue-cyan"><span class="btag hue-blue">שחק עם חבר</span><div class="bthumb thumb-friend"><img src="img/icons/friend.svg" alt=""></div><div class="binfo"><div class="bline">שולחים קישור, וזזים</div><button class="play hue-green" onclick="goOnline()"><img src="img/icons/play.svg" alt="">שחק</button></div></div>
 <div class="hstats" id="hstats"></div><div class="hagents" id="hagents"></div>
 <div class="modes"><button class="mode hue-orange" onclick="goTour()"><img class="mic" src="img/icons/tournament.svg" alt="">תחרויות</button><button class="mode hue-blue" onclick="goTrain()"><img class="mic" src="img/icons/training.svg" alt="">אימון</button><button class="mode hue-green" onclick="goShop()"><img class="mic" src="img/icons/shop.svg" alt="">חנות</button></div>
@@ -55,7 +55,7 @@
 <section id="s-roul" class="hide">
  <div class="card">
   <h2>🎰 רולטת שחקן</h2>
-  <p class="mut">הרולטה בוחרת סוכן AI אקראי, כל אחד ברמה אחרת ועם אישיות משלו. מול מי שהיא נופלת, נגדו משחקים.</p>
+  <p class="mut">הרולטה בוחרת בוט אקראי, כל אחד ברמה אחרת ועם אישיות משלו. מול מי שהיא נופלת, נגדו משחקים.</p>
   <div class="rstep"><b>1. על כמה גביעים משחקים?</b><div id="rchips"></div><p class="mut rnote" id="rnote"></p></div>
   <div class="rstep"><b id="rvh"></b><div class="chips" id="rvars"></div></div>
   <button class="big" id="rspin" onclick="roulSpin()" disabled>▶️ שחק</button>
