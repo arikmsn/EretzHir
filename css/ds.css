@@ -379,3 +379,23 @@ html[dir=rtl] #welcome .gust{left:auto;right:-300px}
 @media (min-width:720px){#shopm .shop{grid-template-columns:repeat(5,1fr)!important}.bsrow{grid-template-columns:repeat(5,1fr)}.bimg{height:110px}}
 .bcard button,.bsx,.bprice{text-shadow:none;transform:none}
 .bret{font-size:.82rem}
+/* the shop on a phone: one long row of cards that scrolls sideways; the confirm box under it */
+@media (max-width:719px){
+ #shopm .shop{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px!important;margin:0 -10px;padding:0 10px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ #shopm .shop::-webkit-scrollbar{display:none}
+ #shopm .shop .bcard{flex:none;width:150px;scroll-snap-align:start}
+ .bprizes{display:none}
+}
+#shopm .sconf{margin-top:8px}
+/* the daily panel on a wide screen: the card beside the prize list, nothing empty */
+@media (min-width:720px){
+ .bsrow{display:flex;gap:14px;align-items:stretch}
+ .bsrow .bcard{flex:none;width:190px}
+ .bprizes{flex:1;background:rgba(10,26,69,.35);border-radius:12px;padding:10px 12px;color:#fff;display:flex;flex-direction:column;gap:8px}
+ .bpzh{font-family:var(--font-title);font-weight:900;font-size:1.05rem;text-align:center}
+ .bptiles{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;flex:1}
+ .bpt{background:#f4f7ff;color:#152752;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 2px;box-shadow:0 3px 0 #0f2460}
+ .bpt img{width:30px;height:30px}.bpt b{font-family:var(--font-title);font-size:.9rem;line-height:1.1}.bpt small{font-size:.7rem;color:#4a5a80;font-weight:800}
+ .bpt.rare{background:#ffe9a6}.bpt.rare small{color:#8a5a00}
+ .bpzn{font-size:.8rem;color:#dbe7ff;text-align:center}
+}
