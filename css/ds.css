@@ -402,7 +402,7 @@ html[dir=rtl] #welcome .gust{left:auto;right:-300px}
 /* ---- the home on a wide screen: three columns, the sides filled ---- */
 .hstats,.hagents{display:none}
 @media (min-width:980px){
- .home{display:grid!important;max-width:1060px!important;grid-template-columns:250px 1fr 250px;grid-template-areas:"streak roul agents" "daily friend agents" "stats modes agents";gap:16px 20px;align-items:start}
+ .home{display:grid!important;max-width:1060px!important;grid-template-columns:250px 1fr 250px;grid-template-areas:"prof roul agents" "streak roul agents" "daily friend agents" "stats modes agents";gap:16px 20px;align-items:start}
  .home .streak{grid-area:streak;width:100%}.home .daily{grid-area:daily;width:100%}.home .hstats{grid-area:stats}.home .hagents{grid-area:agents}
  .home .bc-roul{grid-area:roul;margin-top:18px}.home .bc-friend{grid-area:friend;margin-top:18px}
  .home .modes{grid-area:modes;max-width:none;width:100%;justify-content:center}.home .modes .mode{width:calc((100% - 24px)/3)}
@@ -492,3 +492,11 @@ html[dir=rtl] #welcome .gust{left:auto;right:-300px}
 .myhead{display:flex;align-items:center;gap:10px}.myhead h2{margin:0}
 .myav img{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);box-shadow:0 0 0 3px var(--cyan);object-fit:cover;display:block}
 @media (min-width:720px){.avgrid{grid-template-columns:repeat(9,1fr)}}
+/* ---- your character and name on the home ---- */
+.hprof{display:flex;align-items:center;gap:10px;width:min(100%,360px);margin:0 auto;padding:6px 14px 6px 6px;background:#fff!important;color:var(--ink)!important;border:var(--line) solid var(--ink);border-radius:999px;box-shadow:0 5px 0 var(--ink);text-shadow:none;min-height:0}
+.hpav,.hpav img,.hpav b{width:46px;height:46px;border-radius:50%}
+.hpav{flex:none;display:grid;place-items:center;background:#fff;border:3px solid var(--ink);box-shadow:0 0 0 3px var(--cyan);overflow:hidden}
+.hpav img{object-fit:cover;display:block}.hpav b{display:grid;place-items:center;font-family:var(--font-title);font-size:1.4rem;border:0}
+.hprof b#hpname{font-family:var(--font-title);font-size:1.25rem;flex:1;text-align:start}
+.hprof small{font-size:1rem;opacity:.7}
+@media (min-width:980px){.home .hprof{grid-area:prof;width:100%}}
