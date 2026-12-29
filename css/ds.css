@@ -469,3 +469,12 @@ html[dir=rtl] #welcome .gust{left:auto;right:-300px}
 @keyframes vfill{to{width:100%}}@keyframes vpop{from{transform:translateY(20px) scale(.6);opacity:0}}
 #vs .vside,#vs .vvs,#vs .vtitle,#vs .vpot,#vs .vgo,#vs .vbar{position:relative;z-index:1}
 #vs .vbolt path{vector-effect:non-scaling-stroke}
+/* the VS card while the roulette turns */
+#vs.searching .vtitle{color:#fff;text-shadow:0 6px 0 var(--ink)}
+#vs.searching .vbolt{opacity:.35;animation:none}
+#vs.searching .foe .vav{--ring:var(--grey)}
+#vs .vav.tick{animation:vtick .18s ease-out}
+@keyframes vtick{from{transform:scale(.86)}to{transform:none}}
+#vs.hit .foe .vav{animation:vhit .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes vhit{0%{transform:scale(.9)}60%{transform:scale(1.12)}100%{transform:none}}
+#vs.searching .vbar i{animation:none;width:0}

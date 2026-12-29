@@ -91,14 +91,15 @@ function roulSpin(){
  $("mine").innerHTML=ansRows();document.querySelectorAll("#mine input").forEach(function(e){e.disabled=true});
  $("bots").innerHTML='<div class="card rsearch"><img id="rsimg" alt=""><div class="rsinfo"><b id="rsname"></b><div id="rslvl" class="lvl"></div><div id="rsmsg" class="mut">'+tx("🔍 מחפש יריב...","🔍 Finding an opponent...")+'</div></div></div>';
  show("s-game");window.scrollTo(0,0);
- var prev=-1,d=60,put=function(a){$("rsimg").src=a.img;$("rsname").textContent=tx(a.n,a.nEn);var l=$("rslvl");l.className="lvl l"+a.lv;l.textContent=tx(LVN[a.lv][0],LVN[a.lv][1])};
+ // the VS card opens at once; the roulette turns on the opponent's side, slower and slower, and stops on the pick
+ var first=AGENTS[Math.floor(Math.random()*n)],vs=vsShow({search:true,me:{n:names[0],tro:tro,bet:bet},foe:{n:tx(first.n,first.nEn),img:first.img,lvl:first.lv,bet:bet},ms:2100},function(){if(my!==roulSeq||curScreen!=="s-game")return;startVs([pick],[bet])});
+ var prev=-1,d=70,put=function(a){$("rsimg").src=a.img;$("rsname").textContent=tx(a.n,a.nEn);var l=$("rslvl");l.className="lvl l"+a.lv;l.textContent=tx(LVN[a.lv][0],LVN[a.lv][1])};
  (function flick(){
-  if(my!==roulSeq||curScreen!=="s-game")return;
-  if(d<380){var k;do{k=Math.floor(Math.random()*n)}while(k===prev);prev=k;put(AGENTS[k]);d*=1.15;roulT=setTimeout(flick,d);return}
+  if(my!==roulSeq||curScreen!=="s-game"){vsHide();return}
+  if(d<420){var k;do{k=Math.floor(Math.random()*n)}while(k===prev);prev=k;put(AGENTS[k]);vs.tick(AGENTS[k]);d*=1.18;roulT=setTimeout(flick,d);return}
   put(pick);$("bots").firstChild.classList.add("found");
   $("rsmsg").textContent=tx("⚔️ נמצא יריב! ","⚔️ Opponent found! ")+tx(pick.d,pick.dEn);
-  roulT=setTimeout(function(){if(my!==roulSeq||curScreen!=="s-game")return;roulPick=pick;
-   vsShow({me:{n:names[0],tro:tro,bet:bet},foe:{n:tx(pick.n,pick.nEn),img:pick.img,lvl:pick.lv,bet:bet},ms:2800},function(){if(my!==roulSeq||curScreen!=="s-game")return;startVs([pick],[bet])})},900);
+  roulPick=pick;vs.found(pick);
  })();
 }
 function roulGo(){if(!roulPick)return;variant=roulVar;startVs([roulPick],[Math.min(roulBet||0,cap())])}
