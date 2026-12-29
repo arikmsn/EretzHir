@@ -33,7 +33,7 @@
  </div>
 </section>
 
-<section id="s-name" class="hide"><div class="card"><h2>בחירת שם</h2><p class="mut">איך יקראו לך במשחק?</p><input id="nm" maxlength="16" placeholder="השם שלך"><div id="nmmsg" style="margin-top:8px;color:#d93025;font-weight:700"></div><div id="nmsug" class="row" style="flex-wrap:wrap"></div><button class="big" style="margin-top:12px" onclick="saveName()">המשך</button></div></section>
+<section id="s-name" class="hide"><div class="card"><h2>בחירת שם</h2><p class="mut">איך יקראו לך במשחק?</p><input id="nm" maxlength="16" placeholder="השם שלך"><div id="nmmsg" style="margin-top:8px;color:#d93025;font-weight:700"></div><div id="nmsug" class="row" style="flex-wrap:wrap"></div><button class="big" style="margin-top:12px" onclick="saveName()">המשך</button><div id="avbox"></div></div></section>
 
 <section id="s-mode" class="hide"><div class="home">
 <button class="daily hue-pink" onclick="dailyOpen()"><img src="img/icons/roulette.svg" alt="">הגלגל היומי</button>
@@ -66,7 +66,7 @@
 <section id="s-game" class="hide">
  <div class="card"><div class="mut" style="text-align:center">סיבוב <span id="rnd"></span> - האות היא</div><div class="wheel" id="wheel" dir="ltr"><div class="arrow">▼</div><div class="strip" id="strip"></div><div class="mark"></div></div><div class="letter" id="letter"></div><div id="vnote" class="vnote hide"></div><div class="mut" style="text-align:center">זמן: <span id="clock">0</span> שניות</div></div>
  <div class="bots" id="bots"></div>
- <div class="card"><h2 id="myname"></h2><div id="grace" class="grace hide"></div><div id="fx" class="fx hide"></div><div id="mine"></div><button class="big" id="fbtn" onclick="mode=='on'?onFinish():finish(0)">סיימתי!</button></div>
+ <div class="card"><div class="myhead"><span id="myav" class="myav hide"></span><h2 id="myname"></h2></div><div id="grace" class="grace hide"></div><div id="fx" class="fx hide"></div><div id="mine"></div><button class="big" id="fbtn" onclick="mode=='on'?onFinish():finish(0)">סיימתי!</button></div>
 </section>
 
 <section id="s-score" class="hide">
@@ -116,6 +116,7 @@
 <script src="js/boom.js"></script>
 <script src="js/daily.js"></script>
 <script src="js/vs.js"></script>
+<script src="js/avatar.js"></script>
 <script src="js/bg.js"></script>
 <script src="js/music.js"></script>
 <script src="js/main.js"></script>

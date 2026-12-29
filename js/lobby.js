@@ -9,13 +9,13 @@
 //   either -> "bye" {n} when leaving on purpose (the other side is told at once)
 // A friend who drops without "bye" (closed tab, lost network) gets GONE_MS to come back.
 var GONE_MS=15000,goneT=null;
-var fVar=null,FBETS=[0,5,10,20],fBet=null,fHost=false,fOpp="",fStarted=false,offerT=null,cdT=null,joinReq=null,fWait=null;
+var fVar=null,FBETS=[0,5,10,20],fBet=null,fHost=false,fOpp="",fOppAv="",fStarted=false,offerT=null,cdT=null,joinReq=null,fWait=null;
 
 (async function(){
  // Wait until every script has loaded: an invite link calls code from later files (tour.js, online.js).
  if(document.readyState==="loading")await new Promise(function(r){document.addEventListener("DOMContentLoaded",r)});
  try{room=(window.claude&&await claude.use("room"))||null}catch(e){room=null}
- if(room)room.presence({n:myName}).catch(function(){});
+ if(room)room.presence({n:myName,av:avShare()}).catch(function(){});
  // An invite link: ?g=<game id>&l=<lang>. Remove it from the address bar once read.
  try{
   var q=new URLSearchParams(location.search),g=q.get("g");
@@ -62,7 +62,7 @@ async function friendCreate(){
  gr.onPeers(function(){
   if(!fHost||!gr)return;
   var others=gr.peers().filter(function(p){return !p.isMe});
-  if(!fStarted&&!fOpp&&others.length){fOpp=nm(others[0].presence&&others[0].presence.n)||tx("חבר","Friend");drawBets();if(parked)parkAsk(false);else sendOffer()}
+  if(!fStarted&&!fOpp&&others.length){fOpp=nm(others[0].presence&&others[0].presence.n)||tx("חבר","Friend");fOppAv=(others[0].presence&&others[0].presence.av)||"";drawBets();if(parked)parkAsk(false);else sendOffer()}
   if(fOpp&&!others.length)friendLeft();else if(others.length)friendBack();
  });
  gr.on("ok",function(m){var d=m.data||{};if(m.isMe||!fHost||fStarted||nm(d.n)!==fOpp)return;clearInterval(offerT);if(parked)parkAsk(true);else startCountdown(true)});
@@ -72,7 +72,7 @@ function sendOffer(){
  if(fVar===null){clearInterval(offerT);$("ost").textContent=tx("✅ "+fOpp+" התחבר. בחרו רגיל או הפוך כדי לשלוח לו הזמנה ⬆","✅ "+fOpp+" joined. Pick normal or reverse to send the invite ⬆");return}
  $("ost").textContent=tx("✅ "+fOpp+" התחבר. ממתין שיאשר...","✅ "+fOpp+" joined. Waiting for them to accept...");
  clearInterval(offerT);
- var send=function(){if(gr)gr.emit("offer",{to:fOpp,n:myName,bet:fBet,lg:lang,v:fVar}).catch(function(){})};
+ var send=function(){if(gr)gr.emit("offer",{to:fOpp,n:myName,av:avShare(),bet:fBet,lg:lang,v:fVar}).catch(function(){})};
  send();offerT=setInterval(send,2000);
 }
 function copyInvite(){var i=$("ourl");if(!i)return;(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(function(){$("ost").textContent=tx("📋 הקישור הועתק","📋 Link copied")},function(){i.select();document.execCommand("copy")})}
@@ -90,7 +90,7 @@ async function friendJoin(){
  gr.on("offer",function(m){
   var d=m.data||{};if(m.isMe||fStarted||nm(d.to)!==myName)return;
   var host=nm(d.n)||tx("חבר","Friend"),bet=Math.max(0,parseInt(d.bet)||0);
-  if(fOpp===host)return;fOpp=host;fBet=bet;fVar=d.v==="last"?"last":"first";clearTimeout(fWait);
+  if(fOpp===host)return;fOpp=host;fOppAv=typeof d.av==="string"?d.av:"";fBet=bet;fVar=d.v==="last"?"last":"first";clearTimeout(fWait);
   var short=bet>cap();
   $("olink").innerHTML='<div class="offer"><h2>'+esc(tx(host+" מזמין אותך לשחק!",host+" invites you to play!"))+'</h2><p>'+(bet?tx("הימור: "+bet+" 🏆","Bet: "+bet+" 🏆"):tx("בלי גביעים","No trophies"))+'</p><p><b>'+varName(fVar)+'</b></p>'+(short?'<p class="rnote">'+tx("❗ אין לך מספיק גביעים להימור הזה.","❗ You don't have enough trophies for this bet.")+'</p>':'')+'<div class="row">'+(short?'':'<button class="big" onclick="friendAnswer(true)">'+tx("יאללה, משחקים!","Let's play!")+'</button>')+'<button class="big sec" onclick="friendAnswer(false)">'+tx("לא עכשיו","Not now")+'</button></div></div>';
   $("ost").textContent="";
@@ -110,7 +110,7 @@ function startCountdown(host){
  cdT=setInterval(function(){
   t--;if(t>0){$("ocd").textContent=t;return}
   clearInterval(cdT);$("ocd").textContent="🚀";
-  if(typeof vsShow==="function")vsShow({me:{n:myName,tro:tro,bet:curBet},foe:{n:fOpp,bet:curBet},ms:2800});
+  if(typeof vsShow==="function")vsShow({me:{n:myName,tro:tro,bet:curBet,img:avImg()},foe:{n:fOpp,bet:curBet,img:avImgOf(fOppAv)},ms:2800});
   if(host){var go=function(){if(round>=1||!gr){clearInterval(offerT);return}gr.emit("nx",{rnd:1}).catch(function(){})};go();offerT=setInterval(go,2000)}
  },1000);
 }

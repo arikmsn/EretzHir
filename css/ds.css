@@ -478,3 +478,17 @@ html[dir=rtl] #welcome .gust{left:auto;right:-300px}
 #vs.hit .foe .vav{animation:vhit .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes vhit{0%{transform:scale(.9)}60%{transform:scale(1.12)}100%{transform:none}}
 #vs.searching .vbar i{animation:none;width:0}
+/* ---- your character (name screen) ---- */
+#avbox{margin-top:18px;border-top:3px dashed var(--grey);padding-top:12px}
+.avh{text-align:center}
+.avcur{display:flex;gap:14px;align-items:center;margin:8px 0 12px}
+.avcur>img,.avcur>b{width:96px;height:96px;border-radius:50%;border:4px solid var(--ink);box-shadow:0 0 0 5px var(--cyan),0 6px 0 var(--ink);flex:none;background:#fff;object-fit:cover}
+.avcur>b{display:grid;place-items:center;font-family:var(--font-title);font-size:2.6rem;color:var(--ink)}
+.avbtns{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.avbtns button{width:100%;margin:0;padding:8px 10px;font-size:.95rem}.avbtns input{margin:0;font-size:.85rem}
+.avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.avt{padding:4px!important;margin:0;background:#fff!important;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);min-height:0;width:100%;aspect-ratio:1;display:grid;place-items:center}
+.avt img{width:100%;height:100%}
+.avt.on{background:var(--gold)!important;box-shadow:0 4px 0 var(--ink),0 0 0 4px var(--gold)}
+.myhead{display:flex;align-items:center;gap:10px}.myhead h2{margin:0}
+.myav img{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);box-shadow:0 0 0 3px var(--cyan);object-fit:cover;display:block}
+@media (min-width:720px){.avgrid{grid-template-columns:repeat(9,1fr)}}

@@ -11,7 +11,7 @@ function vsShow(o,done){
  w.innerHTML='<svg class="vbolt" viewBox="0 0 390 844" preserveAspectRatio="none"><path d="M60 844 L150 560 L120 555 L230 300 L200 300 L330 0" fill="none" stroke="#1f1b3a" stroke-width="16" stroke-linejoin="round"/><path d="M60 844 L150 560 L120 555 L230 300 L200 300 L330 0" fill="none" stroke="#ffc83d" stroke-width="8" stroke-linejoin="round"/><path d="M60 844 L150 560 L120 555 L230 300 L200 300 L330 0" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" opacity=".8"/></svg>'+
   '<div class="vtitle" id="vstitle">'+(search?tx("מחפש יריב...","Finding an opponent..."):tx("נמצא יריב!","Opponent found!"))+'</div>'+
   '<div class="vpot"><img src="img/icons/trophy.svg" alt=""><b>'+pot+'</b><small>'+(pot?tx("בקופה","in the pot"):tx("משחק ידידות","friendly game"))+'</small></div>'+
-  '<div class="varena">'+side(o.foe,"foe",true)+'<div class="vvs">VS</div>'+side(o.me,"me")+'</div>'+
+  '<div class="varena">'+side(o.me,"me")+'<div class="vvs">VS</div>'+side(o.foe,"foe",true)+'</div>'+
   '<div class="vgo" id="vsgo">'+(search?tx("הרולטה מסתובבת...","The roulette is turning..."):tx("המשחק מתחיל!","The game starts!"))+'</div><div class="vbar"><i id="vsbar"'+(search?'':' style="animation-duration:'+ms+'ms"')+'></i></div>';
  document.body.appendChild(w);
  var finish=function(){setTimeout(function(){w.classList.add("out");setTimeout(function(){w.remove();if(done)done()},350)},ms)};

@@ -2,7 +2,7 @@ var mode="",gr=null,room=null,myName="",pend0=null,inv0=null,curGid="",first="",
 try{myName=localStorage.getItem("ei_name")||""}catch(e){}
 function nm(s){return String(s||"").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e]/g,"").trim().slice(0,16)}
 function nm2(s){return String(s||"").replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e]/g,"").trim().slice(0,30)}
-function setName(n){myName=n;try{localStorage.setItem("ei_name",n)}catch(e){}if(room)room.presence({n:n}).catch(function(){})}
+function setName(n){myName=n;try{localStorage.setItem("ei_name",n)}catch(e){}if(room)room.presence({n:n,av:typeof avShare==="function"?avShare():""}).catch(function(){})}
 function nameTaken(n){if(!room)return false;var t=n.toLowerCase(),r=false;room.peers().forEach(function(p){var q=p.presence&&p.presence.n;if(!p.isMe&&q&&String(q).toLowerCase()===t)r=true});return r}
 function saveName(){
  var n=nm($("nm").value);if(!n){$("nm").style.borderColor="#d93025";return}

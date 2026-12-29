@@ -92,7 +92,7 @@ function roulSpin(){
  $("bots").innerHTML='<div class="card rsearch"><img id="rsimg" alt=""><div class="rsinfo"><b id="rsname"></b><div id="rslvl" class="lvl"></div><div id="rsmsg" class="mut">'+tx("🔍 מחפש יריב...","🔍 Finding an opponent...")+'</div></div></div>';
  show("s-game");window.scrollTo(0,0);
  // the VS card opens at once; the roulette turns on the opponent's side, slower and slower, and stops on the pick
- var first=AGENTS[Math.floor(Math.random()*n)],vs=vsShow({search:true,me:{n:names[0],tro:tro,bet:bet},foe:{n:tx(first.n,first.nEn),img:first.img,lvl:first.lv,bet:bet},ms:2100},function(){if(my!==roulSeq||curScreen!=="s-game")return;startVs([pick],[bet])});
+ var first=AGENTS[Math.floor(Math.random()*n)],vs=vsShow({search:true,me:{n:names[0],tro:tro,bet:bet,img:avImg()},foe:{n:tx(first.n,first.nEn),img:first.img,lvl:first.lv,bet:bet},ms:2100},function(){if(my!==roulSeq||curScreen!=="s-game")return;startVs([pick],[bet])});
  var prev=-1,d=70,put=function(a){$("rsimg").src=a.img;$("rsname").textContent=tx(a.n,a.nEn);var l=$("rslvl");l.className="lvl l"+a.lv;l.textContent=tx(LVN[a.lv][0],LVN[a.lv][1])};
  (function flick(){
   if(my!==roulSeq||curScreen!=="s-game"){vsHide();return}
